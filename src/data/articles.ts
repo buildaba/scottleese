@@ -13,20 +13,48 @@ export interface Article {
 
 export const ALL_ARTICLES: Article[] = articlesData as Article[];
 
+// Thin <250w archive stubs excluded from search index & sitemap
+const EXTRA_NOINDEX_STUB_SLUGS = new Set([
+  'scaling-sales-teams-is-hard',
+  'the-10-sins-of-sales-ops',
+  'how-zendesks-jaimie-buss-is-able-to-forecast-revenue-within-1-at-a-500-million-company',
+  'email-templates-you-can-use-to-close-more-deals',
+  'the-secret-to-building-pipeline-in-2024',
+  'just-go',
+  'progress-on-gender-diversity-at-work-has-stalled',
+  'quick-update',
+  'motivation-in-2020',
+  'roadmap-for-2020',
+  'intention-attention-clubhouse',
+]);
+
+export function isNoindexThinArticle(article: Pick<Article, 'slug' | 'wordCount'>): boolean {
+  if (EXTRA_NOINDEX_STUB_SLUGS.has(article.slug)) return true;
+  return (article.wordCount || 0) < 250;
+}
+
+export function toIsoDate(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10);
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  return parsed.toISOString().slice(0, 10);
+}
+
 export function getArticleBySlug(slug: string): Article | undefined {
   return ALL_ARTICLES.find((a) => a.slug === slug);
 }
 
 export function getRelatedArticles(currentSlug: string, category: string, limit = 3): Article[] {
-  const sameCategory = ALL_ARTICLES.filter(
-    (a) => a.slug !== currentSlug && a.category === category
+  const indexable = ALL_ARTICLES.filter(
+    (a) => a.slug !== currentSlug && !isNoindexThinArticle(a)
   );
+  const sameCategory = indexable.filter((a) => a.category === category);
   if (sameCategory.length >= limit) {
     return sameCategory.slice(0, limit);
   }
-  const others = ALL_ARTICLES.filter(
-    (a) => a.slug !== currentSlug && a.category !== category
-  );
+  const others = indexable.filter((a) => a.category !== category);
   return [...sameCategory, ...others].slice(0, limit);
 }
 
@@ -41,12 +69,12 @@ export interface FunnelRecommendation {
 
 /**
  * Maps each article's topic/title/category to the highest-converting B2B funnel CTA
- * (Advisory, The SLC Talent Bench, Surf & Sales B2B Buyout, or Speaking/SKO).
+ * (Advisory, Recruiting, Surf & Sales Summit, or Speaking/SKO).
  */
 export function getArticleFunnelRecommendation(article: Article): FunnelRecommendation {
   const text = `${article.title} ${article.excerpt} ${article.category}`.toLowerCase();
 
-  // 1. Recruiting / Hiring / VP of Sales / Interviewing -> The SLC Talent Bench + Advisory
+  // 1. Recruiting / Hiring / VP of Sales / Leadership -> Advisory & Recruiting
   if (
     text.includes('hire') ||
     text.includes('hiring') ||
@@ -58,27 +86,27 @@ export function getArticleFunnelRecommendation(article: Article): FunnelRecommen
     text.includes('team')
   ) {
     return {
-      badge: 'The SLC Talent Bench • Curated GTM Talent Network & Search',
-      headline: 'Need to hire elite AEs, SDRs, or a VP of Sales without a $200K misfire?',
+      badge: 'Advisory, RevOps & Recruiting',
+      headline: 'Hiring a VP of Sales or Founding AEs without burning $350K?',
       description:
-        'Don’t hire a resume—hire from the network. Connect directly with stage-matched Founding AEs, RevOps leaders, and VPs of Sales across Scott Leese’s 406.5K+ operator ecosystem.',
+        'Most early-stage sales hires fail because the playbook and CRM aren’t built yet. Lock down the revenue foundation with Scott Leese Consulting first, or tap our curated recruiting network when you’re ready to hire.',
       primaryCta: {
-        label: 'Hire From The SLC Talent Bench →',
-        href: '/talent',
+        label: 'Work With Scott →',
+        href: '/advisory#contact',
       },
       secondaryCta: {
-        label: 'Join the Talent Bench',
-        href: '/talent#apply-bench',
+        label: 'Explore GTM Recruiting',
+        href: '/talent',
       },
       metrics: [
-        { label: 'B2B Ecosystem', value: '406.5K+' },
-        { label: 'LinkedIn Reach', value: '134K+' },
-        { label: 'Startups Served', value: '200+' },
+        { label: 'Startups Advised', value: '200+' },
+        { label: 'Unicorns / Exits', value: '12 / 15' },
+        { label: 'G2 Rating', value: '4.8 / 5' },
       ],
     };
   }
 
-  // 2. Surf / Retreat / Community / Mindset / Leadership Offsite -> Surf & Sales B2B Buyout
+  // 2. Surf / Retreat / Community / Mindset / Leadership Offsite -> Surf & Sales Summit
   if (
     text.includes('surf') ||
     text.includes('burnout') ||
@@ -88,22 +116,22 @@ export function getArticleFunnelRecommendation(article: Article): FunnelRecommen
     text.includes('culture')
   ) {
     return {
-      badge: 'Surf & Sales • Executive Immersions & B2B Cohort Buyouts',
-      headline: 'Bring your leadership team—or buy out an entire 15–20 seat cohort.',
+      badge: 'The Surf & Sales Summit • Playa Grande, Costa Rica',
+      headline: 'Give yourself 5 days away from the grind with 20 sales leaders in Costa Rica.',
       description:
-        'Skip the generic hotel ballroom. Send your top performers to Costa Rica or Nosara, or book a private corporate full-cohort buyout for your next President’s Club or CRO leadership offsite.',
+        'Skip the 5,000-person convention hall. Join Scott Leese, Richard Harris, and Jeff Coleman in Playa Grande for 5 days of small-group sales training, 1-on-1 coaching, and daily surfing—or sponsor the next summit.',
       primaryCta: {
-        label: 'Explore Surf & Sales B2B Buyouts →',
-        href: '/events#b2b-buyouts',
+        label: 'Reserve Your Surf & Sales Seat →',
+        href: '/events#tickets',
       },
       secondaryCta: {
-        label: 'Book Scott for Your SKO Keynote',
-        href: '/speaking',
+        label: '2026 Sponsorship Prospectus',
+        href: '/events#sponsorships',
       },
       metrics: [
-        { label: 'Cohort Size', value: '15–20 Seats' },
-        { label: 'Format', value: 'Morning Tactical + Surf' },
-        { label: 'L&D Expensable', value: '100% Turnkey' },
+        { label: 'Cohort Size', value: '20 Seats' },
+        { label: 'All-Inclusive', value: 'From $3,950' },
+        { label: 'Sponsorships', value: '$15K–$45K' },
       ],
     };
   }
@@ -111,16 +139,16 @@ export function getArticleFunnelRecommendation(article: Article): FunnelRecommen
   // 3. Default -> Core GTM Advisory, RevOps & Fractional CRO ($3K / $5K / $10K plans)
   return {
     badge: 'Scott Leese Consulting • GTM Advisory & RevOps',
-    headline: 'Want Scott & JM in your corner building your $0 → $25M revenue engine?',
+    headline: 'Want Scott in your corner building your $0 → $25M revenue engine?',
     description:
-      'Stop guessing on ICP, outbound cadences, HubSpot/Salesforce architecture, and sales playbooks. Partner directly with Scott Leese and JM Wilke across our Starter ($3K/mo), RevOps ($5K/mo), or Complete ($10K/mo) retainers.',
+      'Stop guessing on ICP, outbound cadences, CRM architecture, and sales playbooks. Partner directly with Scott Leese Consulting across our Starter ($3K/mo), Dedicated RevOps ($5K/mo), or Complete ($10K/mo) retainers.',
     primaryCta: {
       label: 'Apply to Work With Scott →',
       href: '/advisory#get-started',
     },
     secondaryCta: {
       label: 'View $3K / $5K / $10K Plans',
-      href: '/advisory#plans',
+      href: '/advisory#pricing',
     },
     metrics: [
       { label: 'Companies Advised', value: '200+' },

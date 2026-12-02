@@ -1,159 +1,261 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import LogoTicker from '@/components/LogoTicker';
+import NewsletterForm from '@/components/NewsletterForm';
+import HomeOutcomesStrip from '@/components/HomeOutcomesStrip';
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+  },
+};
+
+const WORLDS = [
+  {
+    href: '/advisory',
+    title: 'Advisory & RevOps',
+    desc: 'Fractional CRO, sales playbooks, coaching, and hands-on CRM execution for startups scaling to $25M.',
+  },
+  {
+    href: '/talent',
+    title: 'Recruiting',
+    desc: 'Curated GTM talent network and search for Founding AEs, RevOps leaders, and first VPs of Sales.',
+  },
+  {
+    href: '/speaking',
+    title: 'Speaking & SKOs',
+    desc: 'Unfiltered keynotes on sales leadership, resilience, and building repeatable revenue engines.',
+  },
+  {
+    href: '/events',
+    title: 'Surf & Sales Summit',
+    desc: 'Intimate 20-person sales leadership retreat in Playa Grande, Costa Rica.',
+  },
+  {
+    href: '/invest',
+    title: 'Milos Ventures',
+    desc: 'Backing frontier AI, robotics, defense, and energy startups alongside Co-GP Taylor Leese.',
+  },
+  {
+    href: '/media',
+    title: 'Media & Podcasts',
+    desc: "406.5K+ audience, What's Your Story?, three bestselling books, and B2B brand partnerships.",
+  },
+];
+
+const HOME_QUOTES = [
+  {
+    quote:
+      "Scott's direct and transparent approach led to a complete transformation within six months. He worked closely with all levels of our team—even getting on the phones to identify gaps. His contributions were crucial in our $317M sale.",
+    name: 'Matt Curl',
+    role: 'COO, Apollo.io (formerly FiveStars)',
+    avatar: '/images/site/1516538554307-4915bc.jpg',
+  },
+  {
+    quote:
+      'Scott has been an advisor for over 4 years now. He is always there when we need him, and his advice is grounded in years of real-life experience scaling early-stage sales teams.',
+    name: 'Dave Kennett',
+    role: 'Founder & CEO, Replayz IQ',
+    avatar: '/images/site/1732334672921-ee2c13.jpg',
+  },
+  {
+    quote:
+      'After six months with Scott Leese Consulting, we have a systemised sales framework and process. As a founder I now feel confident we are set up to scale from $1M to $10M and beyond.',
+    name: 'Christie Wood',
+    role: 'Founder & CEO, handdii',
+    avatar: null,
+  },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col w-full bg-[#fcfaf8] text-[#111111]">
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 md:pt-56 md:pb-32 px-6">
+    <div className="flex flex-col w-full bg-[#faf9f5] text-[#141413]">
+      {/* Architectural Editorial Hero */}
+      <section className="pt-28 pb-16 md:pt-40 md:pb-24 px-6">
         <div className="container mx-auto max-w-5xl">
-          <h1 className="text-4xl sm:text-6xl md:text-[7rem] font-serif tracking-tight mb-6 md:mb-8 leading-[1.06] text-[#111111]">
-            I take startups from zero to $25M.
-          </h1>
-          <p className="text-lg sm:text-xl md:text-3xl text-[#111111]/60 mb-12 md:mb-16 max-w-3xl leading-relaxed font-light tracking-tight">
-            Strategic GTM + RevOps Advisor to <span className="text-[#111111] font-medium">200+</span> companies, including <span className="text-[#111111] font-medium">12 unicorns</span> and <span className="text-[#111111] font-medium">15 exits</span>.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 mb-16 md:mb-24 w-full sm:w-auto items-start">
-            <Link 
-              href="/advisory" 
-              className="shrink-0 whitespace-nowrap px-8 py-4 bg-[#111111] hover:bg-[#333333] text-white font-medium text-xs uppercase tracking-[0.2em] transition-colors w-full sm:w-auto text-center"
-            >
-              Work With Me &rarr;
-            </Link>
-            <Link 
-              href="/media" 
-              className="shrink-0 whitespace-nowrap px-8 py-4 bg-transparent border border-black/20 hover:border-[#111111] text-[#111111] font-medium text-xs uppercase tracking-[0.2em] transition-colors w-full sm:w-auto text-center"
-            >
-              View Media Kit
-            </Link>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-sm text-[#6b665e] mb-5">
+                6x VP of Sales &middot; Strategic GTM Advisor &middot; Austin, TX
+              </p>
+              <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif tracking-tight mb-6 leading-[1.06] text-[#141413]">
+                I take startups from zero to $25M.
+              </h1>
+              <p className="text-lg sm:text-xl text-[#3d3a34] mb-9 max-w-xl leading-relaxed font-normal">
+                Advisor and fractional operator to{' '}
+                <span className="text-[#141413] font-medium">200+</span> B2B startups—including{' '}
+                <span className="text-[#141413] font-medium">12 unicorns</span> and{' '}
+                <span className="text-[#141413] font-medium">15 exits</span>.
+              </p>
 
-          {/* Minimalist Stats Bar */}
-          <div className="w-full grid grid-cols-2 md:grid-cols-5 gap-y-10 gap-x-6 py-8 md:py-10 border-y border-black/10">
-            {[
-              { val: "406.5K+", label: "Followers" },
-              { val: "200+", label: "Companies" },
-              { val: "12", label: "Unicorns" },
-              { val: "15", label: "Exits" },
-              { val: "3", label: "Bestsellers" }
-            ].map((stat, i) => (
-              <div key={i} className={`flex flex-col ${i === 4 ? "col-span-2 md:col-span-1" : ""}`}>
-                <span className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#111111] mb-1.5">{stat.val}</span>
-                <span className="text-[0.65rem] sm:text-[0.7rem] uppercase tracking-[0.15em] text-[#111111]/50 font-medium">{stat.label}</span>
+              <div className="flex flex-wrap items-center gap-4">
+                <Link
+                  href="/advisory"
+                  className="px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors"
+                >
+                  Work With Me
+                </Link>
+                <Link
+                  href="/case-studies"
+                  className="px-6 py-3 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-sm font-medium text-[#141413] transition-colors"
+                >
+                  Read client outcomes &rarr;
+                </Link>
               </div>
-            ))}
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="relative aspect-square max-w-sm lg:max-w-none mx-auto rounded-xl overflow-hidden bg-[#f0eee6] ring-1 ring-[#141413]/[0.09]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/scott-portrait.jpg"
+                  alt="Scott Leese"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* "My Worlds" Section */}
-      <section className="py-16 md:py-24 border-t border-black/10">
+      {/* Single Calm Logo Row */}
+      <div className="border-t border-black/[0.06]">
+        <LogoTicker label="Trusted by leadership teams at" />
+      </div>
+
+      {/* Selected Client Outcomes */}
+      <HomeOutcomesStrip />
+
+      {/* What I Do — Unboxed Editorial Index */}
+      <section className="py-20 md:py-28 border-t border-black/[0.08]">
         <div className="container mx-auto px-6 max-w-5xl">
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight text-[#111111] mb-10 md:mb-16">What I Do</h2>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-black/10 border border-black/10">
-            {[
-              { href: "/advisory", title: "Advisory", desc: "Fractional CRO & GTM strategy for startups scaling to $25M." },
-              { href: "/talent", title: "The SLC Talent Bench", desc: "Curated GTM talent network & search for Founding AEs, RevOps & VPs of Sales." },
-              { href: "/speaking", title: "Speaking", desc: "Keynotes on sales, resilience, and modern GTM." },
-              { href: "/events", title: "Events", desc: "Surf & Sales — executive retreats & corporate cohort buyouts." },
-              { href: "/invest", title: "Investing", desc: "Milos Ventures — backing AI, robotics, defense & energy." },
-              { href: "/media", title: "Creator & Podcast", desc: "406.5K+ followers + What's Your Story. B2B brand partnerships." }
-            ].map((card, i) => (
-              <Link key={i} href={card.href} className="group bg-[#fcfaf8] p-7 sm:p-10 md:p-12 hover:bg-[#f5f4ef] transition-colors flex flex-col h-full">
-                <h3 className="text-2xl sm:text-3xl font-serif mb-3 md:mb-4 flex items-center justify-between text-[#111111]">
-                  {card.title}
-                  <span className="opacity-100 md:opacity-0 md:-translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300 ease-out text-[#d9534f]">→</span>
+          <div className="mb-10">
+            <p className="text-sm text-[#111111]/45 mb-2">Where I spend my time</p>
+            <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#111111]">
+              What I Do
+            </h2>
+          </div>
+
+          <div className="divide-y divide-black/[0.08] border-y border-black/[0.08]">
+            {WORLDS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group py-7 sm:py-8 flex flex-col md:flex-row md:items-baseline justify-between gap-2 md:gap-8 hover:opacity-75 transition-opacity"
+              >
+                <h3 className="text-2xl sm:text-3xl font-serif text-[#111111] md:w-1/3 shrink-0">
+                  {item.title}
                 </h3>
-                <p className="text-[#111111]/60 leading-relaxed font-light mt-auto text-base sm:text-lg">
-                  {card.desc}
+                <p className="text-base text-[#111111]/60 font-light leading-relaxed flex-1">
+                  {item.desc}
                 </p>
+                <span className="hidden md:inline-block text-lg text-[#111111]/35 group-hover:text-[#111111] group-hover:translate-x-1 transition-all shrink-0">
+                  &rarr;
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Social Proof Section */}
-      <section className="py-24 border-t border-black/10 overflow-hidden">
-        <div className="container mx-auto px-6 max-w-5xl mb-12">
-          <h2 className="text-[0.7rem] font-medium tracking-[0.2em] text-[#111111]/40 uppercase">Trusted By</h2>
+      {/* 3 Real Voices — Clean Unboxed Quotes */}
+      <section className="py-20 md:py-28 border-t border-black/[0.08]">
+        <div className="container mx-auto px-6 max-w-5xl">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+            <div>
+              <p className="text-sm text-[#111111]/45 mb-2">From founders &amp; operators</p>
+              <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#111111]">
+                Don&apos;t take my word for it.
+              </h2>
+            </div>
+            <Link
+              href="/case-studies#endorsements"
+              className="text-sm font-medium text-[#111111]/70 hover:text-[#111111] transition-colors shrink-0"
+            >
+              Read 103 LinkedIn recommendations &rarr;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {HOME_QUOTES.map((q) => (
+              <blockquote key={q.name} className="flex flex-col">
+                <p className="text-lg font-serif leading-relaxed text-[#141413] mb-7">
+                  &ldquo;{q.quote}&rdquo;
+                </p>
+                <footer className="mt-auto flex items-center gap-3.5">
+                  {q.avatar ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={q.avatar}
+                      alt={q.name}
+                      className="w-10 h-10 rounded-full object-cover ring-1 ring-[#141413]/10 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-[#f0eee6] ring-1 ring-[#141413]/10 flex items-center justify-center text-xs font-serif text-[#3d3a34] shrink-0">
+                      {q.name
+                        .split(' ')
+                        .map((n) => n[0])
+                        .join('')}
+                    </div>
+                  )}
+                  <div>
+                    <div className="text-sm font-medium text-[#141413]">{q.name}</div>
+                    <div className="text-xs text-[#6b665e]">{q.role}</div>
+                  </div>
+                </footer>
+              </blockquote>
+            ))}
+          </div>
         </div>
-        
-        <LogoTicker />
+      </section>
 
-        <div className="container mx-auto px-6 max-w-7xl mt-32">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 md:gap-12">
-            {/* Testimonial 1 */}
-            <div className="flex flex-col">
-              <p className="text-xl md:text-2xl font-serif leading-relaxed text-[#111111] mb-8 font-light italic">
-                "Scott's direct & transparent approach led to a complete transformation within six months. He worked closely with all levels of our team... His contributions were crucial in our $317M sale."
+      {/* The Leese Effect — Tailored Surface Card */}
+      <section className="py-12 md:py-16 px-6">
+        <div className="container mx-auto max-w-5xl">
+          <div className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-8 sm:p-10 md:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+            <div className="max-w-md">
+              <p className="text-sm text-[#6b665e] mb-2">The Leese Effect</p>
+              <h2 className="text-2xl sm:text-3xl font-serif tracking-tight text-[#141413] mb-3">
+                Straight notes on sales leadership, every Thursday.
+              </h2>
+              <p className="text-sm text-[#3d3a34] leading-relaxed">
+                Read by 4,500+ founders, CROs, and VPs of Sales—or{' '}
+                <Link
+                  href="/blog"
+                  className="text-[#141413] font-medium underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413]"
+                >
+                  browse 153 past essays
+                </Link>
+                .
               </p>
-              <div className="mt-auto flex items-center gap-4">
-                <div className="w-12 h-12 bg-black/5 rounded-full flex items-center justify-center text-[#111111] font-serif">MC</div>
-                <div>
-                  <div className="font-medium text-[#111111]">Matt Curl</div>
-                  <div className="text-sm text-[#111111]/60 font-light">COO, Apollo.io (ex-FiveStars)</div>
-                </div>
-              </div>
             </div>
-
-            {/* Testimonial 2 */}
-            <div className="flex flex-col">
-              <p className="text-xl md:text-2xl font-serif leading-relaxed text-[#111111] mb-8 font-light italic">
-                "Scott has been an advisor for over 4 years now. He is always there when we need him, and his advice has proven to be super valuable. His approach is guided by his many years of super-relevant real-life experience."
-              </p>
-              <div className="mt-auto flex items-center gap-4">
-                <div className="w-12 h-12 bg-black/5 rounded-full flex items-center justify-center text-[#111111] font-serif">DK</div>
-                <div>
-                  <div className="font-medium text-[#111111]">Dave Kennett</div>
-                  <div className="text-sm text-[#111111]/60 font-light">Founder & CEO, Replayz IQ</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Testimonial 3 */}
-            <div className="flex flex-col">
-              <p className="text-xl md:text-2xl font-serif leading-relaxed text-[#111111] mb-8 font-light italic">
-                "Scott Leese was pivotal in transforming our approach to sales & marketing. His ability to pinpoint and attract the right customers accelerated our growth and solidified our market position."
-              </p>
-              <div className="mt-auto flex items-center gap-4">
-                <div className="w-12 h-12 bg-black/5 rounded-full flex items-center justify-center text-[#111111] font-serif">MS</div>
-                <div>
-                  <div className="font-medium text-[#111111]">Mike Smalls</div>
-                  <div className="text-sm text-[#111111]/60 font-light">Founder, Hoopla</div>
-                </div>
-              </div>
+            <div className="w-full lg:w-auto lg:min-w-[380px]">
+              <NewsletterForm
+                variant="compact"
+                idPrefix="home-capture"
+                placeholder="you@company.com"
+                buttonText="Subscribe"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-32 border-t border-black/10">
-        <div className="container mx-auto px-6 max-w-4xl text-center">
-          <h2 className="text-5xl md:text-7xl font-serif mb-8 tracking-tight text-[#111111]">Ready to scale?</h2>
-          <p className="text-xl md:text-2xl text-[#111111]/60 mb-16 font-light tracking-tight">
-            Stop guessing. Start building a predictable, scalable revenue machine.
+      {/* Closing CTA */}
+      <section className="py-24 md:py-32 px-6">
+        <div className="container mx-auto max-w-3xl text-center">
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif mb-6 tracking-tight text-[#141413]">
+            Ready to build a repeatable sales engine?
+          </h2>
+          <p className="text-lg sm:text-xl text-[#3d3a34] mb-10">
+            Tell me where things are sticking and we&apos;ll figure out the fastest path forward.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
-            <Link 
-              href="/advisory#contact" 
-              className="shrink-0 whitespace-nowrap px-10 py-4 bg-[#111111] hover:bg-[#333333] text-white font-medium text-xs uppercase tracking-[0.2em] transition-colors w-full sm:w-auto"
-            >
-              Book a Discovery Call &rarr;
-            </Link>
-            <a 
-              href="https://www.instagram.com/thescottleese" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="shrink-0 whitespace-nowrap text-[#111111]/70 hover:text-[#111111] font-medium transition-colors flex items-center gap-2 text-xs uppercase tracking-[0.2em]"
-            >
-              DM Me on Instagram
-              <span className="text-[#d9534f]">→</span>
-            </a>
-          </div>
+          <Link
+            href="/advisory#contact"
+            className="inline-block px-7 py-3.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors"
+          >
+            Work With Me
+          </Link>
         </div>
       </section>
     </div>

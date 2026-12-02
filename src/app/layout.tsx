@@ -3,6 +3,9 @@ import { Inter, Newsreader } from 'next/font/google';
 import './globals.css';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import MetaPixel from '@/components/MetaPixel';
+import MicrosoftClarity from '@/components/MicrosoftClarity';
+import FirstPartyAnalytics from '@/components/FirstPartyAnalytics';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -19,28 +22,37 @@ const newsreader = Newsreader({
 
 export const metadata: Metadata = {
   title: {
-    default: "Scott Leese — Sales Leader, Advisor, Creator",
+    default: "Scott Leese — I take startups from zero to $25M.",
     template: "%s | Scott Leese",
   },
   description:
-    "Strategic GTM + RevOps Advisor. 406.5K+ followers. 200+ companies. 12 unicorns. 15 exits. 3x bestselling author. Scale better from $0 to $25M.",
-  metadataBase: new URL("https://scottleese.com"),
+    "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits. 406.5K+ followers. 3x bestselling author.",
+  metadataBase: new URL("https://www.scottleese.com"),
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://scottleese.com",
+    url: "https://www.scottleese.com",
     siteName: "Scott Leese",
-    title: "Scott Leese — Sales Leader, Advisor, Creator",
+    title: "Scott Leese — I take startups from zero to $25M.",
     description:
       "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits. 406.5K+ followers. 3x bestselling author.",
+    images: [
+      {
+        url: "/images/og-preview.png",
+        width: 1200,
+        height: 630,
+        alt: "Scott Leese — I take startups from zero to $25M.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     site: "@thescottleese",
     creator: "@thescottleese",
-    title: "Scott Leese — Sales Leader, Advisor, Creator",
+    title: "Scott Leese — I take startups from zero to $25M.",
     description:
       "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits.",
+    images: ["/images/og-preview.png"],
   },
   keywords: [
     "Scott Leese",
@@ -55,15 +67,11 @@ export const metadata: Metadata = {
     "Surf and Sales",
     "Milos Ventures",
   ],
-  authors: [{ name: "Scott Leese", url: "https://scottleese.com" }],
+  authors: [{ name: "Scott Leese", url: "https://www.scottleese.com" }],
   creator: "Scott Leese",
   publisher: "Scott Leese Consulting",
-  alternates: {
-    canonical: "https://scottleese.com",
-  },
-  robots: {
-    index: false,
-    follow: false,
+  other: {
+    "facebook-domain-verification": "wa83pvixptlwg1yz0ho78pkbdos4f9",
   },
 };
 
@@ -74,36 +82,60 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth" data-scroll-behavior="smooth">
-      <body className={`${inter.variable} ${newsreader.variable} font-sans bg-[#fbfaf8] text-[#111111] antialiased min-h-screen flex flex-col tracking-tight selection:bg-[#e0dcd0] selection:text-[#111111]`}>
+      <body className={`${inter.variable} ${newsreader.variable} font-sans bg-[#faf9f5] text-[#141413] antialiased min-h-screen flex flex-col tracking-tight selection:bg-[#e0dcd0] selection:text-[#141413]`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Person",
-              name: "Scott Leese",
-              url: "https://scottleese.com",
-              jobTitle: "GTM Advisor & Fractional CRO",
-              description:
-                "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits. 3x bestselling author.",
-              email: "scott@scottleeseconsulting.com",
-              sameAs: [
-                "https://linkedin.com/in/scottleese",
-                "https://instagram.com/thescottleese",
-                "https://tiktok.com/@therealscottleese",
-                "https://youtube.com/@thescottleese",
-                "https://x.com/thescottleese",
-              ],
-              knowsAbout: [
-                "Sales Leadership",
-                "Go-To-Market Strategy",
-                "Revenue Operations",
-                "Startup Scaling",
-                "B2B SaaS",
+              "@graph": [
+                {
+                  "@type": "Person",
+                  "@id": "https://www.scottleese.com/#scott-leese",
+                  name: "Scott Leese",
+                  url: "https://www.scottleese.com",
+                  image: "https://www.scottleese.com/images/site/scottleese-e7dee9.jpg",
+                  jobTitle: "Founder & CEO, Strategic GTM Advisor & Fractional CRO",
+                  description:
+                    "6x VP of Sales ($0 to $25M ARR) and Strategic GTM + RevOps Advisor to 200+ startups, including 12 unicorns and 15 exits. 3x bestselling author.",
+                  email: "scott@scottleeseconsulting.com",
+                  worksFor: { "@id": "https://www.scottleese.com/#organization" },
+                  sameAs: [
+                    "https://www.linkedin.com/in/scottleese/",
+                    "https://www.instagram.com/thescottleese",
+                    "https://www.tiktok.com/@therealscottleese",
+                    "https://www.youtube.com/@thescottleese",
+                    "https://x.com/thescottleese",
+                  ],
+                  knowsAbout: [
+                    "Sales Leadership",
+                    "Go-To-Market Strategy",
+                    "Fractional CRO",
+                    "Revenue Operations",
+                    "Founder-Led Sales",
+                    "B2B SaaS Sales Playbooks",
+                  ],
+                },
+                {
+                  "@type": "Organization",
+                  "@id": "https://www.scottleese.com/#organization",
+                  name: "Scott Leese Consulting",
+                  url: "https://www.scottleese.com",
+                  founder: { "@id": "https://www.scottleese.com/#scott-leese" },
+                  email: "scott@scottleeseconsulting.com",
+                  sameAs: [
+                    "https://www.g2.com/products/scott-leese-consulting/reviews",
+                    "https://www.linkedin.com/in/scottleese/",
+                    "https://www.youtube.com/@thescottleese",
+                  ],
+                },
               ],
             }),
           }}
         />
+        <MetaPixel />
+        <MicrosoftClarity />
+        <FirstPartyAnalytics />
         <Navigation />
         <main className="flex-grow">
           {children}

@@ -1,38 +1,177 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { readStore, writeStore, generateId } from '@/lib/store';
+import { sendInstantLeadAlert } from '@/lib/notify';
+import { sendMetaCapiEvent } from '@/lib/metaCapi';
+import { attachSessionToLead } from '@/lib/analyticsDb';
+import {
+  sendAndScheduleQualifiedSequence,
+  sendRecruitingEmployerAck,
+} from '@/lib/email';
+
+function parseAttrCookie(raw?: string): Record<string, string | undefined> {
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+
+    // Invisible anti-bot honeypot
+    if (String(body.fax_number || '').trim().length > 0) {
+      return NextResponse.json({ success: true, ignored: true });
+    }
+
     const store = readStore();
     const now = new Date().toISOString();
 
-    // 1. SLC Talent Bench — Employer Hiring Request
+    const firstTouch = parseAttrCookie(request.cookies.get('slc_attr_first')?.value);
+    const lastTouch = parseAttrCookie(request.cookies.get('slc_attr_last')?.value);
+
+    const utmSource = String(
+      lastTouch.utm_source || firstTouch.utm_source || 'direct'
+    ).trim();
+    const utmMedium = String(
+      lastTouch.utm_medium || firstTouch.utm_medium || ''
+    ).trim() || undefined;
+    const utmCampaign = String(
+      lastTouch.utm_campaign || firstTouch.utm_campaign || 'organic'
+    ).trim();
+    const utmContent = String(
+      lastTouch.utm_content || firstTouch.utm_content || ''
+    ).trim();
+    const referrerHost = String(
+      lastTouch.referrerHost || firstTouch.referrerHost || ''
+    ).trim() || undefined;
+    const selfReportedSource = String(body.selfReportedSource || '').trim() || undefined;
+
+    const clientIp =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || undefined;
+    const userAgent = request.headers.get('user-agent') || undefined;
+    const sessionId = typeof body.sessionId === 'string' ? body.sessionId.trim().slice(0, 80) : undefined;
+    const fbp = request.cookies.get('_fbp')?.value || body.fbp || undefined;
+    const fbc =
+      request.cookies.get('slc_fbc')?.value ||
+      lastTouch.fbc ||
+      request.cookies.get('_fbc')?.value ||
+      body.fbc ||
+      firstTouch.fbc ||
+      undefined;
+
+    // 1. Recruiting — Employer Hiring Request (attribution + Meta CAPI + Resend speed-to-lead)
     if (body.type === 'slc_talent_bench_employer') {
+      const empId = generateId('emp');
+      const empEventId = String(body.eventId || generateId('emp_lead')).trim();
+      const empEmail = String(body.email || '').trim();
+      const empName = String(body.name || '').trim();
+      const empCompany = String(body.company || '').trim();
+      const empArrStage = String(body.arrStage || '').trim();
+      const empRoles = Array.isArray(body.rolesNeeded) ? body.rolesNeeded : [];
+      const empCapiEvents: string[] = [];
+      let empSpeedToLead = false;
+
+      if (empEmail) {
+        const baseEmpCapi = {
+          email: empEmail,
+          name: empName,
+          externalId: empId,
+          company: empCompany,
+          role: String(body.linkedin || 'Hiring Leader').trim(),
+          arr: empArrStage || 'Recruiting Inquiry',
+          recommendedTier: empRoles.join(', ') || 'GTM Recruiting',
+          sourceUrl: 'https://www.scottleese.com/talent',
+          actionSource: 'website' as const,
+          clientIp,
+          userAgent,
+          fbp,
+          fbc,
+        };
+
+        const [leadRes, qualRes, ackRes] = await Promise.allSettled([
+          sendMetaCapiEvent({ ...baseEmpCapi, eventName: 'Lead', eventId: empEventId, value: 300 }),
+          sendMetaCapiEvent({
+            ...baseEmpCapi,
+            eventName: 'QualifiedLead',
+            eventId: `qual_${empId}`,
+            value: 5000,
+          }),
+          sendRecruitingEmployerAck({
+            toEmail: empEmail,
+            name: empName,
+            company: empCompany,
+            rolesNeeded: empRoles,
+          }),
+        ]);
+
+        empCapiEvents.push(
+          leadRes.status === 'fulfilled' && leadRes.value.sent ? 'Lead (Sent)' : 'Lead (Logged)'
+        );
+        empCapiEvents.push(
+          qualRes.status === 'fulfilled' && qualRes.value.sent
+            ? 'QualifiedLead ($5000)'
+            : 'QualifiedLead ($5000 Logged)'
+        );
+        empSpeedToLead = ackRes.status === 'fulfilled' && Boolean(ackRes.value);
+      }
+
       const entry = {
-        id: generateId('emp'),
-        company: String(body.company || '').trim(),
+        id: empId,
+        company: empCompany,
         website: String(body.website || '').trim(),
-        name: String(body.name || '').trim(),
-        email: String(body.email || '').trim(),
+        name: empName,
+        email: empEmail,
         linkedin: String(body.linkedin || '').trim(),
-        arrStage: String(body.arrStage || '').trim(),
-        rolesNeeded: Array.isArray(body.rolesNeeded) ? body.rolesNeeded : [],
+        arrStage: empArrStage,
+        rolesNeeded: empRoles,
         notes: String(body.notes || '').trim(),
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        referrerHost,
+        capiEventsSent: empCapiEvents,
+        speedToLeadSent: empSpeedToLead,
         status: 'new' as const,
         createdAt: now,
       };
       store.talentEmployers.unshift(entry);
       writeStore(store);
+      if (sessionId) attachSessionToLead(sessionId, empId);
+
+      await sendInstantLeadAlert({
+        event: 'recruiting_employer_lead',
+        headline: `NEW RECRUITING EMPLOYER: ${entry.company} — ${entry.name}`,
+        fields: {
+          Email: entry.email,
+          Stage: entry.arrStage || 'N/A',
+          Roles: entry.rolesNeeded.join(', ') || 'General GTM',
+          Attribution: `${utmSource}${utmMedium ? ` (${utmMedium})` : ''} / ${utmCampaign}${referrerHost ? ` • ref: ${referrerHost}` : ''}`,
+          'Speed-to-Lead Email': empSpeedToLead ? 'Sent (<30s)' : 'Skipped/No RESEND_API_KEY',
+          Notes: entry.notes.slice(0, 260),
+        },
+      });
+
       return NextResponse.json({ success: true, id: entry.id });
     }
 
-    // 2. SLC Talent Bench — Candidate Application
+    // 2. Recruiting — Candidate Application
     if (body.type === 'slc_talent_bench_candidate') {
+      const candName = String(body.name || '').trim();
+      const candEmail = String(body.email || '').trim();
+      if (!candName || !candEmail || !candEmail.includes('@')) {
+        return NextResponse.json(
+          { error: 'Name and valid email are required.' },
+          { status: 400 }
+        );
+      }
+      const candId = generateId('cand');
       const entry = {
-        id: generateId('cand'),
-        name: String(body.name || '').trim(),
-        email: String(body.email || '').trim(),
+        id: candId,
+        name: candName,
+        email: candEmail,
         linkedin: String(body.linkedin || '').trim(),
         roleTrack: String(body.roleTrack || '').trim(),
         acvRange: String(body.acvRange || '').trim(),
@@ -43,40 +182,179 @@ export async function POST(request: NextRequest) {
       };
       store.talentCandidates.unshift(entry);
       writeStore(store);
+      if (sessionId) attachSessionToLead(sessionId, candId);
+
+      await sendInstantLeadAlert({
+        event: 'recruiting_candidate',
+        headline: `NEW BENCH CANDIDATE: ${entry.name} (${entry.roleTrack || 'GTM'})`,
+        fields: {
+          Email: entry.email,
+          LinkedIn: entry.linkedin || 'N/A',
+          'Stage / ACV': entry.acvRange || 'N/A',
+          Comp: entry.compExpectation || 'N/A',
+          Track: entry.quotaRecord.slice(0, 260) || 'None',
+        },
+      });
+
       return NextResponse.json({ success: true, id: entry.id });
     }
 
     // 3. Podcast Guest / Story Pitch
     if (body.type === 'podcast_pitch') {
+      const podName = String(body.name || '').trim();
+      const podEmail = String(body.email || '').trim();
+      if (!podName || !podEmail || !podEmail.includes('@')) {
+        return NextResponse.json(
+          { error: 'Name and valid email are required.' },
+          { status: 400 }
+        );
+      }
+      const podId = generateId('pod');
       const entry = {
-        id: generateId('pod'),
-        name: String(body.name || '').trim(),
-        email: String(body.email || '').trim(),
+        id: podId,
+        name: podName,
+        email: podEmail,
         story: String(body.story || '').trim(),
         status: 'new' as const,
         createdAt: now,
       };
       store.podcastLeads.unshift(entry);
       writeStore(store);
+      if (sessionId) attachSessionToLead(sessionId, podId);
+
+      await sendInstantLeadAlert({
+        event: 'podcast_pitch',
+        headline: `NEW PODCAST PITCH: ${entry.name}`,
+        fields: {
+          Email: entry.email,
+          Pitch: entry.story.slice(0, 320) || 'None',
+        },
+      });
+
       return NextResponse.json({ success: true, id: entry.id });
     }
 
-    // 4. Default: Advisory / Consulting / Retainer Inquiry
+    // 4. Default: Advisory / Consulting / Retainer Inquiry (full paid/AI/SEO attribution + deduplicated Meta CAPI + cancellable Resend sequence)
+    const leadId = generateId('adv');
+    const eventId = String(body.eventId || generateId('adv_lead')).trim();
+    const name = String(body.name || '').trim();
+    const email = String(body.email || '').trim();
+    const phone = String(body.phone || '').trim();
+    const company = String(body.company || '').trim();
+    const arr = String(body.arr || body.website || 'Advisory Inquiry').trim();
+    const interests = Array.isArray(body.interests) ? body.interests : [];
+    const message = String(body.message || '').trim();
+    const isEarlyStage = arr.includes('Under $500K');
+    const isHighArr = arr.startsWith('$2M') || arr.startsWith('$10M');
+    const qualValue = isHighArr ? 10000 : 5000;
+
+    const capiEventsSent: string[] = [];
+    let speedToLeadSent = false;
+    let scheduledEmailIds: string[] = [];
+
+    if (email && !isEarlyStage) {
+      const baseCapi = {
+        email,
+        phone,
+        name,
+        externalId: leadId,
+        company,
+        role: String(body.linkedin || body.role || 'Executive').trim(),
+        arr,
+        recommendedTier: interests.join(', ') || 'Advisory / RevOps',
+        sourceUrl: 'https://www.scottleese.com/advisory',
+        actionSource: 'website' as const,
+        clientIp,
+        userAgent,
+        fbp,
+        fbc,
+      };
+
+      const [leadRes, qualRes, emailRes] = await Promise.allSettled([
+        sendMetaCapiEvent({
+          ...baseCapi,
+          eventName: 'Lead',
+          eventId,
+          value: 300,
+        }),
+        sendMetaCapiEvent({
+          ...baseCapi,
+          eventName: 'QualifiedLead',
+          eventId: `qual_${leadId}`,
+          value: qualValue,
+        }),
+        sendAndScheduleQualifiedSequence({
+          leadId,
+          toEmail: email,
+          name: name || 'there',
+          company: company || 'your team',
+          notes: message,
+          arr,
+        }),
+      ]);
+
+      capiEventsSent.push(
+        leadRes.status === 'fulfilled' && leadRes.value.sent ? 'Lead (Sent)' : 'Lead (Logged)'
+      );
+      capiEventsSent.push(
+        qualRes.status === 'fulfilled' && qualRes.value.sent
+          ? `QualifiedLead ($${qualValue})`
+          : `QualifiedLead ($${qualValue} Logged)`
+      );
+      if (emailRes.status === 'fulfilled') {
+        speedToLeadSent = emailRes.value.immediateSent;
+        scheduledEmailIds = emailRes.value.scheduledEmailIds;
+      }
+    }
+
     const entry = {
-      id: generateId('adv'),
-      name: String(body.name || '').trim(),
-      email: String(body.email || '').trim(),
-      company: String(body.company || '').trim(),
+      id: leadId,
+      name,
+      email,
+      phone,
+      company,
       role: String(body.linkedin || body.role || '').trim(),
-      arr: String(body.website || body.phone || body.arr || '').trim(),
-      interests: Array.isArray(body.interests) ? body.interests : [],
-      message: String(body.message || '').trim(),
+      arr,
+      interests,
+      message,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      utmContent,
+      referrerHost,
+      selfReportedSource,
+      fbp,
+      fbc,
+      sessionId,
+      clientIp,
+      userAgent,
+      capiEventsSent,
+      scheduledEmailIds: scheduledEmailIds.length ? scheduledEmailIds : undefined,
       status: 'new' as const,
       createdAt: now,
     };
 
     store.advisoryLeads.unshift(entry);
     writeStore(store);
+    if (sessionId) attachSessionToLead(sessionId, leadId);
+
+    await sendInstantLeadAlert({
+      event: 'advisory_inquiry',
+      headline: `NEW ADVISORY INQUIRY: ${entry.name} — ${entry.company || 'Company N/A'}`,
+      fields: {
+        Email: entry.email,
+        Phone: phone || 'N/A',
+        Role: entry.role || 'N/A',
+        'Website / ARR': entry.arr || 'N/A',
+        Interests: entry.interests.join(', ') || 'General Advisory',
+        Attribution: `${utmSource}${utmMedium ? ` (${utmMedium})` : ''} / ${utmCampaign}${utmContent ? ` / ${utmContent}` : ''}${referrerHost ? ` • ref: ${referrerHost}` : ''}`,
+        ...(selfReportedSource ? { 'How Found': selfReportedSource } : {}),
+        'Speed-to-Lead Email': speedToLeadSent
+          ? `Sent T+0 + ${scheduledEmailIds.length} scheduled`
+          : 'Set RESEND_API_KEY to automate',
+        Message: entry.message.slice(0, 300),
+      },
+    });
 
     return NextResponse.json({ success: true, id: entry.id });
   } catch {

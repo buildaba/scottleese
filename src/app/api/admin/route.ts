@@ -1,10 +1,42 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readStore, writeStore, generateId } from '@/lib/store';
+import { readStore, writeStore } from '@/lib/store';
+import { getLeadAlertRecipients, sendInstantLeadAlert } from '@/lib/notify';
+import { cancelScheduledEmails } from '@/lib/email';
+import { SESSION_COOKIE_NAME, parseAdminSessionToken } from '@/lib/adminAuth';
+import { isSqliteAnalyticsActive } from '@/lib/analyticsDb';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const store = readStore();
-    return NextResponse.json(store);
+    const session = await parseAdminSessionToken(
+      request.cookies.get(SESSION_COOKIE_NAME)?.value
+    );
+    const sqlite = isSqliteAnalyticsActive();
+    const fs = store.funnelSettings;
+    return NextResponse.json({
+      ...store,
+      currentAdminEmail: session?.email || null,
+      systemHealth: {
+        sqliteActive: sqlite.active,
+        resendConfigured: Boolean(process.env.RESEND_API_KEY?.trim()),
+        alertRecipients: getLeadAlertRecipients(),
+        bookingUrlConfigured: Boolean(
+          fs?.bookingEmbedUrl?.trim() || process.env.NEXT_PUBLIC_BOOKING_URL?.trim()
+        ),
+        bookingWebhookSecretConfigured: Boolean(process.env.BOOKING_WEBHOOK_SECRET?.trim()),
+        cronSecretConfigured: Boolean(process.env.CRON_SECRET?.trim()),
+        webhookConfigured: Boolean(
+          fs?.leadWebhookUrl?.trim() || process.env.LEAD_WEBHOOK_URL?.trim()
+        ),
+        ipinfoConfigured: Boolean(
+          process.env.IPINFO_TOKEN?.trim() || fs?.ipinfoToken?.trim()
+        ),
+        clarityConfigured: Boolean(
+          fs?.clarityProjectId?.trim() || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim()
+        ),
+        metaTestEventCodeSet: Boolean(process.env.META_TEST_EVENT_CODE?.trim()),
+      },
+    });
   } catch {
     return NextResponse.json({ error: 'Failed to load store' }, { status: 500 });
   }
@@ -40,6 +72,10 @@ export async function PATCH(request: NextRequest) {
       store.podcastLeads = store.podcastLeads.map((item) =>
         item.id === id ? { ...item, status } : item
       );
+    } else if (collection === 'auditLeads') {
+      store.auditLeads = (store.auditLeads || []).map((item) =>
+        item.id === id ? { ...item, status } : item
+      );
     } else {
       return NextResponse.json({ error: 'Unknown collection' }, { status: 400 });
     }
@@ -57,70 +93,83 @@ export async function POST(request: NextRequest) {
     const { action } = body;
     const store = readStore();
 
-    if (action === 'publish_article') {
-      const title = String(body.title || '').trim();
-      const category = String(body.category || 'Tactical Advice').trim();
-      const excerpt = String(body.excerpt || '').trim();
-      const rawBody = String(body.body || '').trim();
+    if (action === 'update_funnel_settings') {
+      const existingIpinfo = store.funnelSettings?.ipinfoToken || '';
+      const nextIpinfo =
+        typeof body.ipinfoToken === 'string' ? body.ipinfoToken.trim() : existingIpinfo;
+      store.funnelSettings = {
+        vslEmbedUrl: String(body.vslEmbedUrl || '').trim(),
+        confirmedVideoUrl: String(body.confirmedVideoUrl || '').trim(),
+        bookingEmbedUrl: String(body.bookingEmbedUrl || '').trim(),
+        leadWebhookUrl: String(body.leadWebhookUrl || '').trim(),
+        clarityProjectId: String(body.clarityProjectId || '').trim(),
+        ipinfoToken: nextIpinfo,
+        monthlyAdSpend: Math.max(0, Number(body.monthlyAdSpend || 0) || 0),
+      };
+      writeStore(store);
+      return NextResponse.json({ success: true, store });
+    }
 
-      if (!title || !rawBody) {
-        return NextResponse.json(
-          { error: 'Title and article body are required.' },
-          { status: 400 }
-        );
+    if (action === 'cancel_audit_sequence' || action === 'cancel_lead_sequence') {
+      const leadId = String(body.leadId || '').trim();
+      const auditLead = (store.auditLeads || []).find((l) => l.id === leadId);
+      const advisoryLead = !auditLead
+        ? (store.advisoryLeads || []).find((l) => l.id === leadId)
+        : undefined;
+
+      if (!auditLead && !advisoryLead) {
+        return NextResponse.json({ error: 'Lead not found.' }, { status: 404 });
       }
 
-      const baseSlug = title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      const slug = baseSlug || generateId('dispatch');
-
-      const words = rawBody.split(/\s+/).filter(Boolean).length;
-      const minutes = Math.max(1, Math.round(words / 200));
-
-      // Convert plain text paragraphs to HTML if not already HTML
-      const contentHtml = rawBody.includes('<p>')
-        ? rawBody
-        : rawBody
-            .split(/\n\s*\n/)
-            .map((para) => {
-              const trimmed = para.trim();
-              if (trimmed.startsWith('## ')) {
-                return `<h2>${trimmed.replace(/^##\s+/, '')}</h2>`;
-              }
-              if (trimmed.startsWith('### ')) {
-                return `<h3>${trimmed.replace(/^###\s+/, '')}</h3>`;
-              }
-              return `<p>${trimmed.replace(/\n/g, '<br/>')}</p>`;
-            })
-            .join('');
-
-      const formattedDate = new Date().toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      });
-
-      const newArticle = {
-        slug,
-        title,
-        category,
-        date: formattedDate,
-        readTime: `${minutes} min read`,
-        wordCount: words,
-        excerpt: excerpt || rawBody.replace(/<[^>]+>/g, '').slice(0, 180) + '...',
-        contentHtml,
-        createdAt: new Date().toISOString(),
-      };
-
-      store.customArticles = [
-        newArticle,
-        ...store.customArticles.filter((a) => a.slug !== slug),
+      const target = auditLead || advisoryLead!;
+      const idsToCancel = [
+        ...(target.scheduledEmailIds || []),
+        ...(target.bookedReminderEmailId ? [target.bookedReminderEmailId] : []),
       ];
-      writeStore(store);
+      const cancelled = await cancelScheduledEmails(idsToCancel);
 
-      return NextResponse.json({ success: true, article: newArticle, store });
+      if (auditLead) {
+        store.auditLeads = (store.auditLeads || []).map((l) =>
+          l.id === leadId
+            ? {
+                ...l,
+                scheduledEmailIds: [],
+                bookedReminderEmailId: undefined,
+                cancelledEmailIds: Array.from(
+                  new Set([...(l.cancelledEmailIds || []), ...cancelled])
+                ),
+              }
+            : l
+        );
+      } else {
+        store.advisoryLeads = (store.advisoryLeads || []).map((l) =>
+          l.id === leadId
+            ? {
+                ...l,
+                scheduledEmailIds: [],
+                bookedReminderEmailId: undefined,
+                cancelledEmailIds: Array.from(
+                  new Set([...(l.cancelledEmailIds || []), ...cancelled])
+                ),
+              }
+            : l
+        );
+      }
+      writeStore(store);
+      return NextResponse.json({ success: true, cancelledCount: cancelled.length, store });
+    }
+
+    if (action === 'test_lead_webhook') {
+      const ok = await sendInstantLeadAlert({
+        event: 'test_ping',
+        headline: 'Test Alert — scottleese.com Funnel Connected',
+        fields: {
+          Status: 'Live instant lead alerts active',
+          Recipients: getLeadAlertRecipients().join(', ') || 'None',
+          Source: 'Admin Funnel Settings',
+        },
+      });
+      return NextResponse.json({ success: ok });
     }
 
     return NextResponse.json({ error: 'Unknown action' }, { status: 400 });
@@ -152,6 +201,8 @@ export async function DELETE(request: NextRequest) {
       store.podcastLeads = store.podcastLeads.filter((a) => a.id !== id);
     } else if (collection === 'subscribers') {
       store.subscribers = store.subscribers.filter((a) => a.id !== id);
+    } else if (collection === 'auditLeads') {
+      store.auditLeads = (store.auditLeads || []).filter((a) => a.id !== id);
     }
 
     writeStore(store);

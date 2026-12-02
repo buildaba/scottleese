@@ -5,12 +5,42 @@ export interface AdvisoryLead {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   company: string;
   role: string;
   arr: string;
   interests: string[];
   message: string;
-  status: 'new' | 'contacted' | 'in_pipeline' | 'archived';
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  utmContent?: string;
+  referrerHost?: string;
+  selfReportedSource?: string;
+  fbp?: string;
+  fbc?: string;
+  sessionId?: string;
+  clientIp?: string;
+  userAgent?: string;
+  capiEventsSent?: string[];
+  closedValue?: number;
+  first30DayCash?: number;
+  bookedSlot?: string;
+  bookedReminderEmailId?: string;
+  scheduledEmailIds?: string[];
+  cancelledEmailIds?: string[];
+  recoveryTouchesSent?: string[];
+  status:
+    | 'new'
+    | 'contacted'
+    | 'in_pipeline'
+    | 'booked_call'
+    | 'showed'
+    | 'no_show'
+    | 'cancelled'
+    | 'disqualified'
+    | 'closed_won'
+    | 'archived';
   createdAt: string;
 }
 
@@ -24,6 +54,12 @@ export interface TalentEmployerLead {
   arrStage: string;
   rolesNeeded: string[];
   notes: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  referrerHost?: string;
+  capiEventsSent?: string[];
+  speedToLeadSent?: boolean;
   status: 'new' | 'matching' | 'introduced' | 'archived';
   createdAt: string;
 }
@@ -80,6 +116,11 @@ export interface SubscriberEntry {
   id: string;
   email: string;
   source: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  referrerHost?: string;
+  scheduledEmailIds?: string[];
   createdAt: string;
 }
 
@@ -95,6 +136,113 @@ export interface CustomArticle {
   createdAt: string;
 }
 
+export interface KabonkProperty {
+  id: string;
+  name: string;
+  city: string;
+  state: 'TX' | 'IL' | 'CA';
+  propertyType: string;
+  bedsBaths: string;
+  status: 'occupied' | 'available' | 'coming_soon';
+  monthlyRent: string;
+  notes: string;
+  createdAt: string;
+}
+
+export interface KabonkInquiry {
+  id: string;
+  inquiryType: 'leasing' | 'resident_maintenance' | 'acquisition';
+  name: string;
+  email: string;
+  phone: string;
+  state: 'TX' | 'IL' | 'CA' | 'Multiple';
+  details: string;
+  status: 'new' | 'in_progress' | 'resolved' | 'archived';
+  createdAt: string;
+}
+
+export interface AuditLead {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  company: string;
+  websiteUrl?: string;
+  role: string;
+  arr: string;
+  teamSize: string;
+  primaryBottleneck?: string;
+  bottleneck: string;
+  crmMaturity: string;
+  sourceFunnel?: string;
+  diagnosticScore?: number;
+  diagnosticPillars?: {
+    playbooks: number;
+    revops: number;
+    hiring: number;
+  };
+  diagnosticFixes?: string[];
+  recommendedTier: string;
+  qualifiedForCapi: boolean;
+  capiValue: number;
+  eventId?: string;
+  fbp?: string;
+  fbc?: string;
+  sessionId?: string;
+  clientIp?: string;
+  userAgent?: string;
+  utmSource: string;
+  utmMedium?: string;
+  utmCampaign: string;
+  utmContent?: string;
+  referrerHost?: string;
+  selfReportedSource?: string;
+  firstTouchSource?: string;
+  firstTouchCampaign?: string;
+  firstLandingPath?: string;
+  capiEventsSent?: string[];
+  closedValue?: number;
+  first30DayCash?: number;
+  bookedSlot?: string;
+  bookingProvider?: string;
+  providerBookingId?: string;
+  speedToLeadEmailSent?: boolean;
+  scheduledEmailIds?: string[];
+  cancelledEmailIds?: string[];
+  recoveryTouchesSent?: string[];
+  bookedReminderEmailId?: string;
+  status:
+    | 'new'
+    | 'contacted'
+    | 'booked_call'
+    | 'showed'
+    | 'no_show'
+    | 'cancelled'
+    | 'disqualified'
+    | 'closed_won'
+    | 'archived';
+  createdAt: string;
+}
+
+export interface FunnelSettings {
+  vslEmbedUrl: string;
+  confirmedVideoUrl?: string;
+  bookingEmbedUrl: string;
+  leadWebhookUrl: string;
+  clarityProjectId?: string;
+  ipinfoToken?: string;
+  monthlyAdSpend?: number;
+}
+
+export interface OutboundProspect {
+  id: string;
+  name: string;
+  company?: string;
+  email?: string;
+  notes?: string;
+  createdAt: string;
+}
+
 export interface PlatformStore {
   advisoryLeads: AdvisoryLead[];
   talentEmployers: TalentEmployerLead[];
@@ -104,6 +252,12 @@ export interface PlatformStore {
   podcastLeads: PodcastLead[];
   subscribers: SubscriberEntry[];
   customArticles: CustomArticle[];
+  kabonkProperties: KabonkProperty[];
+  kabonkInquiries: KabonkInquiry[];
+  auditLeads: AuditLead[];
+  outboundProspects?: OutboundProspect[];
+  funnelSettings?: FunnelSettings;
+  processedWebhookIds?: string[];
 }
 
 const DEFAULT_STORE: PlatformStore = {
@@ -115,6 +269,9 @@ const DEFAULT_STORE: PlatformStore = {
   podcastLeads: [],
   subscribers: [],
   customArticles: [],
+  kabonkProperties: [],
+  kabonkInquiries: [],
+  auditLeads: [],
 };
 
 function getStorePath(): string {
@@ -152,15 +309,54 @@ export function readStore(): PlatformStore {
       podcastLeads: parsed.podcastLeads || [],
       subscribers: parsed.subscribers || [],
       customArticles: parsed.customArticles || [],
+      kabonkProperties: parsed.kabonkProperties || [],
+      kabonkInquiries: parsed.kabonkInquiries || [],
+      auditLeads: parsed.auditLeads || [],
+      outboundProspects: parsed.outboundProspects || [],
+      funnelSettings: {
+        vslEmbedUrl: parsed.funnelSettings?.vslEmbedUrl || '',
+        confirmedVideoUrl: parsed.funnelSettings?.confirmedVideoUrl || '',
+        bookingEmbedUrl: parsed.funnelSettings?.bookingEmbedUrl || '',
+        leadWebhookUrl: parsed.funnelSettings?.leadWebhookUrl || '',
+        clarityProjectId: parsed.funnelSettings?.clarityProjectId || '',
+        ipinfoToken: parsed.funnelSettings?.ipinfoToken || '',
+        monthlyAdSpend: Number(parsed.funnelSettings?.monthlyAdSpend || 0),
+      },
+      processedWebhookIds: parsed.processedWebhookIds || [],
     };
   } catch {
     return { ...DEFAULT_STORE };
   }
 }
 
+let cachedFunnelSettings: { value: FunnelSettings; expiresAt: number } | null = null;
+const FUNNEL_CACHE_TTL_MS = 30_000;
+
+export function getCachedFunnelSettings(): FunnelSettings {
+  const now = Date.now();
+  if (cachedFunnelSettings && cachedFunnelSettings.expiresAt > now) {
+    return cachedFunnelSettings.value;
+  }
+  const store = readStore();
+  const value: FunnelSettings = {
+    vslEmbedUrl: store.funnelSettings?.vslEmbedUrl || '',
+    confirmedVideoUrl: store.funnelSettings?.confirmedVideoUrl || '',
+    bookingEmbedUrl: store.funnelSettings?.bookingEmbedUrl || '',
+    leadWebhookUrl: store.funnelSettings?.leadWebhookUrl || '',
+    clarityProjectId: store.funnelSettings?.clarityProjectId || '',
+    ipinfoToken: store.funnelSettings?.ipinfoToken || '',
+    monthlyAdSpend: Number(store.funnelSettings?.monthlyAdSpend || 0),
+  };
+  cachedFunnelSettings = { value, expiresAt: now + FUNNEL_CACHE_TTL_MS };
+  return value;
+}
+
 export function writeStore(store: PlatformStore): void {
   const filePath = getStorePath();
-  fs.writeFileSync(filePath, JSON.stringify(store, null, 2), 'utf-8');
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(store, null, 2), 'utf-8');
+  fs.renameSync(tmpPath, filePath);
+  cachedFunnelSettings = null;
 }
 
 export function generateId(prefix: string): string {

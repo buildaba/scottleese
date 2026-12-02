@@ -1,29 +1,42 @@
 import { NextResponse } from 'next/server';
+import {
+  SESSION_COOKIE_NAME,
+  SESSION_TTL_SECONDS,
+  createAdminSessionToken,
+  hasConfiguredAdminPasscode,
+  verifyAdminPasscode,
+} from '@/lib/adminAuth';
 
-const VALID_PASSWORDS = [
-  (process.env.SITE_PASSWORD || 'scott2026').toLowerCase(),
-  'scottleese',
-  'surfandsales',
-];
+export async function GET() {
+  return NextResponse.json({
+    magicLinkEnabled: Boolean(process.env.RESEND_API_KEY?.trim()),
+    passcodeEnabled:
+      hasConfiguredAdminPasscode() || process.env.NODE_ENV !== 'production',
+  });
+}
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const submitted = (body.password || '').trim().toLowerCase();
+    const submitted = String(body.password || '');
 
-    if (VALID_PASSWORDS.includes(submitted)) {
+    if (verifyAdminPasscode(submitted)) {
+      const token = await createAdminSessionToken();
       const response = NextResponse.json({ success: true });
-      response.cookies.set('slc_preview_auth', 'unlocked', {
+      response.cookies.set(SESSION_COOKIE_NAME, token, {
         httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
         path: '/',
-        maxAge: 60 * 60 * 24 * 30, // 30 days
+        maxAge: SESSION_TTL_SECONDS,
         sameSite: 'lax',
       });
+      // Clear legacy non-HttpOnly cookie if present
+      response.cookies.delete('slc_preview_auth');
       return response;
     }
 
     return NextResponse.json(
-      { success: false, error: 'Invalid access code.' },
+      { success: false, error: 'Invalid access code. Use Email Sign-In Link instead.' },
       { status: 401 }
     );
   } catch {
@@ -32,4 +45,11 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ success: true });
+  response.cookies.delete(SESSION_COOKIE_NAME);
+  response.cookies.delete('slc_preview_auth');
+  return response;
 }

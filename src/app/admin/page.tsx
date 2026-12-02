@@ -1,40 +1,270 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import type { PlatformStore } from '@/lib/store';
+import { useRouter } from 'next/navigation';
+import type { PlatformStore, AuditLead, AdvisoryLead } from '@/lib/store';
+import TrafficRadarTab from '@/components/admin/TrafficRadarTab';
 
-type AdminTab =
-  | 'overview'
-  | 'advisory'
-  | 'talent'
-  | 'events_media'
-  | 'cms'
-  | 'subscribers';
+type AdminTab = 'pipeline' | 'recruiting' | 'inquiries' | 'traffic' | 'settings';
+type PipelineFilter = 'all' | 'action_needed' | 'booked' | 'showed' | 'closed' | 'filtered';
+type InquiryFilter = 'speaking' | 'media' | 'podcast' | 'subscribers';
 
-const ARTICLE_CATEGORIES = [
-  'Tactical Advice',
-  'Leadership',
-  'Strategy',
-  'Personal Growth',
-  'Being an Individual Contributor',
-  'Career Paths',
-  'News',
-];
+interface SystemHealth {
+  sqliteActive: boolean;
+  resendConfigured: boolean;
+  alertRecipients: string[];
+  bookingUrlConfigured: boolean;
+  bookingWebhookSecretConfigured: boolean;
+  cronSecretConfigured: boolean;
+  webhookConfigured: boolean;
+  ipinfoConfigured: boolean;
+  clarityConfigured: boolean;
+  metaTestEventCodeSet: boolean;
+}
+
+interface MetaCampaignRow {
+  id: string;
+  name: string;
+  status: string;
+  daily_budget?: string;
+  objective?: string;
+  insights?: {
+    data?: Array<{
+      spend?: string;
+      impressions?: string;
+      clicks?: string;
+      cpc?: string;
+      ctr?: string;
+    }>;
+  };
+}
+
+interface MetaApiStatus {
+  isConnected: boolean;
+  hasPixel: boolean;
+  pixelId: string | null;
+  adAccountId: string | null;
+  liveCampaigns?: MetaCampaignRow[];
+  live30dSpend?: number;
+  apiError?: string | null;
+}
+
+interface UnifiedPipelineLead {
+  id: string;
+  collection: 'auditLeads' | 'advisoryLeads';
+  sourceLabel: string;
+  name: string;
+  email: string;
+  phone?: string;
+  company: string;
+  role: string;
+  arr: string;
+  websiteUrl?: string;
+  primaryBottleneck?: string;
+  notes: string;
+  interests?: string[];
+  qualified: boolean;
+  utmSource?: string;
+  utmCampaign?: string;
+  utmContent?: string;
+  selfReportedSource?: string;
+  status: string;
+  closedValue?: number;
+  first30DayCash?: number;
+  bookedSlot?: string;
+  speedToLeadEmailSent?: boolean;
+  scheduledEmailIds?: string[];
+  cancelledEmailIds?: string[];
+  bookedReminderEmailId?: string;
+  capiEventsSent?: string[];
+  diagnosticScore?: number;
+  createdAt: string;
+}
+
+function normalizeUnifiedLeads(
+  auditLeads: AuditLead[] = [],
+  advisoryLeads: AdvisoryLead[] = []
+): UnifiedPipelineLead[] {
+  const auditItems: UnifiedPipelineLead[] = auditLeads.map((l) => ({
+    id: l.id,
+    collection: 'auditLeads',
+    sourceLabel: l.sourceFunnel || '/audit',
+    name: l.name,
+    email: l.email,
+    phone: l.phone,
+    company: l.company || 'Not provided',
+    role: l.role || '',
+    arr: l.arr || '',
+    websiteUrl: l.websiteUrl,
+    primaryBottleneck: l.primaryBottleneck,
+    notes: l.bottleneck || '',
+    qualified: Boolean(l.qualifiedForCapi),
+    utmSource: l.utmSource,
+    utmCampaign: l.utmCampaign,
+    utmContent: l.utmContent,
+    selfReportedSource: l.selfReportedSource,
+    status: l.status,
+    closedValue: l.closedValue,
+    first30DayCash: l.first30DayCash,
+    bookedSlot: l.bookedSlot,
+    speedToLeadEmailSent: l.speedToLeadEmailSent,
+    scheduledEmailIds: l.scheduledEmailIds,
+    cancelledEmailIds: l.cancelledEmailIds,
+    bookedReminderEmailId: l.bookedReminderEmailId,
+    capiEventsSent: l.capiEventsSent,
+    diagnosticScore: l.diagnosticScore,
+    createdAt: l.createdAt,
+  }));
+
+  // Deduplicate legacy mirrored `adv_paid_*` records that already exist in auditLeads
+  const auditEmailSet = new Set(auditLeads.map((a) => a.email.trim().toLowerCase()));
+  const advisoryItems: UnifiedPipelineLead[] = advisoryLeads
+    .filter((a) => {
+      if (a.id.startsWith('adv_paid_') && auditEmailSet.has(a.email.trim().toLowerCase())) {
+        return false;
+      }
+      return true;
+    })
+    .map((a) => ({
+      id: a.id,
+      collection: 'advisoryLeads',
+      sourceLabel: '/advisory',
+      name: a.name,
+      email: a.email,
+      phone: a.phone,
+      company: a.company || 'Not provided',
+      role: a.role || '',
+      arr: a.arr || '',
+      primaryBottleneck: a.interests?.length ? a.interests.join(', ') : undefined,
+      notes: a.message || '',
+      interests: a.interests,
+      qualified: !a.arr.includes('Under $500K'),
+      utmSource: a.utmSource,
+      utmCampaign: a.utmCampaign,
+      utmContent: a.utmContent,
+      selfReportedSource: a.selfReportedSource,
+      status: a.status,
+      closedValue: a.closedValue,
+      first30DayCash: a.first30DayCash,
+      bookedSlot: a.bookedSlot,
+      scheduledEmailIds: a.scheduledEmailIds,
+      cancelledEmailIds: a.cancelledEmailIds,
+      bookedReminderEmailId: a.bookedReminderEmailId,
+      capiEventsSent: a.capiEventsSent,
+      createdAt: a.createdAt,
+    }));
+
+  return [...auditItems, ...advisoryItems].sort((a, b) =>
+    a.createdAt < b.createdAt ? 1 : -1
+  );
+}
+
+function formatStageBadge(lead: UnifiedPipelineLead): { label: string; cls: string } {
+  switch (lead.status) {
+    case 'closed_won':
+      return {
+        label: `Closed Won ($${(lead.closedValue || 0).toLocaleString()})`,
+        cls: 'bg-emerald-900 text-white border-emerald-900',
+      };
+    case 'showed':
+      return {
+        label: 'Showed',
+        cls: 'bg-[#141413] text-[#faf9f5] border-[#141413]',
+      };
+    case 'booked_call':
+      return {
+        label: 'Booked Call',
+        cls: 'bg-sky-900 text-white border-sky-900',
+      };
+    case 'in_pipeline':
+      return {
+        label: 'In Pipeline',
+        cls: 'bg-sky-50 text-sky-900 border-sky-200',
+      };
+    case 'contacted':
+      return {
+        label: 'Contacted',
+        cls: 'bg-[#f0eee6] text-[#141413] border-[#141413]/15',
+      };
+    case 'no_show':
+      return {
+        label: 'No-Show',
+        cls: 'bg-amber-50 text-amber-900 border-amber-300',
+      };
+    case 'cancelled':
+      return {
+        label: 'Cancelled',
+        cls: 'bg-amber-50 text-amber-900 border-amber-300',
+      };
+    case 'disqualified':
+      return {
+        label: 'Disqualified',
+        cls: 'bg-stone-100 text-stone-600 border-stone-200',
+      };
+    case 'archived':
+      return {
+        label: 'Archived',
+        cls: 'bg-stone-100 text-stone-500 border-stone-200',
+      };
+    default:
+      return lead.qualified
+        ? {
+            label: 'Qualified — Needs Booking',
+            cls: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+          }
+        : {
+            label: 'Early Stage (<$500K)',
+            cls: 'bg-[#f0eee6] text-[#6b665e] border-[#141413]/10',
+          };
+  }
+}
 
 export default function AdminDashboardPage() {
+  const router = useRouter();
   const [store, setStore] = useState<PlatformStore | null>(null);
+  const [currentAdminEmail, setCurrentAdminEmail] = useState<string | null>(null);
+  const [systemHealth, setSystemHealth] = useState<SystemHealth | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<AdminTab>('overview');
-  const [talentSubTab, setTalentSubTab] = useState<'employers' | 'candidates'>('employers');
+  const [activeTab, setActiveTab] = useState<AdminTab>('pipeline');
 
-  // CMS Editor State
-  const [cmsTitle, setCmsTitle] = useState('');
-  const [cmsCategory, setCmsCategory] = useState('Tactical Advice');
-  const [cmsExcerpt, setCmsExcerpt] = useState('');
-  const [cmsBody, setCmsBody] = useState('');
-  const [cmsPublishing, setCmsPublishing] = useState(false);
-  const [cmsSuccessSlug, setCmsSuccessSlug] = useState<string | null>(null);
+  // Pipeline state
+  const [pipelineFilter, setPipelineFilter] = useState<PipelineFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [capiFiringId, setCapiFiringId] = useState<string | null>(null);
+  const [openScriptLeadId, setOpenScriptLeadId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [showCampaignRows, setShowCampaignRows] = useState(false);
+
+  // Recruiting & Inquiries sub-tabs
+  const [talentSubTab, setTalentSubTab] = useState<'employers' | 'candidates'>('employers');
+  const [inquirySubTab, setInquirySubTab] = useState<InquiryFilter>('speaking');
+
+  // Traffic Radar Drawer handoff
+  const [inspectLeadId, setInspectLeadId] = useState<string | null>(null);
+
+  // Meta API & Funnel Settings
+  const [metaApiStatus, setMetaApiStatus] = useState<MetaApiStatus | null>(null);
+  const [vslUrlInput, setVslUrlInput] = useState('');
+  const [confirmedVideoInput, setConfirmedVideoInput] = useState('');
+  const [bookingUrlInput, setBookingUrlInput] = useState('');
+  const [webhookUrlInput, setWebhookUrlInput] = useState('');
+  const [clarityIdInput, setClarityIdInput] = useState('');
+  const [ipinfoTokenInput, setIpinfoTokenInput] = useState('');
+  const [adSpendInput, setAdSpendInput] = useState('');
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSavedMsg, setSettingsSavedMsg] = useState<string | null>(null);
+  const [testingAlert, setTestingAlert] = useState(false);
+
+  const copyText = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2500);
+    } catch {
+      setCopiedKey(null);
+    }
+  };
 
   const fetchStore = useCallback(async () => {
     try {
@@ -42,6 +272,23 @@ export default function AdminDashboardPage() {
       if (res.ok) {
         const data = await res.json();
         setStore(data);
+        setCurrentAdminEmail(
+          typeof data.currentAdminEmail === 'string' ? data.currentAdminEmail : null
+        );
+        if (data.systemHealth) {
+          setSystemHealth(data.systemHealth);
+        }
+        if (data.funnelSettings) {
+          setVslUrlInput(data.funnelSettings.vslEmbedUrl || '');
+          setConfirmedVideoInput(data.funnelSettings.confirmedVideoUrl || '');
+          setBookingUrlInput(data.funnelSettings.bookingEmbedUrl || '');
+          setWebhookUrlInput(data.funnelSettings.leadWebhookUrl || '');
+          setClarityIdInput(data.funnelSettings.clarityProjectId || '');
+          setIpinfoTokenInput(data.funnelSettings.ipinfoToken || '');
+          setAdSpendInput(
+            data.funnelSettings.monthlyAdSpend ? String(data.funnelSettings.monthlyAdSpend) : ''
+          );
+        }
       }
     } finally {
       setLoading(false);
@@ -50,6 +297,10 @@ export default function AdminDashboardPage() {
 
   useEffect(() => {
     fetchStore();
+    fetch('/api/meta/campaigns', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => setMetaApiStatus(data))
+      .catch(() => {});
   }, [fetchStore]);
 
   const updateStatus = async (collection: string, id: string, status: string) => {
@@ -75,32 +326,117 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handlePublishArticle = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setCmsPublishing(true);
-    setCmsSuccessSlug(null);
+  const handleFireScheduleCapi = async (leadId: string) => {
+    setCapiFiringId(leadId);
     try {
-      const res = await fetch('/api/admin', {
+      const res = await fetch('/api/meta/capi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          action: 'publish_article',
-          title: cmsTitle,
-          category: cmsCategory,
-          excerpt: cmsExcerpt,
-          body: cmsBody,
+          action: 'book_call',
+          leadId,
+          fromAdmin: true,
+          bookedSlot: 'Marked Booked in Admin',
         }),
       });
       if (res.ok) {
         const data = await res.json();
         setStore(data.store);
-        setCmsSuccessSlug(data.article.slug);
-        setCmsTitle('');
-        setCmsExcerpt('');
-        setCmsBody('');
       }
     } finally {
-      setCmsPublishing(false);
+      setCapiFiringId(null);
+    }
+  };
+
+  const handleFireCloseDealCapi = async (
+    leadId: string,
+    contractValue: number,
+    tierLabel: string
+  ) => {
+    setCapiFiringId(leadId);
+    try {
+      const res = await fetch('/api/meta/capi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'close_deal',
+          leadId,
+          contractValue,
+          tierLabel,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setStore(data.store);
+      }
+    } finally {
+      setCapiFiringId(null);
+    }
+  };
+
+  const handleCancelLeadSequence = async (leadId: string) => {
+    setCapiFiringId(leadId);
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'cancel_lead_sequence', leadId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setStore(data.store);
+      }
+    } finally {
+      setCapiFiringId(null);
+    }
+  };
+
+  const handleSaveFunnelSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    setSettingsSavedMsg(null);
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update_funnel_settings',
+          vslEmbedUrl: vslUrlInput,
+          confirmedVideoUrl: confirmedVideoInput,
+          bookingEmbedUrl: bookingUrlInput,
+          leadWebhookUrl: webhookUrlInput,
+          clarityProjectId: clarityIdInput,
+          ipinfoToken: ipinfoTokenInput,
+          monthlyAdSpend: Number(adSpendInput) || 0,
+        }),
+      });
+      if (res.ok) {
+        await fetchStore();
+        setSettingsSavedMsg('Saved live to /data volume — active immediately.');
+        setTimeout(() => setSettingsSavedMsg(null), 4000);
+      }
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleTestAlert = async () => {
+    setTestingAlert(true);
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'test_lead_webhook' }),
+      });
+      const data = await res.json();
+      setSettingsSavedMsg(
+        data.success
+          ? 'Test alert delivered to admin email (and Slack webhook if set).'
+          : 'Alert failed — verify RESEND_API_KEY or webhook URL.'
+      );
+      setTimeout(() => setSettingsSavedMsg(null), 4500);
+    } finally {
+      setTestingAlert(false);
     }
   };
 
@@ -129,366 +465,809 @@ export default function AdminDashboardPage() {
     URL.revokeObjectURL(url);
   };
 
+  const unifiedPipeline = useMemo(
+    () => normalizeUnifiedLeads(store?.auditLeads, store?.advisoryLeads),
+    [store?.auditLeads, store?.advisoryLeads]
+  );
+
+  const filteredPipeline = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return unifiedPipeline.filter((lead) => {
+      if (pipelineFilter === 'action_needed') {
+        if (
+          !lead.qualified ||
+          !['new', 'contacted', 'in_pipeline', 'no_show', 'cancelled'].includes(lead.status)
+        ) {
+          return false;
+        }
+      } else if (pipelineFilter === 'booked') {
+        if (lead.status !== 'booked_call') return false;
+      } else if (pipelineFilter === 'showed') {
+        if (lead.status !== 'showed') return false;
+      } else if (pipelineFilter === 'closed') {
+        if (lead.status !== 'closed_won') return false;
+      } else if (pipelineFilter === 'filtered') {
+        if (lead.qualified && !['disqualified', 'archived'].includes(lead.status)) return false;
+      }
+
+      if (!q) return true;
+      return (
+        lead.name.toLowerCase().includes(q) ||
+        lead.company.toLowerCase().includes(q) ||
+        lead.email.toLowerCase().includes(q) ||
+        lead.notes.toLowerCase().includes(q) ||
+        (lead.primaryBottleneck || '').toLowerCase().includes(q) ||
+        (lead.utmSource || '').toLowerCase().includes(q) ||
+        (lead.utmCampaign || '').toLowerCase().includes(q)
+      );
+    });
+  }, [unifiedPipeline, pipelineFilter, searchQuery]);
+
   if (loading || !store) {
     return (
-      <div className="min-h-screen bg-[#fcfaf8] pt-36 px-6 text-center text-[#111111]">
-        <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/50">
-          Loading Executive Command Center...
-        </div>
+      <div className="min-h-screen bg-[#faf9f5] pt-36 px-6 text-center text-[#141413]">
+        <div className="text-xs text-[#6b665e]">Loading Revenue &amp; Funnel Desk...</div>
       </div>
     );
   }
 
-  const totalSpeakingMediaPodcast =
-    store.speakingLeads.length + store.mediaLeads.length + store.podcastLeads.length;
+  // Funnel economics across the unified pipeline
+  const qualifiedLeads = unifiedPipeline.filter((l) => l.qualified);
+  const bookedLeads = unifiedPipeline.filter((l) =>
+    ['booked_call', 'showed', 'no_show', 'closed_won'].includes(l.status)
+  );
+  const showedLeads = unifiedPipeline.filter((l) => ['showed', 'closed_won'].includes(l.status));
+  const closedLeads = unifiedPipeline.filter((l) => l.status === 'closed_won');
+  const actionNeededCount = unifiedPipeline.filter(
+    (l) =>
+      l.qualified &&
+      ['new', 'contacted', 'in_pipeline', 'no_show', 'cancelled'].includes(l.status)
+  ).length;
+
+  const totalTcv = closedLeads.reduce((s, l) => s + (l.closedValue || 0), 0);
+  const cash30d = closedLeads.reduce(
+    (sum, l) =>
+      sum +
+      (l.first30DayCash ||
+        ((l.closedValue || 0) >= 50000
+          ? 10000
+          : (l.closedValue || 0) >= 15000
+          ? 5000
+          : 3000)),
+    0
+  );
+
+  const manualSpend = Number(store.funnelSettings?.monthlyAdSpend || 0);
+  const liveMetaSpend = Number(metaApiStatus?.live30dSpend || 0);
+  const effectiveSpend = manualSpend > 0 ? manualSpend : liveMetaSpend;
+  const costPerQual =
+    effectiveSpend > 0 && qualifiedLeads.length > 0
+      ? Math.round(effectiveSpend / qualifiedLeads.length)
+      : null;
+  const costPerShow =
+    effectiveSpend > 0 && showedLeads.length > 0
+      ? Math.round(effectiveSpend / showedLeads.length)
+      : null;
+  const roas30d =
+    effectiveSpend > 0 && cash30d > 0 ? (cash30d / effectiveSpend).toFixed(1) : null;
+  const pct = (num: number, den: number) =>
+    den > 0 ? `${Math.round((num / den) * 100)}%` : '—';
+
+  const recruitingCount = store.talentEmployers.length + store.talentCandidates.length;
+  const inquiriesCount =
+    store.speakingLeads.length +
+    store.mediaLeads.length +
+    store.podcastLeads.length +
+    store.subscribers.length;
+
+  const setupWarnings: string[] = [];
+  if (systemHealth && !systemHealth.bookingUrlConfigured) {
+    setupWarnings.push('Booking calendar URL is not set (qualified leads fall back to manual email)');
+  }
+  if (systemHealth && !systemHealth.sqliteActive) {
+    setupWarnings.push('First-party SQLite store is unavailable');
+  }
+  if (systemHealth && systemHealth.metaTestEventCodeSet) {
+    setupWarnings.push('META_TEST_EVENT_CODE is still set in production');
+  }
 
   return (
-    <div className="min-h-screen bg-[#fcfaf8] text-[#111111] pt-28 pb-24 px-6">
+    <div className="min-h-screen bg-[#faf9f5] text-[#141413] pt-28 pb-24 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-black/10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-7 border-b border-[#141413]/[0.09]">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#111111] text-white text-[10px] uppercase tracking-[0.2em] font-medium mb-4">
-              <span>Scott Leese Consulting</span>
-              <span className="text-white/40">&bull;</span>
-              <span>Executive Command Center</span>
+            <div className="inline-flex flex-wrap items-center gap-2 text-xs text-[#6b665e] mb-2">
+              <span className="px-2.5 py-0.5 rounded-md bg-[#f0eee6] text-[#141413] font-medium">
+                Internal Funnel
+              </span>
+              {currentAdminEmail && <span>Signed in as {currentAdminEmail}</span>}
             </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight text-[#111111]">
-              Platform Admin &amp; Lead Desk
+            <h1 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413]">
+              Revenue &amp; Funnel Desk
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={fetchStore}
-              className="shrink-0 whitespace-nowrap px-4 py-2.5 border border-black/15 hover:border-[#111111] bg-white text-xs uppercase tracking-[0.18em] font-medium text-[#111111] cursor-pointer transition-colors"
+              className="px-3.5 py-2 rounded-lg border border-[#141413]/15 hover:border-[#141413]/40 bg-white text-xs font-medium text-[#141413] cursor-pointer transition-colors"
             >
-              Refresh Data ↻
+              Refresh ↻
             </button>
             <Link
-              href="/blog"
-              className="shrink-0 whitespace-nowrap px-4 py-2.5 bg-[#111111] hover:bg-[#333333] text-white text-xs uppercase tracking-[0.18em] font-medium transition-colors"
+              href="/audit?utm_source=meta"
+              className="px-3.5 py-2 rounded-lg border border-[#141413]/15 hover:border-[#141413]/40 bg-white text-xs font-medium text-[#141413] transition-colors"
             >
-              View Live Site &rarr;
+              Open /audit ↗
             </Link>
+            <Link
+              href="/"
+              className="px-3.5 py-2 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium transition-colors"
+            >
+              View Site →
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await fetch('/api/unlock', { method: 'DELETE' });
+                router.replace('/unlock');
+                router.refresh();
+              }}
+              className="px-3.5 py-2 rounded-lg border border-[#141413]/12 hover:border-[#141413]/35 bg-transparent text-xs text-[#6b665e] hover:text-[#141413] cursor-pointer transition-colors"
+            >
+              Sign Out
+            </button>
           </div>
         </div>
 
-        {/* KPI Pulse Bar */}
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-px bg-black/10 border border-black/10 my-8">
-          <button
-            type="button"
-            onClick={() => setActiveTab('advisory')}
-            className="bg-[#fcfaf8] hover:bg-[#f5f4ef] p-5 text-left transition-colors cursor-pointer"
-          >
-            <div className="text-2xl md:text-3xl font-serif text-[#111111]">
-              {store.advisoryLeads.length}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#111111]/55 font-medium mt-1">
-              Advisory Leads
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('talent');
-              setTalentSubTab('employers');
-            }}
-            className="bg-[#fcfaf8] hover:bg-[#f5f4ef] p-5 text-left transition-colors cursor-pointer"
-          >
-            <div className="text-2xl md:text-3xl font-serif text-[#111111]">
-              {store.talentEmployers.length}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#111111]/55 font-medium mt-1">
-              Companies Hiring
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('talent');
-              setTalentSubTab('candidates');
-            }}
-            className="bg-[#fcfaf8] hover:bg-[#f5f4ef] p-5 text-left transition-colors cursor-pointer"
-          >
-            <div className="text-2xl md:text-3xl font-serif text-[#111111]">
-              {store.talentCandidates.length}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#111111]/55 font-medium mt-1">
-              Bench Candidates
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('events_media')}
-            className="bg-[#fcfaf8] hover:bg-[#f5f4ef] p-5 text-left transition-colors cursor-pointer"
-          >
-            <div className="text-2xl md:text-3xl font-serif text-[#111111]">
-              {totalSpeakingMediaPodcast}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#111111]/55 font-medium mt-1">
-              Speaking &amp; Media
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('subscribers')}
-            className="bg-[#fcfaf8] hover:bg-[#f5f4ef] p-5 text-left transition-colors cursor-pointer"
-          >
-            <div className="text-2xl md:text-3xl font-serif text-[#111111]">
-              {store.subscribers.length}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#111111]/55 font-medium mt-1">
-              New Subscribers
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('cms')}
-            className="bg-[#fcfaf8] hover:bg-[#f5f4ef] p-5 text-left transition-colors cursor-pointer"
-          >
-            <div className="text-2xl md:text-3xl font-serif text-[#111111]">
-              {153 + store.customArticles.length}
-            </div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-[#111111]/55 font-medium mt-1">
-              Published Essays
-            </div>
-          </button>
-        </div>
-
         {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto border-b border-black/15 mb-10 no-scrollbar">
+        <div className="flex overflow-x-auto gap-1.5 py-5 border-b border-[#141413]/[0.09] mb-8 no-scrollbar">
           {[
-            { id: 'overview', label: '01. Overview' },
-            { id: 'advisory', label: `02. Advisory Leads (${store.advisoryLeads.length})` },
+            { id: 'pipeline', label: `Pipeline (${unifiedPipeline.length})` },
+            { id: 'recruiting', label: `Recruiting (${recruitingCount})` },
+            { id: 'inquiries', label: `Inquiries & List (${inquiriesCount})` },
+            { id: 'traffic', label: 'Traffic Radar' },
             {
-              id: 'talent',
-              label: `03. Talent Bench CRM (${store.talentEmployers.length + store.talentCandidates.length})`,
+              id: 'settings',
+              label: setupWarnings.length > 0 ? `Funnel Settings (${setupWarnings.length})` : 'Funnel Settings',
             },
-            {
-              id: 'events_media',
-              label: `04. Speaking & Media (${totalSpeakingMediaPodcast})`,
-            },
-            { id: 'cms', label: '05. Publish Essay (CMS)' },
-            { id: 'subscribers', label: `06. Subscribers (${store.subscribers.length})` },
-          ].map((t) => {
-            const active = activeTab === t.id;
+          ].map((tab) => {
+            const active = activeTab === tab.id;
             return (
               <button
-                key={t.id}
+                key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(t.id as AdminTab)}
-                className={`shrink-0 whitespace-nowrap px-5 py-3.5 text-xs uppercase tracking-[0.18em] font-medium border-b-2 transition-colors cursor-pointer ${
+                onClick={() => setActiveTab(tab.id as AdminTab)}
+                className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#111111] text-[#111111] bg-[#f5f4ef]'
-                    : 'border-transparent text-[#111111]/55 hover:text-[#111111]'
+                    ? 'bg-[#141413] text-[#faf9f5]'
+                    : 'bg-transparent text-[#3d3a34] hover:bg-[#f0eee6] hover:text-[#141413]'
                 }`}
               >
-                {t.label}
+                {tab.label}
               </button>
             );
           })}
         </div>
 
-        {/* TAB 1: OVERVIEW */}
-        {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="border border-black/10 bg-white p-8">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/45 font-medium mb-2">
-                  Live Pipeline &amp; Desk Status
-                </div>
-                <h2 className="text-2xl font-serif text-[#111111] mb-4">
-                  Every Form on scottleese.com Feeds Here Automatically
-                </h2>
-                <p className="text-sm text-[#111111]/65 font-light leading-relaxed mb-6">
-                  All 7 intake forms across Advisory, The SLC Talent Bench (Employers &amp; Candidates), Speaking, Media Kit Sponsorships, Podcasts, and The Leese Effect Newsletter are wired directly into this command center.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-black/10 text-sm">
-                  <div className="p-4 bg-[#fcfaf8] border border-black/10">
-                    <div className="font-serif text-lg text-[#111111] mb-1">
-                      Advisory &amp; RevOps Desk
-                    </div>
-                    <p className="text-xs text-[#111111]/60 font-light mb-3">
-                      Captures $3K Starter, $5K RevOps, $10K Complete, and Surf &amp; Sales B2B buyout inquiries.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('advisory')}
-                      className="text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] hover:text-[#d9534f] cursor-pointer"
-                    >
-                      Open Advisory Inbox &rarr;
-                    </button>
+        {/* ============================================================ */}
+        {/* TAB 1: UNIFIED INTERNAL FUNNEL PIPELINE (/audit + /advisory) */}
+        {/* ============================================================ */}
+        {activeTab === 'pipeline' && (
+          <div className="space-y-7">
+            {/* Compact Actionable Setup Banner (disappears when everything is configured) */}
+            {setupWarnings.length > 0 && (
+              <div className="rounded-xl bg-[#f0eee6] border border-[#141413]/12 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="text-xs font-semibold text-[#141413]">
+                    Funnel setup attention needed
                   </div>
-
-                  <div className="p-4 bg-[#fcfaf8] border border-black/10">
-                    <div className="font-serif text-lg text-[#111111] mb-1">
-                      SLC Talent Bench Matchmaking
-                    </div>
-                    <p className="text-xs text-[#111111]/60 font-light mb-3">
-                      Match founders hiring AEs/VPs with operators applying from Scott&apos;s 406.5K+ network.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('talent')}
-                      className="text-xs uppercase tracking-[0.18em] font-semibold text-[#111111] hover:text-[#d9534f] cursor-pointer"
-                    >
-                      Open Talent Bench CRM &rarr;
-                    </button>
-                  </div>
+                  <ul className="text-xs text-[#3d3a34] space-y-0.5">
+                    {setupWarnings.map((w) => (
+                      <li key={w}>• {w}</li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 space-y-6">
-              <div className="border border-black/10 bg-[#f5f4ef] p-8">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/50 font-medium mb-2">
-                  Quick Publishing
-                </div>
-                <h3 className="text-2xl font-serif text-[#111111] mb-3">
-                  Publish a New Thursday Dispatch
-                </h3>
-                <p className="text-xs text-[#111111]/65 font-light leading-relaxed mb-6">
-                  Have a new edition of The Leese Effect or a new tactical essay? Publish it directly to the top of `/blog` in 10 seconds without touching code.
-                </p>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('cms')}
-                  className="w-full py-3.5 px-6 bg-[#111111] hover:bg-[#333333] text-white text-xs uppercase tracking-[0.2em] font-medium transition-colors cursor-pointer"
+                  onClick={() => setActiveTab('settings')}
+                  className="shrink-0 px-4 py-2 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer transition-colors"
                 >
-                  Write &amp; Publish New Essay &rarr;
+                  Open Funnel Settings →
                 </button>
               </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {/* TAB 2: ADVISORY LEADS */}
-        {activeTab === 'advisory' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-serif text-[#111111]">
-                  Advisory, RevOps &amp; Retainer Inquiries
-                </h2>
-                <p className="text-xs text-[#111111]/60 font-light">
-                  Submissions from the `/advisory` Get Started form ($3K Starter, $5K RevOps, $10K Complete, and Surf &amp; Sales B2B Buyouts).
+            {/* 5-Card Funnel Economics Strip */}
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="text-xs text-[#6b665e] mb-1.5">Qualified ($500K+)</div>
+                <div className="text-2xl sm:text-3xl font-serif text-[#141413]">
+                  {qualifiedLeads.length}{' '}
+                  <span className="text-xs font-sans text-[#6b665e]">
+                    ({pct(qualifiedLeads.length, unifiedPipeline.length)})
+                  </span>
+                </div>
+                <div className="text-xs text-[#6b665e] mt-1">
+                  {costPerQual
+                    ? `$${costPerQual.toLocaleString()} / qual`
+                    : `${actionNeededCount} awaiting booking`}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="text-xs text-[#6b665e] mb-1.5">Booked Calls</div>
+                <div className="text-2xl sm:text-3xl font-serif text-[#141413]">
+                  {bookedLeads.length}{' '}
+                  <span className="text-xs font-sans text-[#6b665e]">
+                    ({pct(bookedLeads.length, qualifiedLeads.length)})
+                  </span>
+                </div>
+                <div className="text-xs text-[#6b665e] mt-1">
+                  {Math.max(0, qualifiedLeads.length - bookedLeads.length)} unbooked qualified
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="text-xs text-[#6b665e] mb-1.5">Show Rate</div>
+                <div className="text-2xl sm:text-3xl font-serif text-[#141413]">
+                  {showedLeads.length}{' '}
+                  <span className="text-xs font-sans text-[#6b665e]">
+                    ({pct(showedLeads.length, bookedLeads.length)})
+                  </span>
+                </div>
+                <div className="text-xs text-[#6b665e] mt-1">
+                  {costPerShow
+                    ? `$${costPerShow.toLocaleString()} / show`
+                    : `${unifiedPipeline.filter((l) => l.status === 'no_show').length} no-shows`}
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="text-xs text-[#6b665e] mb-1.5">Closed Won</div>
+                <div className="text-2xl sm:text-3xl font-serif text-[#141413]">
+                  {closedLeads.length}{' '}
+                  <span className="text-xs font-sans text-[#6b665e]">
+                    ({pct(closedLeads.length, showedLeads.length)})
+                  </span>
+                </div>
+                <div className="text-xs text-[#6b665e] mt-1">
+                  ${totalTcv.toLocaleString()} total TCV
+                </div>
+              </div>
+
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] col-span-2 lg:col-span-1">
+                <div className="text-xs text-emerald-800 font-medium mb-1.5">30-Day Cash</div>
+                <div className="text-2xl sm:text-3xl font-serif text-[#141413]">
+                  ${cash30d.toLocaleString()}
+                </div>
+                <div className="text-xs text-[#6b665e] mt-1">
+                  {roas30d
+                    ? `${roas30d}x cash ROAS`
+                    : effectiveSpend > 0
+                    ? `$${effectiveSpend.toLocaleString()} spend tracked`
+                    : 'Set spend or connect ads'}
+                </div>
+              </div>
+            </div>
+
+            {/* Live Meta Ads Status & 30-Day Spend Strip */}
+            {metaApiStatus && (
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[#141413]">
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          metaApiStatus.hasPixel && !systemHealth?.metaTestEventCodeSet
+                            ? 'bg-emerald-600'
+                            : 'bg-amber-500'
+                        }`}
+                      />
+                      Meta Pixel &amp; CAPI
+                    </span>
+                    <span className="text-[#6b665e]">
+                      Pixel {metaApiStatus.pixelId || 'Not set'}
+                    </span>
+                    {metaApiStatus.adAccountId && (
+                      <span className="text-[#6b665e]">
+                        &middot; {metaApiStatus.adAccountId}
+                      </span>
+                    )}
+                    {metaApiStatus.isConnected && !metaApiStatus.apiError && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#f0eee6] text-[#141413] font-medium">
+                        30d Meta Spend: ${(metaApiStatus.live30dSpend || 0).toLocaleString()}
+                      </span>
+                    )}
+                    {metaApiStatus.apiError && (
+                      <span className="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200">
+                        Meta API Notice: {metaApiStatus.apiError.slice(0, 90)}
+                      </span>
+                    )}
+                  </div>
+
+                  {metaApiStatus.liveCampaigns && metaApiStatus.liveCampaigns.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowCampaignRows((v) => !v)}
+                      className="text-xs font-medium text-[#3d3a34] hover:text-[#141413] underline underline-offset-4 cursor-pointer self-start sm:self-auto"
+                    >
+                      {showCampaignRows
+                        ? 'Hide Campaigns'
+                        : `View ${metaApiStatus.liveCampaigns.length} Campaigns`}
+                    </button>
+                  )}
+                </div>
+
+                {showCampaignRows &&
+                  metaApiStatus.liveCampaigns &&
+                  metaApiStatus.liveCampaigns.length > 0 && (
+                    <div className="mt-4 pt-4 border-t border-[#141413]/[0.08] overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="text-[#6b665e] border-b border-[#141413]/[0.08]">
+                            <th className="py-2 pr-4 font-medium">Campaign</th>
+                            <th className="py-2 pr-4 font-medium">Status</th>
+                            <th className="py-2 pr-4 font-medium">30d Spend</th>
+                            <th className="py-2 pr-4 font-medium">Clicks</th>
+                            <th className="py-2 font-medium">CPC / CTR</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#141413]/[0.06]">
+                          {metaApiStatus.liveCampaigns.map((c) => {
+                            const ins = c.insights?.data?.[0];
+                            return (
+                              <tr key={c.id}>
+                                <td className="py-2.5 pr-4 font-medium text-[#141413]">
+                                  {c.name}
+                                </td>
+                                <td className="py-2.5 pr-4 text-[#6b665e]">{c.status}</td>
+                                <td className="py-2.5 pr-4 font-mono">
+                                  ${Number(ins?.spend || 0).toLocaleString()}
+                                </td>
+                                <td className="py-2.5 pr-4 font-mono">
+                                  {Number(ins?.clicks || 0).toLocaleString()}
+                                </td>
+                                <td className="py-2.5 font-mono text-[#6b665e]">
+                                  {ins?.cpc ? `$${Number(ins.cpc).toFixed(2)}` : '—'} /{' '}
+                                  {ins?.ctr ? `${Number(ins.ctr).toFixed(2)}%` : '—'}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+              </div>
+            )}
+
+            {/* Pipeline Filter Pills + Search + CSV Export */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: `All (${unifiedPipeline.length})` },
+                    { id: 'action_needed', label: `Needs Follow-Up (${actionNeededCount})` },
+                    { id: 'booked', label: `Booked (${bookedLeads.length})` },
+                    { id: 'showed', label: `Showed (${showedLeads.length})` },
+                    { id: 'closed', label: `Closed Won (${closedLeads.length})` },
+                    { id: 'filtered', label: 'Early Stage / Filtered' },
+                  ] as Array<{ id: PipelineFilter; label: string }>
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setPipelineFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                      pipelineFilter === f.id
+                        ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
+                        : 'bg-white text-[#3d3a34] border-[#141413]/12 hover:border-[#141413]/35'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search name, company, UTM..."
+                  className="w-full sm:w-56 bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2 text-xs text-[#141413] placeholder:text-[#6b665e] focus:outline-none focus:border-[#141413]"
+                />
+                {unifiedPipeline.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      exportCsv(
+                        'slc-pipeline.csv',
+                        unifiedPipeline as unknown as Record<string, unknown>[]
+                      )
+                    }
+                    className="shrink-0 px-3.5 py-2 rounded-lg border border-[#141413]/14 hover:border-[#141413]/40 bg-white text-xs font-medium text-[#141413] cursor-pointer"
+                  >
+                    Export CSV ↓
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Unified Lead List */}
+            {filteredPipeline.length === 0 ? (
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-12 text-center">
+                <p className="font-serif text-xl text-[#141413] mb-1.5">
+                  No leads in this view yet
                 </p>
-              </div>
-              {store.advisoryLeads.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    exportCsv(
-                      'slc-advisory-leads.csv',
-                      store.advisoryLeads as unknown as Record<string, unknown>[]
-                    )
-                  }
-                  className="shrink-0 whitespace-nowrap px-4 py-2.5 border border-black/20 hover:border-[#111111] bg-white text-xs uppercase tracking-[0.18em] font-medium cursor-pointer"
-                >
-                  Export CSV ↓
-                </button>
-              )}
-            </div>
-
-            {store.advisoryLeads.length === 0 ? (
-              <div className="border border-black/10 bg-white p-12 text-center">
-                <p className="font-serif text-xl text-[#111111] mb-2">No advisory leads yet</p>
-                <p className="text-xs text-[#111111]/55 font-light">
-                  Test the form on `/advisory#contact` and your submission will appear here immediately.
+                <p className="text-xs text-[#6b665e]">
+                  Submissions from <code className="font-mono">/audit</code>,{' '}
+                  <code className="font-mono">/advisory</code>, and calendar bookings flow here automatically.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
-                {store.advisoryLeads.map((lead) => (
-                  <div key={lead.id} className="border border-black/15 bg-white p-6 md:p-8">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-black/10">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="text-xl font-serif text-[#111111]">{lead.name}</span>
-                          <span className="text-xs text-[#111111]/50">&bull;</span>
-                          <span className="text-sm font-medium text-[#111111]">{lead.company}</span>
-                          {lead.arr && (
-                            <span className="text-xs text-[#111111]/60 font-light">({lead.arr})</span>
+                {filteredPipeline.map((lead) => {
+                  const stage = formatStageBadge(lead);
+                  const pendingEmails =
+                    (lead.scheduledEmailIds?.length || 0) + (lead.bookedReminderEmailId ? 1 : 0);
+
+                  return (
+                    <div
+                      key={`${lead.collection}:${lead.id}`}
+                      className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-4"
+                    >
+                      {/* Top Row */}
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-serif text-xl text-[#141413]">
+                              {lead.name}
+                            </span>
+                            <span className="text-sm text-[#3d3a34] font-medium">
+                              &middot; {lead.company}
+                            </span>
+                            {lead.arr && (
+                              <span className="px-2 py-0.5 rounded-md bg-[#141413] text-[#faf9f5] text-[11px] font-medium">
+                                {lead.arr}
+                              </span>
+                            )}
+                            <span className="px-2 py-0.5 rounded-md bg-[#f0eee6] text-[#3d3a34] text-[11px] font-mono">
+                              {lead.sourceLabel}
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-md border text-[11px] font-medium ${stage.cls}`}
+                            >
+                              {stage.label}
+                            </span>
+                          </div>
+
+                          <div className="text-xs text-[#6b665e] flex flex-wrap items-center gap-x-2 gap-y-1">
+                            {lead.role && <span>{lead.role}</span>}
+                            {lead.role && <span>&middot;</span>}
+                            <span className="text-[#141413]">{lead.email}</span>
+                            {lead.phone && (
+                              <>
+                                <span>&middot;</span>
+                                <span>{lead.phone}</span>
+                              </>
+                            )}
+                            {lead.websiteUrl && (
+                              <>
+                                <span>&middot;</span>
+                                <a
+                                  href={lead.websiteUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline text-[#141413]"
+                                >
+                                  {lead.websiteUrl.replace(/^https?:\/\//i, '')}
+                                </a>
+                              </>
+                            )}
+                            <span>&middot;</span>
+                            <span>{new Date(lead.createdAt).toLocaleString()}</span>
+                            {lead.utmSource && lead.utmSource !== 'direct' && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#f0eee6] font-mono text-[10px] text-[#3d3a34]">
+                                {lead.utmSource}
+                                {lead.utmCampaign ? `/${lead.utmCampaign}` : ''}
+                                {lead.utmContent ? `/${lead.utmContent}` : ''}
+                              </span>
+                            )}
+                            {lead.selfReportedSource && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#f0eee6] text-[10px] text-[#3d3a34]">
+                                Found via: {lead.selfReportedSource}
+                              </span>
+                            )}
+                          </div>
+
+                          {(lead.primaryBottleneck || lead.notes) && (
+                            <p className="text-sm text-[#3d3a34] leading-relaxed pt-1 whitespace-pre-wrap">
+                              {lead.primaryBottleneck && (
+                                <span className="inline-block mr-2 px-2 py-0.5 rounded bg-[#faf9f5] border border-[#141413]/12 text-[11px] font-medium text-[#141413] align-middle">
+                                  {lead.primaryBottleneck}
+                                </span>
+                              )}
+                              {lead.notes}
+                            </p>
                           )}
+
+                          {/* Automation & CAPI Badges */}
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {lead.bookedSlot && (
+                              <span className="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-[11px] text-sky-900">
+                                Slot: {lead.bookedSlot}
+                              </span>
+                            )}
+                            {lead.speedToLeadEmailSent && (
+                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
+                                T+0 Email Sent
+                              </span>
+                            )}
+                            {lead.scheduledEmailIds && lead.scheduledEmailIds.length > 0 && (
+                              <span className="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-[11px] text-sky-900">
+                                Drip Active ({lead.scheduledEmailIds.length} scheduled)
+                              </span>
+                            )}
+                            {lead.bookedReminderEmailId && (
+                              <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900">
+                                T-3h Call Reminder Armed
+                              </span>
+                            )}
+                            {lead.cancelledEmailIds && lead.cancelledEmailIds.length > 0 && (
+                              <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+                                Drip Stopped ({lead.cancelledEmailIds.length})
+                              </span>
+                            )}
+                            {lead.capiEventsSent?.map((evt, idx) => (
+                              <span
+                                key={idx}
+                                className="px-2 py-0.5 rounded-md bg-[#f0eee6] text-[11px] font-mono text-[#3d3a34]"
+                              >
+                                CAPI: {evt}
+                              </span>
+                            ))}
+                          </div>
                         </div>
-                        <div className="text-xs text-[#111111]/55 mt-1">
-                          {lead.email} {lead.role ? ` • LinkedIn: ${lead.role}` : ''} •{' '}
-                          {new Date(lead.createdAt).toLocaleString()}
+
+                        {/* Top-Right Utility Controls */}
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInspectLeadId(lead.id);
+                              setActiveTab('traffic');
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-[#141413]/14 hover:border-[#141413]/40 bg-[#faf9f5] text-xs font-medium text-[#141413] cursor-pointer"
+                          >
+                            Journey
+                          </button>
+                          <a
+                            href={`mailto:${lead.email}?subject=${encodeURIComponent(
+                              `Re: ${lead.company} — Scott Leese Consulting`
+                            )}`}
+                            className="px-3.5 py-1.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium transition-colors"
+                          >
+                            Reply ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem(lead.collection, lead.id)}
+                            className="px-2 py-1.5 text-xs text-[#6b665e] hover:text-[#141413] cursor-pointer"
+                          >
+                            Delete
+                          </button>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
-                        <select
-                          value={lead.status}
-                          onChange={(e) => updateStatus('advisoryLeads', lead.id, e.target.value)}
-                          className="px-3 py-1.5 text-xs uppercase tracking-[0.15em] border border-black/20 bg-[#fcfaf8] text-[#111111]"
-                        >
-                          <option value="new">Status: New</option>
-                          <option value="contacted">Status: Contacted</option>
-                          <option value="in_pipeline">Status: In Pipeline</option>
-                          <option value="archived">Status: Archived</option>
-                        </select>
-                        <a
-                          href={`mailto:${lead.email}?subject=Re:%20Scott%20Leese%20Consulting%20%E2%80%94%20${encodeURIComponent(lead.company)}`}
-                          className="shrink-0 whitespace-nowrap px-4 py-1.5 bg-[#111111] text-white text-xs uppercase tracking-[0.15em] font-medium"
-                        >
-                          Reply ↗
-                        </a>
+                      {/* Funnel Stage & 1-Click Server-Side CAPI Controls */}
+                      <div className="pt-3.5 border-t border-[#141413]/[0.08] flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] text-[#6b665e] mr-1">Move stage:</span>
                         <button
                           type="button"
-                          onClick={() => deleteItem('advisoryLeads', lead.id)}
-                          className="text-xs text-[#111111]/40 hover:text-[#d9534f] px-2 cursor-pointer"
+                          disabled={capiFiringId === lead.id}
+                          onClick={() => handleFireScheduleCapi(lead.id)}
+                          className="px-2.5 py-1 rounded-md border border-[#141413]/14 hover:border-[#141413] bg-[#faf9f5] text-xs text-[#141413] cursor-pointer"
                         >
-                          Delete
+                          Booked (CAPI)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateStatus(lead.collection, lead.id, 'showed')}
+                          className="px-2.5 py-1 rounded-md border border-[#141413]/14 hover:border-[#141413] bg-[#faf9f5] text-xs text-[#141413] cursor-pointer"
+                        >
+                          Showed
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateStatus(lead.collection, lead.id, 'no_show')}
+                          className="px-2.5 py-1 rounded-md border border-amber-300 hover:border-amber-600 bg-amber-50 text-amber-900 text-xs cursor-pointer"
+                        >
+                          No-Show
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => updateStatus(lead.collection, lead.id, 'disqualified')}
+                          className="px-2.5 py-1 rounded-md border border-[#141413]/12 hover:border-[#141413]/40 bg-white text-[#6b665e] text-xs cursor-pointer"
+                        >
+                          Disqualify
+                        </button>
+
+                        <span className="text-[#141413]/20 mx-0.5">|</span>
+
+                        <button
+                          type="button"
+                          disabled={capiFiringId === lead.id}
+                          onClick={() =>
+                            handleFireCloseDealCapi(lead.id, 9000, 'Starter ($3K/mo x 3mo)')
+                          }
+                          className="px-2.5 py-1 rounded-md border border-emerald-700/25 hover:bg-emerald-900 hover:text-white text-emerald-900 bg-emerald-50 text-xs font-medium cursor-pointer transition-colors"
+                        >
+                          Won Starter ($9K)
+                        </button>
+                        <button
+                          type="button"
+                          disabled={capiFiringId === lead.id}
+                          onClick={() =>
+                            handleFireCloseDealCapi(lead.id, 15000, 'RevOps ($5K/mo x 3mo)')
+                          }
+                          className="px-2.5 py-1 rounded-md border border-emerald-700/25 hover:bg-emerald-900 hover:text-white text-emerald-900 bg-emerald-50 text-xs font-medium cursor-pointer transition-colors"
+                        >
+                          Won RevOps ($15K)
+                        </button>
+                        <button
+                          type="button"
+                          disabled={capiFiringId === lead.id}
+                          onClick={() =>
+                            handleFireCloseDealCapi(lead.id, 60000, 'Complete ($10K/mo x 6mo)')
+                          }
+                          className="px-2.5 py-1 rounded-md border border-emerald-700/25 hover:bg-emerald-900 hover:text-white text-emerald-900 bg-emerald-50 text-xs font-medium cursor-pointer transition-colors"
+                        >
+                          Won Complete ($60K)
+                        </button>
+
+                        {pendingEmails > 0 && (
+                          <button
+                            type="button"
+                            disabled={capiFiringId === lead.id}
+                            onClick={() => handleCancelLeadSequence(lead.id)}
+                            className="px-2.5 py-1 rounded-md border border-amber-300 hover:bg-amber-900 hover:text-white bg-amber-50 text-amber-900 text-xs cursor-pointer transition-colors"
+                          >
+                            Stop Drip ({pendingEmails})
+                          </button>
+                        )}
+
+                        {lead.qualified &&
+                          ['new', 'contacted', 'no_show', 'cancelled'].includes(lead.status) && (
+                            <a
+                              href={`mailto:${lead.email}?subject=${encodeURIComponent(
+                                lead.status === 'no_show'
+                                  ? `missed you (${lead.company})`
+                                  : `Re: ${lead.company} / Scott Leese`
+                              )}&body=${encodeURIComponent(
+                                lead.status === 'no_show'
+                                  ? `Hey ${lead.name.split(' ')[0]},\n\nLooks like we missed each other today. Totally get how chaotic founder weeks get.\n\nIf you want to grab another 20-minute slot, my calendar is here${bookingUrlInput ? `: ${bookingUrlInput}` : ''}. Or just reply with a couple times that work.\n\n- Scott`
+                                  : `Hey ${lead.name.split(' ')[0]},\n\nSaw your note about ${lead.company}. If you closed the page before grabbing a time${bookingUrlInput ? `, here's my calendar: ${bookingUrlInput}` : ''}, just reply with a couple times that work this week.\n\n- Scott`
+                              )}`}
+                              className="px-2.5 py-1 rounded-md border border-[#141413]/25 bg-white text-[#141413] text-xs font-medium hover:bg-[#f0eee6]"
+                            >
+                              {lead.status === 'no_show' ? 'Recover No-Show →' : 'Recover Booking →'}
+                            </a>
+                          )}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenScriptLeadId((prev) => (prev === lead.id ? null : lead.id))
+                          }
+                          className="ml-auto px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] bg-white text-[#3d3a34] text-xs cursor-pointer"
+                        >
+                          {openScriptLeadId === lead.id ? 'Hide Scripts' : 'Follow-Up Scripts'}
                         </button>
                       </div>
+
+                      {/* Personalized Loom + Follow-Up Scripts Drawer */}
+                      {openScriptLeadId === lead.id &&
+                        (() => {
+                          const firstName = lead.name.split(' ')[0] || 'there';
+                          const focus = lead.primaryBottleneck || 'GTM & RevOps scaling';
+                          const calLine = bookingUrlInput
+                            ? `Here's my direct 20-min link: ${bookingUrlInput}`
+                            : 'Reply with two 20-min windows that work this week.';
+                          const scripts = [
+                            {
+                              key: `${lead.id}_loom`,
+                              label: 'Minute 15 · 60-Second Custom Loom',
+                              subject: `60s note on ${lead.company}`,
+                              body: `Hey ${firstName}, pulled up ${lead.websiteUrl || lead.company} after seeing your note (${lead.arr || 'B2B team'}, focus: ${focus}). One immediate thing I noticed: [insert 1 specific observation]. Before you hire another rep or burn another quarter on ${focus.toLowerCase()}, happy to spend 20 minutes walking through what I'd fix in Weeks 1 and 2. ${calLine} - Scott`,
+                            },
+                            {
+                              key: `${lead.id}_day2`,
+                              label: 'Day 2 · Hire vs. Undefined Job',
+                              subject: `before the next sales hire at ${lead.company}`,
+                              body: `Hey ${firstName},\n\nSaw your note for ${lead.company} (${focus}). Almost every team at this stage runs into the exact same trap: repeatability lives in the founder's head, not in the company. So when a hire misses, nobody knows if it was the person or an undefined job.\n\nDataFlik came to us at $2M ARR with that exact problem. Six months later they were on a $6.9M ARR trajectory.\n\nWorth 20 minutes to look at what's actually stalling ${lead.company} right now? ${calLine}\n\n- Scott`,
+                            },
+                            {
+                              key: `${lead.id}_day5`,
+                              label: 'Day 5 · 5 Pipeline Questions',
+                              subject: `5 questions about ${lead.company}'s pipeline`,
+                              body: `Hey ${firstName},\n\nMost teams tell us board forecasting has turned into spreadsheet theater and reps hate the CRM. My team steps inside revenue orgs every week to rebuild stages, routing, and reporting while coaching calls live.\n\nThe work starts right away instead of burning six months searching for a full-time hire.\n\nIf you want to pressure-test your next 90 days live, ${calLine}\n\n- Scott`,
+                            },
+                            {
+                              key: `${lead.id}_day9`,
+                              label: 'Day 9 · Clean Final Note',
+                              subject: `${lead.company}`,
+                              body: `Hey ${firstName},\n\nWon't keep filling up your inbox after this one. Timing is half of everything when you're running a team and trying to hit a number at the same time.\n\nWhenever ${focus.toLowerCase()} jumps back to the top of the list, my calendar is always here. ${calLine}\n\nGood luck with the rest of the quarter.\n\n- Scott`,
+                            },
+                          ];
+
+                          return (
+                            <div className="pt-4 border-t border-[#141413]/[0.08] rounded-lg bg-[#faf9f5] p-4 space-y-3">
+                              <div className="text-xs font-medium text-[#141413]">
+                                Outreach &amp; Recovery Scripts · {lead.company}
+                              </div>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {scripts.map((s) => (
+                                  <div
+                                    key={s.key}
+                                    className="rounded-lg bg-white border border-[#141413]/[0.09] p-3.5 flex flex-col justify-between gap-2.5"
+                                  >
+                                    <div>
+                                      <div className="text-[11px] font-medium text-[#6b665e] mb-1.5">
+                                        {s.label}
+                                      </div>
+                                      <p className="text-xs text-[#3d3a34] whitespace-pre-line leading-relaxed">
+                                        {s.body}
+                                      </p>
+                                    </div>
+                                    <div className="flex items-center gap-2 pt-2 border-t border-[#141413]/[0.07]">
+                                      <button
+                                        type="button"
+                                        onClick={() => copyText(s.key, s.body)}
+                                        className="px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] text-xs text-[#141413] cursor-pointer"
+                                      >
+                                        {copiedKey === s.key ? 'Copied ✓' : 'Copy'}
+                                      </button>
+                                      <a
+                                        href={`mailto:${lead.email}?subject=${encodeURIComponent(
+                                          s.subject
+                                        )}&body=${encodeURIComponent(s.body)}`}
+                                        className="px-2.5 py-1 rounded-md bg-[#141413] text-[#faf9f5] text-xs"
+                                      >
+                                        Open Email →
+                                      </a>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })()}
                     </div>
-
-                    {lead.interests?.length > 0 && (
-                      <div className="flex flex-wrap gap-2 my-4">
-                        {lead.interests.map((interest) => (
-                          <span
-                            key={interest}
-                            className="px-2.5 py-1 bg-[#f5f4ef] border border-black/10 text-[11px] uppercase tracking-[0.15em] font-medium text-[#111111]"
-                          >
-                            {interest}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {lead.message && (
-                      <p className="text-sm text-[#111111]/80 font-light leading-relaxed mt-3 whitespace-pre-wrap">
-                        {lead.message}
-                      </p>
-                    )}
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
         )}
 
-        {/* TAB 3: THE SLC TALENT BENCH CRM */}
-        {activeTab === 'talent' && (
+        {/* ============================================================ */}
+        {/* TAB 2: RECRUITING CRM (EMPLOYERS & CANDIDATE BENCH)          */}
+        {/* ============================================================ */}
+        {activeTab === 'recruiting' && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setTalentSubTab('employers')}
-                  className={`px-5 py-2.5 text-xs uppercase tracking-[0.18em] font-medium border cursor-pointer transition-colors ${
+                  className={`px-4 py-2 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
                     talentSubTab === 'employers'
-                      ? 'bg-[#111111] text-white border-[#111111]'
-                      : 'bg-white text-[#111111] border-black/15'
+                      ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
+                      : 'bg-white text-[#3d3a34] border-[#141413]/14 hover:border-[#141413]'
                   }`}
                 >
                   Companies Hiring ({store.talentEmployers.length})
@@ -496,13 +1275,13 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setTalentSubTab('candidates')}
-                  className={`px-5 py-2.5 text-xs uppercase tracking-[0.18em] font-medium border cursor-pointer transition-colors ${
+                  className={`px-4 py-2 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
                     talentSubTab === 'candidates'
-                      ? 'bg-[#111111] text-white border-[#111111]'
-                      : 'bg-white text-[#111111] border-black/15'
+                      ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
+                      : 'bg-white text-[#3d3a34] border-[#141413]/14 hover:border-[#141413]'
                   }`}
                 >
-                  Candidate Bench Pool ({store.talentCandidates.length})
+                  Candidate Bench ({store.talentCandidates.length})
                 </button>
               </div>
 
@@ -519,7 +1298,7 @@ export default function AdminDashboardPage() {
                         store.talentCandidates as unknown as Record<string, unknown>[]
                       )
                 }
-                className="shrink-0 whitespace-nowrap px-4 py-2.5 border border-black/20 hover:border-[#111111] bg-white text-xs uppercase tracking-[0.18em] font-medium cursor-pointer"
+                className="shrink-0 px-3.5 py-2 rounded-lg border border-[#141413]/14 hover:border-[#141413] bg-white text-xs font-medium cursor-pointer"
               >
                 Export {talentSubTab === 'employers' ? 'Employers' : 'Candidates'} CSV ↓
               </button>
@@ -527,54 +1306,69 @@ export default function AdminDashboardPage() {
 
             {talentSubTab === 'employers' ? (
               store.talentEmployers.length === 0 ? (
-                <div className="border border-black/10 bg-white p-12 text-center">
-                  <p className="font-serif text-xl text-[#111111] mb-2">
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-12 text-center">
+                  <p className="font-serif text-xl text-[#141413] mb-1.5">
                     No employer hiring requests yet
                   </p>
-                  <p className="text-xs text-[#111111]/55 font-light">
-                    When founders submit Door 01 on `/talent`, their hiring brief appears here.
+                  <p className="text-xs text-[#6b665e]">
+                    Hiring briefs submitted on <code className="font-mono">/talent</code> land here.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-4">
                   {store.talentEmployers.map((emp) => (
-                    <div key={emp.id} className="border border-black/15 bg-white p-6 md:p-8">
-                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-black/10">
+                    <div
+                      key={emp.id}
+                      className="rounded-xl border border-[#141413]/[0.09] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    >
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#141413]/[0.08]">
                         <div>
-                          <div className="flex flex-wrap items-center gap-3">
-                            <span className="text-xl font-serif text-[#111111]">{emp.company}</span>
-                            <span className="px-2.5 py-0.5 bg-[#f5f4ef] border border-black/10 text-xs font-medium">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <span className="text-xl font-serif text-[#141413]">{emp.company}</span>
+                            <span className="px-2.5 py-0.5 rounded-md bg-[#f0eee6] text-xs font-medium text-[#141413]">
                               {emp.arrStage}
                             </span>
                           </div>
-                          <div className="text-xs text-[#111111]/60 mt-1">
-                            {emp.name} ({emp.email}) • {emp.website} • LinkedIn: {emp.linkedin}
+                          <div className="text-xs text-[#6b665e] mt-1">
+                            {emp.name} ({emp.email}) &middot; {emp.website} &middot; {emp.linkedin}
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
                           <select
                             value={emp.status}
                             onChange={(e) =>
                               updateStatus('talentEmployers', emp.id, e.target.value)
                             }
-                            className="px-3 py-1.5 text-xs uppercase tracking-[0.15em] border border-black/20 bg-[#fcfaf8]"
+                            className="px-3 py-1.5 rounded-lg text-xs border border-[#141413]/15 bg-[#faf9f5] text-[#141413]"
                           >
                             <option value="new">New</option>
                             <option value="matching">Matching</option>
                             <option value="introduced">Introduced</option>
                             <option value="archived">Archived</option>
                           </select>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInspectLeadId(emp.id);
+                              setActiveTab('traffic');
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-[#141413]/14 bg-[#faf9f5] text-xs font-medium cursor-pointer"
+                          >
+                            Journey
+                          </button>
                           <a
-                            href={`mailto:${emp.email}?subject=The%20SLC%20Talent%20Bench%20%E2%80%94%20${encodeURIComponent(emp.company)}`}
-                            className="shrink-0 whitespace-nowrap px-4 py-1.5 bg-[#111111] text-white text-xs uppercase tracking-[0.15em] font-medium"
+                            href={`mailto:${emp.email}?subject=Scott%20Leese%20Consulting%20Recruiting%20%E2%80%94%20${encodeURIComponent(
+                              emp.company
+                            )}`}
+                            className="px-3.5 py-1.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium"
                           >
                             Email Founder ↗
                           </a>
                           <button
                             type="button"
                             onClick={() => deleteItem('talentEmployers', emp.id)}
-                            className="text-xs text-[#111111]/40 hover:text-[#d9534f] px-2 cursor-pointer"
+                            className="text-xs text-[#6b665e] hover:text-[#141413] px-2 cursor-pointer"
                           >
                             Delete
                           </button>
@@ -582,11 +1376,11 @@ export default function AdminDashboardPage() {
                       </div>
 
                       {emp.rolesNeeded?.length > 0 && (
-                        <div className="flex flex-wrap gap-2 my-4">
+                        <div className="flex flex-wrap gap-2 my-3.5">
                           {emp.rolesNeeded.map((r) => (
                             <span
                               key={r}
-                              className="px-2.5 py-1 bg-[#111111] text-white text-[11px] uppercase tracking-[0.15em]"
+                              className="px-2.5 py-1 rounded-md bg-[#141413] text-[#faf9f5] text-xs"
                             >
                               {r}
                             </span>
@@ -595,7 +1389,7 @@ export default function AdminDashboardPage() {
                       )}
 
                       {emp.notes && (
-                        <p className="text-sm text-[#111111]/75 font-light mt-2 whitespace-pre-wrap">
+                        <p className="text-sm text-[#3d3a34] mt-2 whitespace-pre-wrap leading-relaxed">
                           {emp.notes}
                         </p>
                       )}
@@ -604,39 +1398,42 @@ export default function AdminDashboardPage() {
                 </div>
               )
             ) : store.talentCandidates.length === 0 ? (
-              <div className="border border-black/10 bg-white p-12 text-center">
-                <p className="font-serif text-xl text-[#111111] mb-2">
-                  No candidate profiles submitted yet
+              <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-12 text-center">
+                <p className="font-serif text-xl text-[#141413] mb-1.5">
+                  No candidate profiles yet
                 </p>
-                <p className="text-xs text-[#111111]/55 font-light">
-                  When operators apply via Door 02 on `/talent`, their confidential profile lands here.
+                <p className="text-xs text-[#6b665e]">
+                  Operators applying via <code className="font-mono">/talent</code> land here.
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 {store.talentCandidates.map((cand) => (
-                  <div key={cand.id} className="border border-black/15 bg-white p-6 md:p-8">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-black/10">
+                  <div
+                    key={cand.id}
+                    className="rounded-xl border border-[#141413]/[0.09] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                  >
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#141413]/[0.08]">
                       <div>
-                        <div className="flex flex-wrap items-center gap-3">
-                          <span className="text-xl font-serif text-[#111111]">{cand.name}</span>
-                          <span className="px-2.5 py-0.5 bg-[#111111] text-white text-[11px] uppercase tracking-[0.15em]">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-xl font-serif text-[#141413]">{cand.name}</span>
+                          <span className="px-2.5 py-0.5 rounded-md bg-[#141413] text-[#faf9f5] text-xs">
                             {cand.roleTrack}
                           </span>
                         </div>
-                        <div className="text-xs text-[#111111]/60 mt-1">
-                          {cand.email} • LinkedIn: {cand.linkedin} • Stage/ACV: {cand.acvRange} • Comp:{' '}
+                        <div className="text-xs text-[#6b665e] mt-1">
+                          {cand.email} &middot; {cand.linkedin} &middot; {cand.acvRange} &middot;{' '}
                           {cand.compExpectation}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2">
                         <select
                           value={cand.status}
                           onChange={(e) =>
                             updateStatus('talentCandidates', cand.id, e.target.value)
                           }
-                          className="px-3 py-1.5 text-xs uppercase tracking-[0.15em] border border-black/20 bg-[#fcfaf8]"
+                          className="px-3 py-1.5 rounded-lg text-xs border border-[#141413]/15 bg-[#faf9f5] text-[#141413]"
                         >
                           <option value="new">New</option>
                           <option value="vetted">Vetted</option>
@@ -644,29 +1441,31 @@ export default function AdminDashboardPage() {
                           <option value="archived">Archived</option>
                         </select>
                         <a
-                          href={`mailto:${cand.email}?subject=The%20SLC%20Talent%20Bench%20%E2%80%94%20Confidential%20Role%20Match`}
-                          className="shrink-0 whitespace-nowrap px-4 py-1.5 bg-[#111111] text-white text-xs uppercase tracking-[0.15em] font-medium"
+                          href={`mailto:${cand.email}?subject=Scott%20Leese%20Consulting%20Recruiting%20%E2%80%94%20Confidential%20Role%20Match`}
+                          className="px-3.5 py-1.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium"
                         >
-                          Contact Candidate ↗
+                          Contact ↗
                         </a>
                         <button
                           type="button"
                           onClick={() => deleteItem('talentCandidates', cand.id)}
-                          className="text-xs text-[#111111]/40 hover:text-[#d9534f] px-2 cursor-pointer"
+                          className="text-xs text-[#6b665e] hover:text-[#141413] px-2 cursor-pointer"
                         >
                           Delete
                         </button>
                       </div>
                     </div>
 
-                    <div className="mt-4">
-                      <div className="text-[10px] uppercase tracking-[0.18em] text-[#111111]/45 font-semibold mb-1">
-                        Quota &amp; Operator Track Record
+                    {cand.quotaRecord && (
+                      <div className="mt-3.5">
+                        <div className="text-[11px] font-medium text-[#6b665e] mb-1">
+                          Quota &amp; Operator Track Record
+                        </div>
+                        <p className="text-sm text-[#3d3a34] whitespace-pre-wrap leading-relaxed">
+                          {cand.quotaRecord}
+                        </p>
                       </div>
-                      <p className="text-sm text-[#111111]/80 font-light whitespace-pre-wrap">
-                        {cand.quotaRecord}
-                      </p>
-                    </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -674,327 +1473,559 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 4: SPEAKING, MEDIA & PODCAST */}
-        {activeTab === 'events_media' && (
-          <div className="space-y-10">
-            {/* Speaking */}
-            <div>
-              <h2 className="text-2xl font-serif text-[#111111] mb-4">
-                Speaking &amp; Keynote Inquiries ({store.speakingLeads.length})
-              </h2>
-              {store.speakingLeads.length === 0 ? (
-                <div className="border border-black/10 bg-white p-8 text-sm text-[#111111]/55 font-light">
+        {/* ============================================================ */}
+        {/* TAB 3: INQUIRIES & NEWSLETTER LIST (NO CMS)                  */}
+        {/* ============================================================ */}
+        {activeTab === 'inquiries' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { id: 'speaking', label: `Speaking (${store.speakingLeads.length})` },
+                    { id: 'media', label: `Media & Sponsors (${store.mediaLeads.length})` },
+                    { id: 'podcast', label: `Podcasts (${store.podcastLeads.length})` },
+                    { id: 'subscribers', label: `Newsletter List (${store.subscribers.length})` },
+                  ] as Array<{ id: InquiryFilter; label: string }>
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setInquirySubTab(item.id)}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
+                      inquirySubTab === item.id
+                        ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
+                        : 'bg-white text-[#3d3a34] border-[#141413]/14 hover:border-[#141413]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (inquirySubTab === 'speaking') {
+                    exportCsv(
+                      'slc-speaking-leads.csv',
+                      store.speakingLeads as unknown as Record<string, unknown>[]
+                    );
+                  } else if (inquirySubTab === 'media') {
+                    exportCsv(
+                      'slc-media-leads.csv',
+                      store.mediaLeads as unknown as Record<string, unknown>[]
+                    );
+                  } else if (inquirySubTab === 'podcast') {
+                    exportCsv(
+                      'slc-podcast-pitches.csv',
+                      store.podcastLeads as unknown as Record<string, unknown>[]
+                    );
+                  } else {
+                    exportCsv(
+                      'the-leese-effect-subscribers.csv',
+                      store.subscribers as unknown as Record<string, unknown>[]
+                    );
+                  }
+                }}
+                className="shrink-0 px-3.5 py-2 rounded-lg border border-[#141413]/14 hover:border-[#141413] bg-white text-xs font-medium cursor-pointer"
+              >
+                Export CSV ↓
+              </button>
+            </div>
+
+            {inquirySubTab === 'speaking' &&
+              (store.speakingLeads.length === 0 ? (
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-10 text-center text-sm text-[#6b665e]">
                   No speaking requests yet.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {store.speakingLeads.map((spk) => (
-                    <div key={spk.id} className="border border-black/15 bg-white p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div
+                      key={spk.id}
+                      className="rounded-xl border border-[#141413]/[0.09] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                          <div className="text-lg font-serif text-[#111111]">
-                            {spk.organization} — {spk.name} ({spk.email})
+                          <div className="text-lg font-serif text-[#141413]">
+                            {spk.organization || 'Speaking Inquiry'} — {spk.name}
                           </div>
-                          <div className="text-xs text-[#111111]/60 mt-1">
-                            Type: {spk.eventType || 'N/A'} • Date: {spk.eventDate || 'TBD'} • Size:{' '}
-                            {spk.audienceSize || 'N/A'} • Budget: {spk.budgetRange || 'N/A'}
+                          <div className="text-xs text-[#6b665e] mt-1">
+                            {spk.email} &middot; Type: {spk.eventType || 'N/A'} &middot; Date:{' '}
+                            {spk.eventDate || 'TBD'} &middot; Audience: {spk.audienceSize || 'N/A'}{' '}
+                            &middot; Budget: {spk.budgetRange || 'N/A'}
                           </div>
                         </div>
-                        <a
-                          href={`mailto:${spk.email}?subject=Scott%20Leese%20Speaking%20Inquiry%20%E2%80%94%20${encodeURIComponent(spk.organization)}`}
-                          className="shrink-0 whitespace-nowrap px-4 py-1.5 bg-[#111111] text-white text-xs uppercase tracking-[0.15em]"
-                        >
-                          Reply ↗
-                        </a>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={spk.status}
+                            onChange={(e) =>
+                              updateStatus('speakingLeads', spk.id, e.target.value)
+                            }
+                            className="px-3 py-1.5 rounded-lg text-xs border border-[#141413]/15 bg-[#faf9f5]"
+                          >
+                            <option value="new">New</option>
+                            <option value="contacted">Contacted</option>
+                            <option value="booked">Booked</option>
+                            <option value="archived">Archived</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInspectLeadId(spk.id);
+                              setActiveTab('traffic');
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-[#141413]/14 bg-[#faf9f5] text-xs font-medium cursor-pointer"
+                          >
+                            Journey
+                          </button>
+                          <a
+                            href={`mailto:${spk.email}?subject=Scott%20Leese%20Speaking%20%E2%80%94%20${encodeURIComponent(
+                              spk.organization
+                            )}`}
+                            className="px-3.5 py-1.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium"
+                          >
+                            Reply ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem('speakingLeads', spk.id)}
+                            className="text-xs text-[#6b665e] hover:text-[#141413] px-2 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
                       {spk.details && (
-                        <p className="text-sm text-[#111111]/75 font-light mt-3">{spk.details}</p>
+                        <p className="text-sm text-[#3d3a34] mt-3 leading-relaxed">{spk.details}</p>
                       )}
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+              ))}
 
-            {/* Media Sponsorships */}
-            <div>
-              <h2 className="text-2xl font-serif text-[#111111] mb-4">
-                Media &amp; Brand Sponsorship Inquiries ({store.mediaLeads.length})
-              </h2>
-              {store.mediaLeads.length === 0 ? (
-                <div className="border border-black/10 bg-white p-8 text-sm text-[#111111]/55 font-light">
+            {inquirySubTab === 'media' &&
+              (store.mediaLeads.length === 0 ? (
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-10 text-center text-sm text-[#6b665e]">
                   No media sponsorship inquiries yet.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {store.mediaLeads.map((med) => (
-                    <div key={med.id} className="border border-black/15 bg-white p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div
+                      key={med.id}
+                      className="rounded-xl border border-[#141413]/[0.09] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                          <div className="text-lg font-serif text-[#111111]">
-                            {med.company} — {med.name} ({med.email})
+                          <div className="text-lg font-serif text-[#141413]">
+                            {med.company || 'Brand Inquiry'} — {med.name}
                           </div>
-                          <div className="text-xs text-[#111111]/60 mt-1">
-                            Package: {med.packageInterest || 'N/A'} • Budget:{' '}
-                            {med.budgetRange || 'N/A'}
+                          <div className="text-xs text-[#6b665e] mt-1">
+                            {med.email} &middot; Package: {med.packageInterest || 'N/A'} &middot;
+                            Budget: {med.budgetRange || 'N/A'}
                           </div>
                         </div>
-                        <a
-                          href={`mailto:${med.email}?subject=Scott%20Leese%202026%20Brand%20Partnership%20%E2%80%94%20${encodeURIComponent(med.company)}`}
-                          className="shrink-0 whitespace-nowrap px-4 py-1.5 bg-[#111111] text-white text-xs uppercase tracking-[0.15em]"
-                        >
-                          Reply ↗
-                        </a>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={med.status}
+                            onChange={(e) => updateStatus('mediaLeads', med.id, e.target.value)}
+                            className="px-3 py-1.5 rounded-lg text-xs border border-[#141413]/15 bg-[#faf9f5]"
+                          >
+                            <option value="new">New</option>
+                            <option value="contacted">Contacted</option>
+                            <option value="closed">Booked / Closed</option>
+                            <option value="archived">Archived</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInspectLeadId(med.id);
+                              setActiveTab('traffic');
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-[#141413]/14 bg-[#faf9f5] text-xs font-medium cursor-pointer"
+                          >
+                            Journey
+                          </button>
+                          <a
+                            href={`mailto:${med.email}?subject=Scott%20Leese%20Partnership%20%E2%80%94%20${encodeURIComponent(
+                              med.company
+                            )}`}
+                            className="px-3.5 py-1.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium"
+                          >
+                            Reply ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem('mediaLeads', med.id)}
+                            className="text-xs text-[#6b665e] hover:text-[#141413] px-2 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
                       {med.message && (
-                        <p className="text-sm text-[#111111]/75 font-light mt-3">{med.message}</p>
+                        <p className="text-sm text-[#3d3a34] mt-3 leading-relaxed">{med.message}</p>
                       )}
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+              ))}
 
-            {/* Podcast Pitches */}
-            <div>
-              <h2 className="text-2xl font-serif text-[#111111] mb-4">
-                Podcast Guest &amp; Story Pitches ({store.podcastLeads.length})
-              </h2>
-              {store.podcastLeads.length === 0 ? (
-                <div className="border border-black/10 bg-white p-8 text-sm text-[#111111]/55 font-light">
+            {inquirySubTab === 'podcast' &&
+              (store.podcastLeads.length === 0 ? (
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-10 text-center text-sm text-[#6b665e]">
                   No podcast pitches yet.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {store.podcastLeads.map((pod) => (
-                    <div key={pod.id} className="border border-black/15 bg-white p-6">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="text-lg font-serif text-[#111111]">
-                          {pod.name} ({pod.email})
+                    <div
+                      key={pod.id}
+                      className="rounded-xl border border-[#141413]/[0.09] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <div className="text-lg font-serif text-[#141413]">{pod.name}</div>
+                          <div className="text-xs text-[#6b665e] mt-0.5">
+                            {pod.email} &middot; {new Date(pod.createdAt).toLocaleString()}
+                          </div>
                         </div>
-                        <a
-                          href={`mailto:${pod.email}?subject=Re:%20Podcast%20Inquiry`}
-                          className="shrink-0 whitespace-nowrap px-4 py-1.5 bg-[#111111] text-white text-xs uppercase tracking-[0.15em]"
-                        >
-                          Reply ↗
-                        </a>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={pod.status}
+                            onChange={(e) =>
+                              updateStatus('podcastLeads', pod.id, e.target.value)
+                            }
+                            className="px-3 py-1.5 rounded-lg text-xs border border-[#141413]/15 bg-[#faf9f5]"
+                          >
+                            <option value="new">New</option>
+                            <option value="reviewed">Reviewed</option>
+                            <option value="archived">Archived</option>
+                          </select>
+                          <a
+                            href={`mailto:${pod.email}?subject=Re:%20Podcast%20Inquiry`}
+                            className="px-3.5 py-1.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium"
+                          >
+                            Reply ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem('podcastLeads', pod.id)}
+                            className="text-xs text-[#6b665e] hover:text-[#141413] px-2 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
-                      <p className="text-sm text-[#111111]/75 font-light mt-3">{pod.story}</p>
+                      <p className="text-sm text-[#3d3a34] mt-3 leading-relaxed">{pod.story}</p>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+              ))}
+
+            {inquirySubTab === 'subscribers' &&
+              (store.subscribers.length === 0 ? (
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-10 text-center text-sm text-[#6b665e]">
+                  No new newsletter signups captured on the site yet.
+                </div>
+              ) : (
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-white divide-y divide-[#141413]/[0.07] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  {store.subscribers.map((sub) => (
+                    <div
+                      key={sub.id}
+                      className="px-5 py-3.5 flex items-center justify-between gap-4 text-sm"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-medium text-[#141413]">{sub.email}</span>
+                        {sub.source && (
+                          <span className="ml-2.5 px-2 py-0.5 rounded bg-[#f0eee6] text-[11px] text-[#3d3a34]">
+                            {sub.source}
+                          </span>
+                        )}
+                        <span className="text-xs text-[#6b665e] ml-2.5">
+                          {new Date(sub.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => deleteItem('subscribers', sub.id)}
+                        className="text-xs text-[#6b665e] hover:text-[#141413] cursor-pointer shrink-0"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ))}
           </div>
         )}
 
-        {/* TAB 5: PUBLISH ESSAY (CMS) */}
-        {activeTab === 'cms' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-8">
-              <div className="border border-black/15 bg-white p-8 md:p-10">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/45 font-medium mb-2">
-                  The Leese Effect &amp; Field Notes CMS
-                </div>
-                <h2 className="text-3xl font-serif text-[#111111] mb-6">
-                  Publish a New Essay or Newsletter Issue
+        {/* ============================================================ */}
+        {/* TAB 4: TRAFFIC & VISITOR RADAR                               */}
+        {/* ============================================================ */}
+        {activeTab === 'traffic' && (
+          <TrafficRadarTab
+            initialInspectLeadId={inspectLeadId}
+            onClearInspectLead={() => setInspectLeadId(null)}
+            onJumpToSettings={() => setActiveTab('settings')}
+          />
+        )}
+
+        {/* ============================================================ */}
+        {/* TAB 5: FUNNEL SETTINGS & SYSTEM HEALTH                       */}
+        {/* ============================================================ */}
+        {activeTab === 'settings' && (
+          <div className="space-y-7">
+            {/* System Health Checklist */}
+            {systemHealth && (
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <h2 className="text-xl font-serif text-[#141413] mb-1">
+                  Platform Health &amp; Integrations
                 </h2>
+                <p className="text-xs text-[#6b665e] mb-5">
+                  Live status across Railway persistent storage, email alerts, booking automation, and Meta CAPI.
+                </p>
 
-                {cmsSuccessSlug && (
-                  <div className="mb-8 p-5 bg-[#f5f4ef] border border-[#111111] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <div className="text-xs uppercase tracking-[0.2em] font-semibold text-[#111111]">
-                        Dispatch Published Live
-                      </div>
-                      <div className="text-sm text-[#111111]/70 font-light mt-1">
-                        Your article is now live at the top of `/blog`.
-                      </div>
-                    </div>
-                    <Link
-                      href={`/blog/${cmsSuccessSlug}`}
-                      className="shrink-0 whitespace-nowrap px-5 py-2.5 bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-medium"
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {[
+                    {
+                      label: 'First-Party SQLite Radar',
+                      ok: systemHealth.sqliteActive,
+                      detail: systemHealth.sqliteActive ? 'Active on /data volume' : 'Unavailable',
+                    },
+                    {
+                      label: 'Instant Lead Email Alerts',
+                      ok: systemHealth.resendConfigured,
+                      detail: systemHealth.resendConfigured
+                        ? systemHealth.alertRecipients.join(', ')
+                        : 'Set RESEND_API_KEY in Railway',
+                    },
+                    {
+                      label: 'Live Booking Calendar',
+                      ok: systemHealth.bookingUrlConfigured,
+                      detail: systemHealth.bookingUrlConfigured
+                        ? 'Embedded on /audit & /advisory'
+                        : 'Paste Cal.com / Calendly link below',
+                    },
+                    {
+                      label: 'Booking Webhook Auth',
+                      ok: systemHealth.bookingWebhookSecretConfigured,
+                      detail: systemHealth.bookingWebhookSecretConfigured
+                        ? 'BOOKING_WEBHOOK_SECRET active'
+                        : 'Set BOOKING_WEBHOOK_SECRET in Railway',
+                    },
+                    {
+                      label: 'Meta CAPI Mode',
+                      ok: !systemHealth.metaTestEventCodeSet,
+                      detail: systemHealth.metaTestEventCodeSet
+                        ? 'Test Event Mode ON (remove META_TEST_EVENT_CODE)'
+                        : 'Live Production Attribution',
+                    },
+                    {
+                      label: 'Company IP Radar (IPinfo)',
+                      ok: systemHealth.ipinfoConfigured,
+                      detail: systemHealth.ipinfoConfigured
+                        ? 'Resolving corporate networks'
+                        : 'Optional — paste free IPinfo token below',
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] p-3.5"
                     >
-                      View Published Essay &rarr;
-                    </Link>
-                  </div>
+                      <div className="flex items-center gap-2 text-xs font-medium text-[#141413] mb-1">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            item.ok ? 'bg-emerald-600' : 'bg-amber-500'
+                          }`}
+                        />
+                        <span>{item.label}</span>
+                      </div>
+                      <div className="text-[11px] text-[#6b665e] break-words">{item.detail}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Live Funnel Controls Form */}
+            <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-6 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-[#141413]/[0.08]">
+                <div>
+                  <h2 className="text-xl font-serif text-[#141413]">
+                    Live Funnel Embeds, Alerts &amp; Tracking
+                  </h2>
+                  <p className="text-xs text-[#6b665e] mt-0.5">
+                    Saved directly to the persistent <code className="font-mono">/data</code> volume — takes effect immediately with zero redeploy.
+                  </p>
+                </div>
+                {settingsSavedMsg && (
+                  <span className="text-xs font-medium text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5">
+                    {settingsSavedMsg}
+                  </span>
                 )}
+              </div>
 
-                <form onSubmit={handlePublishArticle} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="md:col-span-2">
-                      <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                        Article Title *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={cmsTitle}
-                        onChange={(e) => setCmsTitle(e.target.value)}
-                        placeholder="e.g., How to Audit Your Pipeline Before Q3"
-                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                        Category *
-                      </label>
-                      <select
-                        value={cmsCategory}
-                        onChange={(e) => setCmsCategory(e.target.value)}
-                        className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
-                      >
-                        {ARTICLE_CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
+              <form onSubmit={handleSaveFunnelSettings} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    Cal.com / Calendly Booking Embed URL
+                  </label>
+                  <input
+                    type="url"
+                    value={bookingUrlInput}
+                    onChange={(e) => setBookingUrlInput(e.target.value)}
+                    placeholder="https://cal.com/scottleese/20min"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
 
-                  <div>
-                    <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                      Short Summary / Excerpt (Optional — auto-generated if blank)
-                    </label>
-                    <input
-                      type="text"
-                      value={cmsExcerpt}
-                      onChange={(e) => setCmsExcerpt(e.target.value)}
-                      placeholder="1–2 sentence hook shown on the Field Notes archive card..."
-                      className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    Slack / Discord / Zapier Alert Webhook (Optional — Email alerts already active)
+                  </label>
+                  <input
+                    type="url"
+                    value={webhookUrlInput}
+                    onChange={(e) => setWebhookUrlInput(e.target.value)}
+                    placeholder="https://hooks.slack.com/services/..."
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
 
-                  <div>
-                    <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                      Article Body * (Plain text paragraphs, `## Headings`, or HTML)
-                    </label>
-                    <textarea
-                      required
-                      rows={12}
-                      value={cmsBody}
-                      onChange={(e) => setCmsBody(e.target.value)}
-                      placeholder="Paste your newsletter issue or essay here. Separate paragraphs with a blank line. Use ## Heading for section titles..."
-                      className="w-full bg-[#fcfaf8] border border-black/15 p-4 text-[#111111] focus:outline-none focus:border-[#111111] font-light leading-relaxed"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    Briefing Video URL (<code className="font-mono">/audit</code>)
+                  </label>
+                  <input
+                    type="url"
+                    value={vslUrlInput}
+                    onChange={(e) => setVslUrlInput(e.target.value)}
+                    placeholder="https://www.loom.com/share/..."
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
 
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    Pre-Call Video URL (<code className="font-mono">/audit/confirmed</code>)
+                  </label>
+                  <input
+                    type="url"
+                    value={confirmedVideoInput}
+                    onChange={(e) => setConfirmedVideoInput(e.target.value)}
+                    placeholder="https://www.loom.com/share/..."
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    IPinfo Token (Company IP Radar — 50K free/mo)
+                  </label>
+                  <input
+                    type="password"
+                    value={ipinfoTokenInput}
+                    onChange={(e) => setIpinfoTokenInput(e.target.value)}
+                    placeholder="Paste IPinfo token or set IPINFO_TOKEN in Railway"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    Microsoft Clarity Project ID (Optional session replay)
+                  </label>
+                  <input
+                    type="text"
+                    value={clarityIdInput}
+                    onChange={(e) => setClarityIdInput(e.target.value)}
+                    placeholder="e.g. q8abc123xy"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    Manual Ad Spend Override ($ USD — leave 0 to use live Meta 30d spend)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={adSpendInput}
+                    onChange={(e) => setAdSpendInput(e.target.value)}
+                    placeholder="0"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
+
+                <div className="md:col-span-2 flex flex-wrap items-center gap-3 pt-2">
                   <button
                     type="submit"
-                    disabled={cmsPublishing}
-                    className="w-full py-4 px-8 bg-[#111111] hover:bg-[#333333] text-white text-xs uppercase tracking-[0.2em] font-medium transition-colors cursor-pointer"
+                    disabled={savingSettings}
+                    className="px-5 py-2.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer transition-colors"
                   >
-                    {cmsPublishing ? 'Publishing...' : 'Publish Dispatch Live to /blog →'}
+                    {savingSettings ? 'Saving...' : 'Save Funnel Settings'}
                   </button>
-                </form>
-              </div>
-            </div>
-
-            <div className="lg:col-span-4 space-y-6">
-              <div className="border border-black/10 bg-white p-6">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/45 font-medium mb-2">
-                  Custom Published Dispatches ({store.customArticles.length})
-                </div>
-                <p className="text-xs text-[#111111]/60 font-light mb-4">
-                  In addition to the 153 historical editions in the archive, any dispatches published here appear at the top of `/blog`.
-                </p>
-
-                {store.customArticles.length === 0 ? (
-                  <div className="text-xs text-[#111111]/45 italic py-4 border-t border-black/10">
-                    No custom dispatches published yet.
-                  </div>
-                ) : (
-                  <div className="divide-y divide-black/10 border-t border-black/10">
-                    {store.customArticles.map((art) => (
-                      <div key={art.slug} className="py-3 flex items-start justify-between gap-3">
-                        <div>
-                          <Link
-                            href={`/blog/${art.slug}`}
-                            className="text-sm font-serif text-[#111111] hover:underline"
-                          >
-                            {art.title}
-                          </Link>
-                          <div className="text-[11px] text-[#111111]/50">
-                            {art.category} • {art.date}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => deleteItem('customArticles', art.slug)}
-                          className="text-xs text-[#111111]/40 hover:text-[#d9534f] cursor-pointer"
-                        >
-                          Remove
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* TAB 6: NEWSLETTER SUBSCRIBERS */}
-        {activeTab === 'subscribers' && (
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-serif text-[#111111]">
-                  The Leese Effect — Newsletter Subscribers ({store.subscribers.length})
-                </h2>
-                <p className="text-xs text-[#111111]/60 font-light">
-                  Every email captured across `/newsletter`, `/blog`, and article footers.
-                </p>
-              </div>
-              {store.subscribers.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    exportCsv(
-                      'the-leese-effect-subscribers.csv',
-                      store.subscribers as unknown as Record<string, unknown>[]
-                    )
-                  }
-                  className="shrink-0 whitespace-nowrap px-4 py-2.5 bg-[#111111] text-white text-xs uppercase tracking-[0.18em] font-medium cursor-pointer"
-                >
-                  Export Subscribers CSV ↓
-                </button>
-              )}
-            </div>
-
-            {store.subscribers.length === 0 ? (
-              <div className="border border-black/10 bg-white p-12 text-center">
-                <p className="font-serif text-xl text-[#111111] mb-2">
-                  No new subscribers captured yet
-                </p>
-                <p className="text-xs text-[#111111]/55 font-light">
-                  Enter an email on `/newsletter` or `/blog` to test live capture.
-                </p>
-              </div>
-            ) : (
-              <div className="border border-black/15 bg-white divide-y divide-black/10">
-                {store.subscribers.map((sub) => (
-                  <div
-                    key={sub.id}
-                    className="p-4 px-6 flex items-center justify-between text-sm"
+                  <button
+                    type="button"
+                    disabled={testingAlert}
+                    onClick={handleTestAlert}
+                    className="px-4 py-2.5 rounded-lg border border-[#141413]/15 hover:border-[#141413] bg-white text-xs font-medium text-[#141413] cursor-pointer transition-colors"
                   >
-                    <div>
-                      <span className="font-medium text-[#111111]">{sub.email}</span>
-                      <span className="text-xs text-[#111111]/45 ml-3">
-                        {new Date(sub.createdAt).toLocaleString()}
-                      </span>
+                    {testingAlert ? 'Sending Test...' : 'Send Test Lead Alert'}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Calendar Webhook & Redirect Setup Card */}
+            <div className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-6 space-y-4">
+              <div>
+                <h3 className="text-lg font-serif text-[#141413]">
+                  Cal.com / Calendly Automation Endpoints
+                </h3>
+                <p className="text-xs text-[#3d3a34] mt-0.5">
+                  Paste these into your calendar event settings so booked calls automatically stop drip emails, update the pipeline, and fire deduplicated Meta CAPI <code className="font-mono">Schedule</code> events. Enable parameter forwarding on the redirect URL and attach your Railway <code className="font-mono">BOOKING_WEBHOOK_SECRET</code> as <code className="font-mono">?token=SECRET</code> or header <code className="font-mono">x-webhook-secret</code>.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {[
+                  {
+                    key: 'webhook_url',
+                    label: 'Calendar Webhook URL (POST)',
+                    value: 'https://www.scottleese.com/api/webhooks/booking',
+                  },
+                  {
+                    key: 'redirect_url',
+                    label: 'Post-Booking Redirect URL',
+                    value: 'https://www.scottleese.com/audit/confirmed',
+                  },
+                ].map((ep) => (
+                  <div
+                    key={ep.key}
+                    className="rounded-lg bg-white border border-[#141413]/[0.09] p-3.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[11px] text-[#6b665e] mb-0.5">{ep.label}</div>
+                      <code className="text-xs font-mono text-[#141413] break-all">
+                        {ep.value}
+                      </code>
                     </div>
                     <button
                       type="button"
-                      onClick={() => deleteItem('subscribers', sub.id)}
-                      className="text-xs text-[#111111]/40 hover:text-[#d9534f] cursor-pointer"
+                      onClick={() => copyText(ep.key, ep.value)}
+                      className="shrink-0 px-3 py-1.5 rounded-md border border-[#141413]/15 hover:border-[#141413] text-xs font-medium text-[#141413] cursor-pointer"
                     >
-                      Remove
+                      {copiedKey === ep.key ? 'Copied ✓' : 'Copy'}
                     </button>
                   </div>
                 ))}
               </div>
-            )}
+            </div>
           </div>
         )}
       </div>

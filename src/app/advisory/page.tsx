@@ -1,13 +1,17 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import ContactForm from "./ContactForm";
 import VideoTestimonials from "./VideoTestimonials";
+import PlanComparisonAccordion from "./PlanComparisonAccordion";
 import LogoTicker from "@/components/LogoTicker";
+import PageEngagementTracker from "@/components/PageEngagementTracker";
 
 export const metadata = {
-  title: "Advisory, RevOps & GTM Recruiting | Scott Leese Consulting",
+  title: "Advisory, RevOps & GTM Recruiting",
   description:
     "GTM strategy, fractional RevOps, coaching, playbooks, and Scott-vetted sales recruiting for founders and early-stage revenue leaders. 12 unicorns, 15 exits, 200+ companies accelerated.",
+  alternates: {
+    canonical: "/advisory",
+  },
 };
 
 const COMPARISON_SECTIONS = [
@@ -155,7 +159,7 @@ const COMPARISON_SECTIONS = [
         recruiting: true,
       },
       {
-        title: "Get It Done (The SLC Talent Bench)",
+        title: "Get It Done (Recruiting)",
         desc: "Curated GTM matchmaking and targeted search across Scott's 406.5K+ operator network for Founding AEs, RevOps, and VPs of Sales.",
         starter: "Add-on",
         revops: "Add-on",
@@ -169,643 +173,556 @@ const COMPARISON_SECTIONS = [
 const WRITTEN_TESTIMONIALS = [
   {
     quote:
-      "Scott's direct & transparent approach led to a complete transformation within six months. He worked closely with all levels of our team, providing critical feedback & tangible steps, even getting on the phones to identify gaps. His contributions were crucial in our $317M sale of FiveStars to SumUp.",
+      "Scott's direct and transparent approach led to a complete transformation within six months. He worked closely with all levels of our team, even getting on the phones to identify gaps. His contributions were crucial in our $317M sale of FiveStars to SumUp.",
     name: "Matt Curl",
-    role: "COO",
-    company: "Apollo.io (ex-FiveStars)",
+    role: "COO, Apollo.io (ex-FiveStars)",
+    avatar: "/images/site/1516538554307-4915bc.jpg",
   },
   {
     quote:
       "Scott Leese's impact on Fundbox's growth trajectory cannot be overstated. As an early go-to-market consultant, Scott played a pivotal role in shaping our sales strategy during a critical phase of our development.",
     name: "Basile Senesi",
-    role: "Chief Revenue Officer",
-    company: "Arc (ex-Fundbox)",
+    role: "CRO, Arc (ex-Fundbox)",
+    avatar: "/images/site/1729089070983-bfb952.jpg",
   },
   {
     quote:
-      "Scott helped me define our GTM strategy, messaging, and really improve our operational rigor. There are few people in the early-stage startup game that I can confidently say make such a positive impact consistently.",
+      "Scott helped me define our GTM strategy, messaging, and operational rigor. There are few people in the early-stage startup game that I can confidently say make such a positive impact consistently.",
     name: "Mike Furlong",
-    role: "Founder",
-    company: "Fractal",
+    role: "Founder, Fractal",
+    avatar: "/images/site/1660347593740-c214f8.jpg",
+  },
+];
+
+const PILLARS = [
+  {
+    num: "01",
+    title: "Advisory",
+    desc: "A strategic sounding board for GTM bottlenecks, pricing and packaging, board prep, and key executive introductions.",
   },
   {
-    quote:
-      "Scott has been an advisor for Replayz for over 4 years now. He is always there when we need him, and his advice has proven to be super valuable. His approach is thoughtful and guided by his many years of super-relevant real-life experience.",
-    name: "Dave Kennett",
-    role: "Founder & CEO",
-    company: "Replayz IQ",
+    num: "02",
+    title: "Coaching",
+    desc: "Live call reviews, roleplaying, 1-on-1 rep development, and coaching founders to manage their first sales leaders.",
   },
   {
-    quote:
-      "Scott Leese was pivotal in transforming our approach to sales & marketing. His ability to pinpoint and attract the right customers accelerated our growth and solidified our market position. I can confidently recommend Scott for any company looking to thrive.",
-    name: "Mike Smalls",
-    role: "Founder",
-    company: "Hoopla",
+    num: "03",
+    title: "Playbooks",
+    desc: "Documented ICPs, buyer personas, outbound sequences, demo frameworks, and closing scripts your team owns outright.",
+  },
+  {
+    num: "04",
+    title: "RevOps",
+    desc: "Hands-on HubSpot and Salesforce architecture, lead routing, stack cleanup, and investor-grade forecasting led by JM Wilke.",
+  },
+  {
+    num: "05",
+    title: "Recruiting",
+    desc: "Role scorecards, comp plans, and curated introductions to Founding AEs, RevOps leaders, and VPs of Sales from Scott's network.",
   },
 ];
 
 export default function AdvisoryPage() {
+  const advisoryJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        name: "Scott Leese Consulting",
+        url: "https://www.scottleese.com/advisory",
+        description:
+          "Strategic GTM Advisory, Dedicated HubSpot & Salesforce RevOps, Sales Playbooks, Coaching, and Recruiting for $1M–$25M B2B startups.",
+        founder: {
+          "@type": "Person",
+          name: "Scott Leese",
+          url: "https://www.scottleese.com/about",
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.8",
+          bestRating: "5",
+          reviewCount: "18",
+        },
+        priceRange: "$3,000 - $10,000 / month",
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "How much does Scott Leese Consulting cost and what are the terms?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Starter Advisory is $3,000/month (3-month term, 1 weekly call with Scott + unlimited async work hours). Dedicated RevOps is $5,000/month (3-month term, 2 weekly calls + unlimited async hours). Complete Fractional GTM + RevOps is $10,000/month (6-month term, up to 3 weekly calls across playbooks, coaching, CRM & hiring + unlimited async hours).",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "Who actually does the work on an engagement?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Clients work directly with Scott Leese (GTM strategy, playbooks, call reviews, leader coaching, hiring calibration) and VP of Operations JM Wilke (hands-on CRM architecture, routing, and board forecasting)—no junior handoffs.",
+            },
+          },
+          {
+            "@type": "Question",
+            name: "What stage startups is Scott Leese Consulting built for?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Seed through Series B B2B startups past $500K ARR (sweet spot $1M–$25M ARR) transitioning out of founder-led sales, fixing CRM/forecasting, or hiring Founding AEs and their first VP of Sales.",
+            },
+          },
+        ],
+      },
+    ],
+  };
+
   return (
-    <div className="min-h-screen bg-[#fcfaf8] text-[#111111] font-sans">
-      {/* Hero Section */}
-      <section className="pt-32 pb-16 md:pt-48 md:pb-24 px-6">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-block mb-6 md:mb-8 px-4 py-1.5 rounded-full border border-black/10 text-[#111111]/70 text-xs sm:text-sm font-medium tracking-wide">
-            Scott Leese Consulting
-          </div>
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif tracking-tight mb-6 md:mb-8 leading-[1.08] text-[#111111]">
+    <div className="min-h-screen bg-[#faf9f5] text-[#141413] font-sans">
+      <PageEngagementTracker path="/advisory" />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(advisoryJsonLd) }}
+      />
+
+      {/* 1. Architectural Hero */}
+      <section data-track-section="hero" className="pt-32 pb-16 md:pt-44 md:pb-20 px-6">
+        <div className="max-w-4xl mx-auto text-center">
+          <p className="text-sm text-[#6b665e] mb-5">
+            Scott Leese Consulting &middot; 6x VP of Sales &middot; 4.8/5 on G2
+          </p>
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif tracking-tight mb-6 leading-[1.08] text-[#141413]">
             12 Unicorns &amp; 15 Exits.
             <br />
-            <span className="text-[#111111]/60 italic font-light">Can your GTM advisor say that?</span>
+            Built from the inside.
           </h1>
-          <p className="text-xl md:text-2xl text-[#111111]/65 mb-12 max-w-3xl mx-auto font-light leading-relaxed">
-            Helping founding teams and early-stage revenue leaders scale from $0 to $25M ARR through better distribution, bulletproof RevOps, and Scott-vetted sales talent.
+          <p className="text-lg sm:text-xl text-[#3d3a34] mb-10 max-w-2xl mx-auto leading-relaxed">
+            Hands-on GTM strategy, playbooks, RevOps, and sales recruiting for B2B startups scaling from $500K to $25M ARR.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              href="#pricing"
-              className="shrink-0 whitespace-nowrap px-8 py-4 bg-[#111111] hover:bg-[#333333] text-white font-medium transition-colors text-xs uppercase tracking-[0.2em] w-full sm:w-auto"
-            >
-              View Plans &amp; Pricing &rarr;
-            </Link>
+
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
               href="#contact"
-              className="shrink-0 whitespace-nowrap px-8 py-4 bg-transparent border border-black/20 hover:border-[#111111] text-[#111111] font-medium transition-colors text-xs uppercase tracking-[0.2em] w-full sm:w-auto"
+              className="px-7 py-3.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors"
             >
-              Get Started Today
+              Start a Conversation
+            </Link>
+            <Link
+              href="/case-studies"
+              className="px-6 py-3.5 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-sm font-medium text-[#141413] transition-colors"
+            >
+              Read client case studies &rarr;
             </Link>
           </div>
 
-          <div className="mt-24 pt-12 border-t border-black/10">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-              <div className="flex flex-col">
-                <span className="text-4xl md:text-5xl font-serif tracking-tight text-[#111111] mb-2">200+</span>
-                <span className="text-[0.7rem] uppercase tracking-[0.15em] text-[#111111]/50 font-medium">Companies Accelerated</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-4xl md:text-5xl font-serif tracking-tight text-[#111111] mb-2">12</span>
-                <span className="text-[0.7rem] uppercase tracking-[0.15em] text-[#111111]/50 font-medium">$1B+ Unicorns</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-4xl md:text-5xl font-serif tracking-tight text-[#111111] mb-2">15</span>
-                <span className="text-[0.7rem] uppercase tracking-[0.15em] text-[#111111]/50 font-medium">Exits</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-4xl md:text-5xl font-serif tracking-tight text-[#111111] mb-2">50+</span>
-                <span className="text-[0.7rem] uppercase tracking-[0.15em] text-[#111111]/50 font-medium">Advisor Equity Positions</span>
-              </div>
+          <div className="mt-16 pt-10 border-t border-[#141413]/[0.09] grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div>
+              <div className="text-3xl md:text-4xl font-serif text-[#141413]">200+</div>
+              <div className="text-xs text-[#6b665e] mt-1">Startups advised</div>
+            </div>
+            <div>
+              <div className="text-3xl md:text-4xl font-serif text-[#141413]">12</div>
+              <div className="text-xs text-[#6b665e] mt-1">$1B+ unicorns</div>
+            </div>
+            <div>
+              <div className="text-3xl md:text-4xl font-serif text-[#141413]">15</div>
+              <div className="text-xs text-[#6b665e] mt-1">Exits</div>
+            </div>
+            <div>
+              <div className="text-3xl md:text-4xl font-serif text-[#141413]">6x</div>
+              <div className="text-xs text-[#6b665e] mt-1">In-house VP of Sales</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Categorized Logo Tickers from scottleeseconsulting.com */}
-      <section className="py-12 border-t border-black/10">
-        <div className="max-w-6xl mx-auto px-6 mb-4 flex items-center justify-between">
-          <span className="text-[0.7rem] uppercase tracking-[0.2em] text-[#111111]/40 font-medium">
-            Top-Tier Clients, Unicorns &amp; Exits
-          </span>
-          <span className="text-[0.7rem] uppercase tracking-[0.2em] text-[#111111]/40 font-medium">
-            200+ Accelerated
-          </span>
-        </div>
-        <LogoTicker />
-      </section>
+      {/* 2. Single Calm Logo Row */}
+      <div className="border-t border-[#141413]/[0.07]">
+        <LogoTicker label="Teams we've helped build and scale" />
+      </div>
 
-      {/* Founders vs Revenue Leaders Narrative (From scottleeseconsulting.com/what-we-do) */}
-      <section className="py-24 border-t border-black/10 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-16">
-            <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-3">
-              Setting the Stage for Success
-            </div>
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight text-[#111111]">
-              Two Sides of the Same Coin
+      {/* 3. Who We Help + 5 Pillars */}
+      <section className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="max-w-2xl mb-14">
+            <p className="text-sm text-[#6b665e] mb-2">How we help</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight text-[#141413]">
+              Two sides of the same coin.
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-black/10 border border-black/10 mb-12">
-            <div className="bg-[#fcfaf8] p-10 md:p-14">
-              <div className="text-xs uppercase tracking-[0.2em] text-[#d9534f] font-medium mb-3">For Founders</div>
-              <h3 className="text-3xl font-serif text-[#111111] mb-6">Graduation from Founder-Led Sales</h3>
-              <p className="text-[#111111]/70 font-light leading-relaxed mb-4">
-                Too many early-stage founders get tired of selling and want to hand off the task as soon as possible so they can focus on the product.
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
+            <div className="bg-[#f0eee6] border border-[#141413]/[0.08] rounded-xl p-8 md:p-10">
+              <p className="text-xs font-medium text-[#6b665e] mb-3">For Founders</p>
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-4">
+                Graduating from founder-led sales
+              </h3>
+              <p className="text-sm sm:text-base text-[#3d3a34] leading-relaxed mb-4">
+                Founder-led sales is the best way to get to your first $1M–$3M. The danger is hiring a VP of Sales or Founding AEs before the playbook, discovery process, and CRM actually exist.
               </p>
-              <p className="text-[#111111]/70 font-light leading-relaxed mb-4">
-                Going from nothing to something is tough. Studies show Founder-Led Sales is the best way to get to your first $3M in revenue.
-              </p>
-              <p className="text-[#111111] font-normal leading-relaxed">
-                So how do you get to the point where you can hand responsibility off to a true VP of Sales—or your first Founding AEs—and trust they can actually do the job without you having to micro-manage?
+              <p className="text-sm sm:text-base text-[#141413] font-medium leading-relaxed">
+                We help you codify what works so you can hand off revenue without micromanaging—or burning $350K on the wrong hire.
               </p>
             </div>
 
-            <div className="bg-[#fcfaf8] p-10 md:p-14">
-              <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/50 font-medium mb-3">For Revenue Leaders</div>
-              <h3 className="text-3xl font-serif text-[#111111] mb-6">Building the Plane While Flying It</h3>
-              <p className="text-[#111111]/70 font-light leading-relaxed mb-4">
-                You are often saddled with an impossible task. You didn&apos;t create this thing you&apos;re selling, but you&apos;ve got to figure out how it works, build the plan, train the reps, set the quotas, and sit on the calls...
+            <div className="bg-[#f0eee6] border border-[#141413]/[0.08] rounded-xl p-8 md:p-10">
+              <p className="text-xs font-medium text-[#6b665e] mb-3">For Revenue Leaders</p>
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-4">
+                Building the plane while flying it
+              </h3>
+              <p className="text-sm sm:text-base text-[#3d3a34] leading-relaxed mb-4">
+                You stepped into a moving company and have to build the playbook, clean up the CRM, set quotas, coach reps, and hit the board number all in a few short quarters.
               </p>
-              <p className="text-[#111111]/70 font-light leading-relaxed mb-4">
-                ...and you only have a few short months to get it right, or else!
+              <p className="text-sm sm:text-base text-[#141413] font-medium leading-relaxed">
+                You don&apos;t have to figure it out alone. We&apos;ve built this exact foundation more than 200 times.
               </p>
-              <p className="text-[#111111] font-normal leading-relaxed">
-                Whether you&apos;ve done this before and want to move faster, or just got that big promotion and want to get it right—you don&apos;t have to do it alone. We&apos;ve done it over 200 times.
-              </p>
+            </div>
+          </div>
+
+          {/* 5 Pillars — Clean Unboxed Grid */}
+          <div className="pt-14 border-t border-[#141413]/[0.09]">
+            <p className="text-sm text-[#6b665e] mb-2">What we cover</p>
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-10">
+              Five pillars of GTM execution
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+              {PILLARS.map((pillar) => (
+                <div key={pillar.num}>
+                  <div className="text-xs text-[#6b665e] mb-2">{pillar.num}</div>
+                  <h4 className="text-xl font-serif text-[#141413] mb-2">{pillar.title}</h4>
+                  <p className="text-sm text-[#3d3a34] leading-relaxed">
+                    {pillar.desc}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5 Pillars Section */}
-      <section className="py-24 border-t border-black/10 px-6 bg-[#f5f4ef]/60">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-16">
-            <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-3">What We Do</div>
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight text-[#111111]">Five Pillars of GTM Execution</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-black/10 border border-black/10">
-            <div className="bg-[#fcfaf8] p-10 md:p-12 lg:col-span-2">
-              <h3 className="text-3xl font-serif text-[#111111] mb-4">1. Advisory</h3>
-              <p className="text-[#111111]/65 leading-relaxed font-light mb-6 max-w-2xl">
-                A strategic sounding board to work out ideas, identify weaknesses in your GTM motion, build patterns for stacking wins consistently, and unlock critical network introductions.
-              </p>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#111111]/75 font-light">
-                <li>• GTM bottleneck diagnosis</li>
-                <li>• Pricing &amp; packaging strategy</li>
-                <li>• Executive &amp; VC network intros</li>
-                <li>• Board &amp; investor prep</li>
-              </ul>
-            </div>
-
-            <div className="bg-[#fcfaf8] p-10 md:p-12">
-              <h3 className="text-2xl font-serif text-[#111111] mb-4">2. Coaching</h3>
-              <p className="text-[#111111]/65 leading-relaxed font-light mb-6">
-                Hands-on tactical elevation for founders, sales leaders, and individual contributors.
-              </p>
-              <ul className="space-y-2 text-sm text-[#111111]/75 font-light">
-                <li>• Live roleplaying &amp; call reviews</li>
-                <li>• 1-on-1 rep &amp; leader coaching</li>
-                <li>• Outbound sequence creation</li>
-                <li>• Teaching founders to lead leaders</li>
-              </ul>
-            </div>
-
-            <div className="bg-[#fcfaf8] p-10 md:p-12">
-              <h3 className="text-2xl font-serif text-[#111111] mb-4">3. Playbooks</h3>
-              <p className="text-[#111111]/65 leading-relaxed font-light mb-6">
-                Codified, repeatable processes so every rep knows exactly how to win deals.
-              </p>
-              <ul className="space-y-2 text-sm text-[#111111]/75 font-light">
-                <li>• ICP &amp; buyer persona definition</li>
-                <li>• Competitive battlecards &amp; objections</li>
-                <li>• Outbound, demo &amp; closing scripts</li>
-                <li>• Rules of engagement &amp; CS handoffs</li>
-              </ul>
-            </div>
-
-            <div className="bg-[#fcfaf8] p-10 md:p-12">
-              <h3 className="text-2xl font-serif text-[#111111] mb-4">4. RevOps</h3>
-              <p className="text-[#111111]/65 leading-relaxed font-light mb-6">
-                End-to-end CRM architecture, automation, and reporting led by VP of Operations JM Wilke.
-              </p>
-              <ul className="space-y-2 text-sm text-[#111111]/75 font-light">
-                <li>• CRM process design &amp; lead routing</li>
-                <li>• Territory &amp; account distribution</li>
-                <li>• Tech stack audit &amp; enrichment</li>
-                <li>• Pipeline efficiency &amp; forecast reporting</li>
-              </ul>
-            </div>
-
-            <div className="bg-[#fcfaf8] p-10 md:p-12 border-t lg:border-t-0 border-black/10">
-              <div className="inline-block px-2.5 py-0.5 bg-[#111111] text-white text-[10px] uppercase tracking-[0.15em] mb-3">
-                The SLC Talent Bench
-              </div>
-              <h3 className="text-2xl font-serif text-[#111111] mb-4">5. Recruiting</h3>
-              <p className="text-[#111111]/65 leading-relaxed font-light mb-6">
-                Role design, comp plans, and full-cycle sourcing for AEs, SDRs, CS, and Revenue Leaders.
-              </p>
-              <ul className="space-y-2 text-sm text-[#111111]/75 font-light">
-                <li>• Ideal Candidate Profiles &amp; scorecards</li>
-                <li>• Curated bench matching &amp; targeted search</li>
-                <li>• Warm introductions to stage-matched operators</li>
-                <li>• Advisory calibration with Scott</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Transparent Pricing Section + The SLC Talent Bench */}
-      <section id="pricing" className="py-24 border-t border-black/10 px-6 scroll-mt-20">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-12">
-            <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-3">Working With Us</div>
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4 text-[#111111]">Plans &amp; Pricing</h2>
-            <p className="text-xl text-[#111111]/60 font-light">
-              Transparent monthly retainers. Pick the advisory tier that fits your stage, or hire directly from The SLC Talent Bench.
+      {/* 4. Plans & Pricing */}
+      <section
+        id="pricing"
+        data-track-section="pricing_tiers"
+        className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6 scroll-mt-20"
+      >
+        <div className="max-w-5xl mx-auto">
+          <div className="max-w-2xl mb-14">
+            <p className="text-sm text-[#6b665e] mb-2">Plans &amp; Pricing</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight mb-4 text-[#141413]">
+              Transparent monthly retainers.
+            </h2>
+            <p className="text-base sm:text-lg text-[#3d3a34]">
+              Work directly with Scott and JM—no junior handoffs, no long-term lock-in beyond your initial term.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
             {/* Starter */}
-            <div className="bg-white border border-black/10 p-10 flex flex-col">
-              <div className="mb-8 border-b border-black/10 pb-8">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-2">Plan 01 • 3 Months</div>
-                <h3 className="text-3xl font-serif text-[#111111] mb-4">Starter</h3>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-sm text-[#111111]/50 font-light">Starting at</span>
-                  <span className="text-4xl font-serif tracking-tight text-[#111111]">$3,000</span>
-                  <span className="text-[#111111]/50 text-sm">/month</span>
+            <div className="bg-white rounded-xl border border-[#141413]/[0.09] p-7 sm:p-8 flex flex-col shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="mb-7 pb-7 border-b border-[#141413]/[0.07]">
+                <div className="text-xs text-[#6b665e] mb-2">3-month term</div>
+                <h3 className="text-2xl font-serif text-[#141413] mb-3">Starter</h3>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-4xl font-serif tracking-tight text-[#141413]">$3,000</span>
+                  <span className="text-[#6b665e] text-sm">/month</span>
                 </div>
-                <p className="text-sm text-[#111111]/60 mt-3 font-light">
-                  For founders &amp; sales leaders that need strategic support for growth.
+                <p className="text-sm text-[#3d3a34] mt-3">
+                  Strategic guidance and coaching directly with Scott.
                 </p>
               </div>
-              <ul className="space-y-4 mb-10 flex-1">
+              <ul className="space-y-3 mb-8 flex-1 text-sm text-[#3d3a34]">
                 {[
-                  "One (1) call per week w/ Scott",
-                  "Unlimited async work hours",
-                  "Focus on Coaching & Advisory",
+                  "1 weekly call with Scott",
+                  "Unlimited async Slack & email access",
+                  "Advisory & strategic sounding board",
                   "Call reviews, roleplaying & 1-on-1s",
-                  "Strategic sounding board & intros",
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-[#111111]/75 font-light">
-                    <span className="text-[#111111] mt-0.5">✓</span>
+                  "Key network & investor intros",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="text-[#6b665e] mt-0.5">✓</span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
               <Link
                 href="#contact"
-                className="block w-full py-3.5 px-4 border border-black/20 hover:border-black hover:bg-black/5 text-center font-medium text-[#111111] transition-colors"
+                className="block w-full py-3 px-4 rounded-lg border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-center text-sm font-medium text-[#141413] transition-colors"
               >
-                Hire Us Today
+                Get Started
               </Link>
             </div>
 
             {/* RevOps */}
-            <div className="bg-white border border-black/10 p-10 flex flex-col">
-              <div className="mb-8 border-b border-black/10 pb-8">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-2">Plan 02 • 3 Months</div>
-                <h3 className="text-3xl font-serif text-[#111111] mb-4">RevOps</h3>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-sm text-[#111111]/50 font-light">Starting at</span>
-                  <span className="text-4xl font-serif tracking-tight text-[#111111]">$5,000</span>
-                  <span className="text-[#111111]/50 text-sm">/month</span>
+            <div className="bg-white rounded-xl border border-[#141413]/[0.09] p-7 sm:p-8 flex flex-col shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="mb-7 pb-7 border-b border-[#141413]/[0.07]">
+                <div className="text-xs text-[#6b665e] mb-2">3-month term</div>
+                <h3 className="text-2xl font-serif text-[#141413] mb-3">RevOps</h3>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-4xl font-serif tracking-tight text-[#141413]">$5,000</span>
+                  <span className="text-[#6b665e] text-sm">/month</span>
                 </div>
-                <p className="text-sm text-[#111111]/60 mt-3 font-light">
-                  For companies that need help enforcing process with tools &amp; clean CRM data.
+                <p className="text-sm text-[#3d3a34] mt-3">
+                  Hands-on CRM architecture, routing, and reporting with JM.
                 </p>
               </div>
-              <ul className="space-y-4 mb-10 flex-1">
+              <ul className="space-y-3 mb-8 flex-1 text-sm text-[#3d3a34]">
                 {[
-                  "Two (2) calls per week w/ JM Wilke",
+                  "2 weekly calls with JM Wilke",
                   "Unlimited async work hours",
-                  "Dedicated RevOps support",
-                  "CRM process design & lead routing",
-                  "Sales stack audit & change management",
-                  "Pipeline & board forecast reporting",
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-[#111111]/75 font-light">
-                    <span className="text-[#111111] mt-0.5">✓</span>
+                  "HubSpot / Salesforce stage & routing build",
+                  "Sales tech stack audit & cleanup",
+                  "Board-ready pipeline & forecast reporting",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="text-[#6b665e] mt-0.5">✓</span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
               <Link
                 href="#contact"
-                className="block w-full py-3.5 px-4 border border-black/20 hover:border-black hover:bg-black/5 text-center font-medium text-[#111111] transition-colors"
+                className="block w-full py-3 px-4 rounded-lg border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-center text-sm font-medium text-[#141413] transition-colors"
               >
-                Hire Us Today
+                Get Started
               </Link>
             </div>
 
             {/* Complete */}
-            <div className="bg-[#111111] text-white border border-black p-10 flex flex-col relative shadow-xl">
-              <div className="absolute top-0 right-0 bg-white text-[#111111] px-4 py-1 text-xs uppercase tracking-widest font-medium">
-                Full Fractional GTM
-              </div>
-              <div className="mb-8 border-b border-white/10 pb-8">
-                <div className="text-xs uppercase tracking-[0.2em] text-white/50 font-medium mb-2">Plan 03 • 6 Months</div>
-                <h3 className="text-3xl font-serif text-white mb-4">Complete</h3>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-sm text-white/50 font-light">Starting at</span>
+            <div className="bg-[#141413] text-[#faf9f5] rounded-xl p-7 sm:p-8 flex flex-col shadow-md">
+              <div className="mb-7 pb-7 border-b border-white/10">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-xs text-white/60">6-month term</span>
+                  <span className="px-2 py-0.5 rounded-md bg-white/12 text-[11px] font-medium text-[#faf9f5]">
+                    Most popular
+                  </span>
+                </div>
+                <h3 className="text-2xl font-serif text-white mb-3">Complete</h3>
+                <div className="flex items-baseline gap-1.5">
                   <span className="text-4xl font-serif tracking-tight text-white">$10,000</span>
                   <span className="text-white/60 text-sm">/month</span>
                 </div>
-                <p className="text-sm text-white/70 mt-3 font-light">
-                  For companies that need complete fractional revenue leadership across all 5 pillars.
+                <p className="text-sm text-white/75 mt-3">
+                  Full fractional GTM leadership across all five pillars.
                 </p>
               </div>
-              <ul className="space-y-4 mb-10 flex-1">
+              <ul className="space-y-3 mb-8 flex-1 text-sm text-white/85">
                 {[
-                  "Up to three (3) calls/week w/ Scott & JM",
+                  "Up to 3 weekly calls with Scott & JM",
                   "Unlimited async work hours",
-                  "Advisory + Coaching + Dedicated RevOps",
-                  "Custom GTM Playbooks & scripts",
-                  "Recruiting role design, scorecards & hiring",
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-white/85 font-light">
-                    <span className="text-white mt-0.5">✓</span>
+                  "Advisory, coaching & dedicated RevOps",
+                  "Custom sales playbooks & scripts",
+                  "Role design, comp plans & hiring support",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="text-white/60 mt-0.5">✓</span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
               <Link
                 href="#contact"
-                className="block w-full py-3.5 px-4 bg-white text-[#111111] hover:bg-white/90 text-center font-medium transition-colors"
+                className="block w-full py-3 px-4 rounded-lg bg-[#faf9f5] text-[#141413] hover:bg-white text-center text-sm font-medium transition-colors"
               >
-                Hire Us Today
+                Get Started
               </Link>
             </div>
           </div>
 
-          {/* Dedicated SLC Talent Bench Module (Zero Cannibalization, High Conversion) */}
-          <div id="recruiting" className="border border-black/15 bg-[#f5f4ef] p-8 md:p-12 scroll-mt-24">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#111111] text-white text-[11px] uppercase tracking-[0.18em] mb-4">
-                  <span>Curated GTM Talent Network &amp; Search</span>
-                  <span className="text-white/40">•</span>
-                  <span>The SLC Talent Bench</span>
-                </div>
-                <h3 className="text-3xl md:text-4xl font-serif tracking-tight text-[#111111] mb-4">
-                  Don&apos;t Hire a Resume. Hire From The SLC Talent Bench.
-                </h3>
-                <p className="text-[#111111]/70 font-light leading-relaxed mb-6 text-lg">
-                  Every week, top-performing Founding AEs, RevOps architects, and VPs of Sales across Scott&apos;s 406.5K+ ecosystem (227K on Instagram &amp; 134K on LinkedIn) reach out looking for their next startup. Through <strong>The SLC Talent Bench</strong>, we connect founders directly with stage-matched operators from our private talent pool and targeted GTM search.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-black/10 text-sm">
-                  <div>
-                    <div className="font-medium text-[#111111]">Roles We Connect</div>
-                    <div className="text-[#111111]/60 font-light">Founding AEs, Enterprise AEs, SDR Leaders, RevOps &amp; First VPs of Sales</div>
-                  </div>
-                  <div>
-                    <div className="font-medium text-[#111111]">How It Works</div>
-                    <div className="text-[#111111]/60 font-light">Share your role &amp; stage → Curated bench matching &amp; search → Warm intros</div>
-                  </div>
-                  <div>
-                    <div className="font-medium text-[#111111]">Flexible Engagement</div>
-                    <div className="text-[#111111]/60 font-light">Available standalone or paired with any Advisory retainer</div>
-                  </div>
-                </div>
-              </div>
-              <div className="lg:col-span-4 flex flex-col justify-center bg-white border border-black/10 p-8 text-center">
-                <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/50 font-medium mb-2">
-                  The SLC Talent Bench
-                </div>
-                <div className="text-2xl font-serif text-[#111111] mb-2">
-                  Curated GTM Recruiting
-                </div>
-                <p className="text-xs text-[#111111]/60 font-light mb-6">
-                  Connect directly with vetted operators across Scott&apos;s 134K+ LinkedIn network, Surf &amp; Sales alumni, and Thursday Night Sales community.
-                </p>
-                <div className="flex flex-col gap-3">
-                  <Link
-                    href="/talent"
-                    className="block w-full py-3.5 px-6 bg-[#111111] hover:bg-[#333333] text-white font-medium text-sm transition-colors"
-                  >
-                    Explore The SLC Talent Bench →
-                  </Link>
-                  <Link
-                    href="/talent#apply-bench"
-                    className="block w-full py-2.5 px-4 border border-black/15 hover:border-[#111111] text-[#111111] font-medium text-xs uppercase tracking-[0.15em] transition-colors"
-                  >
-                    Candidate? Join the Bench
-                  </Link>
-                </div>
-              </div>
+          {/* Engagement Rhythm */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="text-xs text-[#6b665e] mb-1.5">First 90 days</div>
+              <h3 className="text-xl font-serif text-[#141413] mb-2">Build the foundation</h3>
+              <p className="text-sm text-[#3d3a34] leading-relaxed">
+                Documented discovery, demo, and closing playbooks; stage-gated HubSpot or Salesforce routing; clean board forecasts; and hiring scorecards you own outright.
+              </p>
+            </div>
+            <div className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="text-xs text-[#6b665e] mb-1.5">Month 4 &amp; beyond</div>
+              <h3 className="text-xl font-serif text-[#141413] mb-2">Run it alongside your team</h3>
+              <p className="text-sm text-[#3d3a34] leading-relaxed">
+                Weekly deal reviews, live call teardowns, leader coaching, continuous RevOps iteration with JM, and direct Slack access for active enterprise deals.
+              </p>
             </div>
           </div>
+
+          {/* Quiet Recruiting Callout */}
+          <div className="rounded-lg bg-[#f0eee6] border border-[#141413]/[0.08] px-7 py-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="font-serif text-xl text-[#141413] mb-1">
+                Hiring Founding AEs, RevOps, or a VP of Sales?
+              </h3>
+              <p className="text-sm text-[#3d3a34]">
+                Tap Scott&apos;s curated GTM talent network standalone or alongside any advisory retainer.
+              </p>
+            </div>
+            <Link
+              href="/talent"
+              className="px-5 py-2.5 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 text-sm font-medium text-[#141413] transition-colors shrink-0 text-center"
+            >
+              Explore Recruiting &rarr;
+            </Link>
+          </div>
+
+          <PlanComparisonAccordion sections={COMPARISON_SECTIONS} />
         </div>
       </section>
 
-      {/* Full Feature Comparison Matrix (Ported from scottleeseconsulting.com/working-with-us) */}
-      <section id="plans" className="py-20 md:py-24 border-t border-black/10 px-6 scroll-mt-20">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-8 md:mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {/* 5. Client Proof (Videos + 3 Clean Quotes) */}
+      <section className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
-              <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-3">
-                Compare All Features
-              </div>
-              <h2 className="text-3xl md:text-5xl font-serif tracking-tight text-[#111111]">
-                What You Get in Every Plan
+              <p className="text-sm text-[#6b665e] mb-2">Client stories</p>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight text-[#141413]">
+                Real talk from real customers.
               </h2>
             </div>
-            <div className="md:hidden text-[11px] uppercase tracking-[0.15em] text-[#111111]/50 font-medium">
-              Swipe table horizontally &rarr;
-            </div>
-          </div>
-
-          <div className="overflow-x-auto border border-black/10 bg-white -mx-2 sm:mx-0">
-            <table className="w-full text-left border-collapse min-w-[720px]">
-              <thead>
-                <tr className="border-b border-black/10 bg-[#fcfaf8]">
-                  <th className="p-6 text-xs uppercase tracking-[0.15em] text-[#111111]/50 font-medium w-[42%]">
-                    Deliverable / Workstream
-                  </th>
-                  <th className="p-6 text-center w-[14%] border-l border-black/10">
-                    <div className="font-serif text-lg text-[#111111]">Starter</div>
-                    <div className="text-xs text-[#111111]/50 font-light">$3K/mo</div>
-                  </th>
-                  <th className="p-6 text-center w-[14%] border-l border-black/10">
-                    <div className="font-serif text-lg text-[#111111]">RevOps</div>
-                    <div className="text-xs text-[#111111]/50 font-light">$5K/mo</div>
-                  </th>
-                  <th className="p-6 text-center w-[15%] border-l border-black/10 bg-[#111111] text-white">
-                    <div className="font-serif text-lg">Complete</div>
-                    <div className="text-xs text-white/60 font-light">$10K/mo</div>
-                  </th>
-                  <th className="p-6 text-center w-[15%] border-l border-black/10 bg-[#f5f4ef]">
-                    <div className="font-serif text-base text-[#111111]">SLC Talent Bench</div>
-                    <div className="text-[11px] text-[#111111]/60 font-light">Network &amp; Search</div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARISON_SECTIONS.map((section) => (
-                  <Fragment key={section.category}>
-                    <tr className="bg-[#f5f4ef]/70 border-b border-black/10">
-                      <td colSpan={5} className="px-6 py-3 text-xs uppercase tracking-[0.2em] font-semibold text-[#111111]">
-                        {section.category}
-                      </td>
-                    </tr>
-                    {section.rows.map((row) => (
-                      <tr key={row.title} className="border-b border-black/10 hover:bg-[#fcfaf8]/60 transition-colors">
-                        <td className="p-6">
-                          <div className="font-medium text-[#111111] mb-1">{row.title}</div>
-                          <div className="text-sm text-[#111111]/60 font-light leading-relaxed">{row.desc}</div>
-                        </td>
-                        <td className="p-6 text-center border-l border-black/10">
-                          {row.starter === true ? (
-                            <span className="text-lg font-medium text-[#111111]">✓</span>
-                          ) : row.starter === "Add-on" ? (
-                            <span className="text-[11px] uppercase tracking-wider px-2 py-0.5 border border-black/20 text-[#111111]/70">
-                              Add-On
-                            </span>
-                          ) : (
-                            <span className="text-[#111111]/20">—</span>
-                          )}
-                        </td>
-                        <td className="p-6 text-center border-l border-black/10">
-                          {row.revops === true ? (
-                            <span className="text-lg font-medium text-[#111111]">✓</span>
-                          ) : row.revops === "Add-on" ? (
-                            <span className="text-[11px] uppercase tracking-wider px-2 py-0.5 border border-black/20 text-[#111111]/70">
-                              Add-On
-                            </span>
-                          ) : (
-                            <span className="text-[#111111]/20">—</span>
-                          )}
-                        </td>
-                        <td className="p-6 text-center border-l border-black/10 bg-[#111111]/[0.02]">
-                          {row.complete ? (
-                            <span className="text-lg font-semibold text-[#111111]">✓</span>
-                          ) : (
-                            <span className="text-[#111111]/20">—</span>
-                          )}
-                        </td>
-                        <td className="p-6 text-center border-l border-black/10 bg-[#f5f4ef]/40">
-                          {row.recruiting ? (
-                            <span className="text-lg font-semibold text-[#111111]">✓</span>
-                          ) : (
-                            <span className="text-[#111111]/20">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* Video Testimonials Section (7 Real Customers from scottleeseconsulting.com) */}
-      <section className="py-24 border-t border-black/10 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-16">
-            <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-3">
-              Don&apos;t Just Take Our Word For It
-            </div>
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4 text-[#111111]">
-              Real Talk From Real Customers
-            </h2>
-            <p className="text-xl text-[#111111]/60 font-light">
-              Hear directly from founders, CROs, and sales leaders at Qued, Highway, Rippling, Mixpanel, DataFlik, Right-Sized Inventory, and Constrafor.
-            </p>
+            <Link
+              href="/case-studies"
+              className="text-sm font-medium text-[#3d3a34] hover:text-[#141413] transition-colors shrink-0"
+            >
+              Read written case studies &rarr;
+            </Link>
           </div>
 
           <VideoTestimonials />
 
-          {/* Written Endorsements Grid */}
-          <div className="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-black/10 border border-black/10">
-            {WRITTEN_TESTIMONIALS.map((t, i) => (
-              <div
-                key={i}
-                className={`bg-[#fcfaf8] p-10 flex flex-col justify-between ${
-                  i === 0 ? "md:col-span-2 lg:col-span-2" : ""
-                }`}
-              >
-                <p className="text-lg md:text-xl font-serif italic text-[#111111]/85 leading-relaxed mb-8 font-light">
+          <div className="mt-16 pt-14 border-t border-[#141413]/[0.09] grid grid-cols-1 md:grid-cols-3 gap-10">
+            {WRITTEN_TESTIMONIALS.map((t) => (
+              <blockquote key={t.name} className="flex flex-col">
+                <p className="text-base font-serif text-[#141413] leading-relaxed mb-6">
                   &ldquo;{t.quote}&rdquo;
                 </p>
-                <div className="flex items-center justify-between border-t border-black/10 pt-4">
+                <footer className="mt-auto flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={t.avatar}
+                    alt={t.name}
+                    className="w-10 h-10 rounded-full object-cover ring-1 ring-[#141413]/10 shrink-0"
+                  />
                   <div>
-                    <div className="font-medium text-[#111111]">{t.name}</div>
-                    <div className="text-xs uppercase tracking-widest text-[#111111]/50 mt-0.5">
-                      {t.role}, {t.company}
-                    </div>
+                    <div className="text-sm font-medium text-[#141413]">{t.name}</div>
+                    <div className="text-xs text-[#6b665e]">{t.role}</div>
                   </div>
-                  <div className="text-[#111111]/30 text-sm tracking-widest">★★★★★</div>
-                </div>
-              </div>
+                </footer>
+              </blockquote>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Team Section with Real Photos from scottleeseconsulting.com/who-we-are */}
-      <section className="py-24 border-t border-black/10 px-6 bg-[#f5f4ef]/50">
+      {/* 6. Who You Work With */}
+      <section className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6 bg-[#f5f4ed]">
         <div className="max-w-5xl mx-auto">
-          <div className="mb-16 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-3">Who We Are</div>
-              <h2 className="text-4xl md:text-5xl font-serif tracking-tight text-[#111111]">Meet the Leadership Team</h2>
+              <p className="text-sm text-[#6b665e] mb-2">Who you work with</p>
+              <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413]">
+                Directly with Scott &amp; JM.
+              </h2>
             </div>
             <Link
               href="/about"
-              className="text-sm font-medium text-[#111111] underline underline-offset-4 hover:text-[#d9534f]"
+              className="text-sm font-medium text-[#3d3a34] hover:text-[#141413] transition-colors"
             >
-              Read Scott &amp; JM&apos;s full origin stories →
+              Read our full story &rarr;
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div className="bg-[#fcfaf8] border border-black/10 p-8 md:p-10 flex flex-col">
-              <div className="aspect-[4/3] w-full overflow-hidden mb-8 border border-black/10 bg-black/5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="bg-white rounded-xl border border-[#141413]/[0.09] p-6 md:p-7 flex flex-col shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="aspect-[4/3] w-full rounded-lg overflow-hidden mb-6 bg-[#f0eee6]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="https://cdn.prod.website-files.com/65bb46f3cda2eaefd1064ee3/65e902866ce317053dbcd7c2_ScottLeese.jpg"
+                  src="/images/scott-portrait.jpg"
                   alt="Scott Leese"
-                  className="w-full h-full object-cover object-top grayscale hover:grayscale-0 transition-all duration-500"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
-              <h3 className="text-3xl font-serif tracking-tight text-[#111111] mb-1">Scott Leese</h3>
-              <p className="text-[#111111]/50 font-medium text-xs mb-6 uppercase tracking-[0.2em]">Founder &amp; CEO</p>
-              <p className="text-[#111111]/70 leading-relaxed font-light mb-6">
-                6x early-stage sales leader who scaled startups from $0 to $25M ARR in under three years, repeatedly. Part of 15 exits and 12 unicorn valuations across 200+ companies advised. 3x bestselling author and Executive Venture Partner at TipTop VC.
+              <h3 className="text-2xl font-serif text-[#141413] mb-1">Scott Leese</h3>
+              <p className="text-xs text-[#6b665e] mb-4">Founder &amp; CEO</p>
+              <p className="text-sm text-[#3d3a34] leading-relaxed">
+                6x early-stage sales leader who scaled startups from $0 to $25M ARR in under three years, repeatedly. Part of 15 exits (including Spiff to Salesforce, Main Street Hub to GoDaddy, and FiveStars to SumUp) and 12 unicorns across 200+ companies advised.
               </p>
             </div>
 
-            <div className="bg-[#fcfaf8] border border-black/10 p-8 md:p-10 flex flex-col">
-              <div className="aspect-[4/3] w-full overflow-hidden mb-8 border border-black/10 bg-black/5">
+            <div className="bg-white rounded-xl border border-[#141413]/[0.09] p-6 md:p-7 flex flex-col shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="aspect-[4/3] w-full rounded-lg overflow-hidden mb-6 bg-[#f0eee6]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="https://cdn.prod.website-files.com/65bb46f3cda2eaefd1064ee3/65e8a588771af6062b0a2e10_JM%20Wilke.jpg"
+                  src="/images/site/jm-wilke-7bac41.jpg"
                   alt="JM Wilke"
-                  className="w-full h-full object-cover object-top grayscale hover:grayscale-0 transition-all duration-500"
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
-              <h3 className="text-3xl font-serif tracking-tight text-[#111111] mb-1">JM Wilke</h3>
-              <p className="text-[#111111]/50 font-medium text-xs mb-6 uppercase tracking-[0.2em]">VP of Operations</p>
-              <p className="text-[#111111]/70 leading-relaxed font-light mb-6">
-                RevOps architect who turns chaotic startup sales processes into high-velocity revenue machines. Expert in CRM process design, lead routing, territory planning, stack consolidation, and investor-grade pipeline reporting.
+              <h3 className="text-2xl font-serif text-[#141413] mb-1">JM Wilke</h3>
+              <p className="text-xs text-[#6b665e] mb-4">VP of Operations</p>
+              <p className="text-sm text-[#3d3a34] leading-relaxed">
+                RevOps architect who turns messy startup CRMs into clean, high-velocity revenue systems—covering process design, lead routing, territory planning, stack consolidation, and investor-grade pipeline reporting.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="py-24 border-t border-black/10 px-6 scroll-mt-20">
+      {/* 7. FAQ & Contact */}
+      <section className="py-20 border-t border-[#141413]/[0.09] px-6">
+        <div className="max-w-3xl mx-auto">
+          <p className="text-sm text-[#6b665e] mb-2">Common questions</p>
+          <h2 className="text-3xl font-serif tracking-tight mb-8 text-[#141413]">
+            Before we get started.
+          </h2>
+          <div className="rounded-lg border border-[#141413]/[0.09] bg-white divide-y divide-[#141413]/[0.07] px-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+            <details className="group py-5">
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-medium text-sm sm:text-base text-[#111111]">
+                <span>How much does Scott Leese Consulting cost and what are the terms?</span>
+                <span className="text-lg font-light text-[#111111]/45 group-open:rotate-45 transition-transform shrink-0">+</span>
+              </summary>
+              <p className="mt-3 text-sm text-[#111111]/65 font-light leading-relaxed">
+                Starter Advisory is $3,000/month (3-month term, 1 weekly call with Scott + unlimited async hours). Dedicated RevOps is $5,000/month (3-month term, 2 weekly calls + unlimited async hours). Complete Fractional GTM + RevOps is $10,000/month (6-month term, up to 3 weekly calls across playbooks, coaching, CRM &amp; hiring + unlimited async hours).
+              </p>
+            </details>
+            <details className="group py-5">
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-medium text-sm sm:text-base text-[#111111]">
+                <span>Who actually does the work on an engagement?</span>
+                <span className="text-lg font-light text-[#111111]/45 group-open:rotate-45 transition-transform shrink-0">+</span>
+              </summary>
+              <p className="mt-3 text-sm text-[#111111]/65 font-light leading-relaxed">
+                You work directly with Scott Leese (GTM strategy, playbooks, call reviews, leader coaching, hiring calibration) and VP of Operations JM Wilke (hands-on CRM architecture, routing, and board forecasting)—no junior handoffs.
+              </p>
+            </details>
+            <details className="group py-5">
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-medium text-sm sm:text-base text-[#111111]">
+                <span>What stage startups is Scott Leese Consulting built for?</span>
+                <span className="text-lg font-light text-[#111111]/45 group-open:rotate-45 transition-transform shrink-0">+</span>
+              </summary>
+              <p className="mt-3 text-sm text-[#111111]/65 font-light leading-relaxed">
+                Seed through Series B B2B startups past $500K ARR (sweet spot $1M–$25M ARR) transitioning out of founder-led sales, fixing CRM/forecasting, or hiring Founding AEs and their first VP of Sales.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="contact"
+        data-track-section="advisory_contact_form"
+        className="py-20 md:py-24 border-t border-black/[0.08] px-6 scroll-mt-20"
+      >
         <div id="get-started" className="max-w-3xl mx-auto scroll-mt-24">
-          <div className="mb-12">
-            <div className="text-xs uppercase tracking-[0.2em] text-[#111111]/40 font-medium mb-3">Get Started</div>
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4 text-[#111111]">
-              Want to Work With Us? Let&apos;s Talk.
+          <div className="mb-10">
+            <p className="text-sm text-[#111111]/45 mb-2">Get started</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight mb-3 text-[#111111]">
+              Want to work together? Let&apos;s talk.
             </h2>
-            <p className="text-xl text-[#111111]/60 font-light">
-              Give us a few quick details and we&apos;ll get back to you within one business day.
+            <p className="text-base sm:text-lg text-[#111111]/60 font-light">
+              Share a few details below and we&apos;ll get back to you within one business day.
             </p>
           </div>
 
           <ContactForm />
-
-          <div className="mt-12 pt-8 border-t border-black/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#111111]/60 font-light">
-            <div>
-              Direct Email:{" "}
-              <a
-                href="mailto:scott@scottleeseconsulting.com"
-                className="text-[#111111] font-medium hover:text-[#d9534f] transition-colors"
-              >
-                scott@scottleeseconsulting.com
-              </a>
-            </div>
-            <div>Austin, TX • Serving Founders Worldwide</div>
-          </div>
         </div>
       </section>
     </div>

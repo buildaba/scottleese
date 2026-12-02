@@ -1,13 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { fireBrowserMetaEvent } from '@/components/MetaPixel';
+import { getOrCreateSessionId } from '@/lib/firstPartyAnalytics';
+
+function getCookieValue(name: string): string | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const match = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : undefined;
+}
 
 const EMPLOYER_ROLES = [
   'First VP of Sales / Head of Sales',
   'Founding Account Executive (AE #1–3)',
   'Enterprise / Mid-Market AE',
   'SDR Leader / Outbound Team Lead',
-  'RevOps Manager / HubSpot-Salesforce Architect',
+  'RevOps Manager / CRM Systems Architect',
   'Fractional CRO / Interim Sales Leader',
 ];
 
@@ -24,9 +34,21 @@ export default function TalentPortalForms() {
   const [activeTab, setActiveTab] = useState<'employer' | 'candidate'>('employer');
   const [employerSuccess, setEmployerSuccess] = useState(false);
   const [candidateSuccess, setCandidateSuccess] = useState(false);
+  const [formError, setFormError] = useState('');
   const [selectedEmployerRoles, setSelectedEmployerRoles] = useState<string[]>([]);
   const [selectedCandidateRole, setSelectedCandidateRole] = useState<string>(CANDIDATE_ROLES[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#apply-bench') {
+        setActiveTab('candidate');
+      }
+    };
+    syncHash();
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
 
   const toggleEmployerRole = (role: string) => {
     setSelectedEmployerRoles((prev) =>
@@ -37,9 +59,13 @@ export default function TalentPortalForms() {
   const handleEmployerSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setFormError('');
     const formData = new FormData(e.currentTarget);
+    const eventId = `emp_lead_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const fbp = getCookieValue('_fbp');
+    const fbc = getCookieValue('_fbc');
     try {
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -52,22 +78,52 @@ export default function TalentPortalForms() {
           arrStage: formData.get('arrStage'),
           rolesNeeded: selectedEmployerRoles,
           notes: formData.get('notes'),
+          fax_number: formData.get('fax_number'),
+          eventId,
+          fbp,
+          fbc,
+          sessionId: getOrCreateSessionId(),
         }),
       });
+      if (!res.ok) throw new Error('Submission failed');
+      const resData = await res.json().catch(() => ({}));
+      if (!resData.ignored) {
+        fireBrowserMetaEvent(
+          'Lead',
+          {
+            content_name: 'GTM Recruiting Employer Inquiry',
+            content_category: 'Recruiting',
+            value: 300,
+            currency: 'USD',
+          },
+          eventId
+        );
+        fireBrowserMetaEvent(
+          'QualifiedLead',
+          {
+            content_name: 'GTM Recruiting Employer Inquiry',
+            content_category: String(formData.get('arrStage') || 'Recruiting'),
+            value: 5000,
+            currency: 'USD',
+          },
+          `qual_${resData.id || eventId}`
+        );
+      }
+      setEmployerSuccess(true);
     } catch {
-      // fallback
+      setFormError('Unable to submit right now. Please try again or email scott@scottleeseconsulting.com.');
     } finally {
       setIsSubmitting(false);
-      setEmployerSuccess(true);
     }
   };
 
   const handleCandidateSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setFormError('');
     const formData = new FormData(e.currentTarget);
     try {
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -80,35 +136,38 @@ export default function TalentPortalForms() {
           quotaRecord: formData.get('quotaRecord'),
           compExpectation: formData.get('compExpectation'),
           whyBench: formData.get('whyBench'),
+          fax_number: formData.get('fax_number'),
+          sessionId: getOrCreateSessionId(),
         }),
       });
+      if (!res.ok) throw new Error('Submission failed');
+      setCandidateSuccess(true);
     } catch {
-      // fallback
+      setFormError('Unable to submit right now. Please try again or email scott@scottleeseconsulting.com.');
     } finally {
       setIsSubmitting(false);
-      setCandidateSuccess(true);
     }
   };
 
   return (
-    <div className="border border-black/15 bg-white">
-      {/* Two-Door Selector Header */}
-      <div className="grid grid-cols-1 md:grid-cols-2 border-b border-black/15">
+    <div className="rounded-xl border border-[#141413]/[0.09] bg-white overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      {/* Two-Track Toggle */}
+      <div className="p-2 bg-[#f0eee6] grid grid-cols-1 md:grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => setActiveTab('employer')}
-          className={`p-6 md:p-8 text-left transition-colors cursor-pointer flex flex-col justify-between ${
+          className={`p-5 rounded-lg text-left transition-colors cursor-pointer ${
             activeTab === 'employer'
-              ? 'bg-[#111111] text-white'
-              : 'bg-[#f5f4ef] text-[#111111] hover:bg-[#efede6]'
+              ? 'bg-[#141413] text-[#faf9f5] shadow-xs'
+              : 'bg-transparent text-[#141413] hover:bg-white/60'
           }`}
         >
-          <div className="text-[0.65rem] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-            Door 01 &bull; For Founders, CEOs &amp; VCs
+          <div className={`text-xs mb-1 ${activeTab === 'employer' ? 'text-white/60' : 'text-[#6b665e]'}`}>
+            For founders, CEOs &amp; VCs
           </div>
-          <div className="text-2xl font-serif">Hire From The SLC Talent Bench</div>
-          <div className="text-xs font-light opacity-75 mt-2">
-            Request warm introductions to vetted AEs, RevOps &amp; VPs of Sales from our network.
+          <div className="text-xl font-serif">Hire GTM Talent</div>
+          <div className={`text-xs mt-1 ${activeTab === 'employer' ? 'text-white/75' : 'text-[#3d3a34]'}`}>
+            Request warm introductions to vetted AEs, RevOps &amp; VPs of Sales.
           </div>
         </button>
 
@@ -116,35 +175,35 @@ export default function TalentPortalForms() {
           type="button"
           id="apply-bench"
           onClick={() => setActiveTab('candidate')}
-          className={`p-6 md:p-8 text-left transition-colors cursor-pointer border-t md:border-t-0 md:border-l border-black/15 flex flex-col justify-between ${
+          className={`p-5 rounded-lg text-left transition-colors cursor-pointer ${
             activeTab === 'candidate'
-              ? 'bg-[#111111] text-white'
-              : 'bg-[#f5f4ef] text-[#111111] hover:bg-[#efede6]'
+              ? 'bg-[#141413] text-[#faf9f5] shadow-xs'
+              : 'bg-transparent text-[#141413] hover:bg-white/60'
           }`}
         >
-          <div className="text-[0.65rem] uppercase tracking-[0.2em] font-semibold opacity-70 mb-2">
-            Door 02 &bull; For GTM Operators &amp; Sellers
+          <div className={`text-xs mb-1 ${activeTab === 'candidate' ? 'text-white/60' : 'text-[#6b665e]'}`}>
+            For GTM operators &amp; sellers
           </div>
-          <div className="text-2xl font-serif">Apply to Join The SLC Talent Bench</div>
-          <div className="text-xs font-light opacity-75 mt-2">
-            Join the confidential talent pool and get matched with high-growth startups in Scott&apos;s network.
+          <div className="text-xl font-serif">Join the Talent Network</div>
+          <div className={`text-xs mt-1 ${activeTab === 'candidate' ? 'text-white/75' : 'text-[#3d3a34]'}`}>
+            Join the confidential pool and get matched with high-growth startups.
           </div>
         </button>
       </div>
 
       {/* Form Body */}
-      <div className="p-8 md:p-12">
+      <div className="p-7 md:p-9">
         {activeTab === 'employer' ? (
           employerSuccess ? (
-            <div className="py-12 text-center max-w-xl mx-auto">
-              <div className="inline-block px-3 py-1 border border-black/15 text-xs uppercase tracking-[0.2em] text-[#111111]/60 mb-4">
-                Hiring Request Received
+            <div className="py-10 text-center max-w-lg mx-auto">
+              <div className="inline-block px-3 py-1 rounded-md bg-emerald-50 text-xs font-medium text-emerald-800 mb-4">
+                Hiring request received
               </div>
-              <h3 className="text-3xl font-serif text-[#111111] mb-4">
-                Your SLC Talent Bench request has been received.
+              <h3 className="text-3xl font-serif text-[#141413] mb-3">
+                We&apos;ve got your role details.
               </h3>
-              <p className="text-[#111111]/65 font-light mb-8">
-                Our team will review your role details against current operators in our network and follow up with next steps.
+              <p className="text-sm text-[#3d3a34] mb-7">
+                Our team will review your brief against active operators in our network and follow up with next steps.
               </p>
               <button
                 type="button"
@@ -152,102 +211,86 @@ export default function TalentPortalForms() {
                   setEmployerSuccess(false);
                   setSelectedEmployerRoles([]);
                 }}
-                className="text-xs uppercase tracking-[0.2em] font-medium underline underline-offset-4 text-[#111111]"
+                className="text-sm font-medium underline underline-offset-4 text-[#141413] cursor-pointer"
               >
-                Submit Another Role
+                Submit another role
               </button>
             </div>
           ) : (
-            <form onSubmit={handleEmployerSubmit} className="space-y-8">
-              <div>
-                <h3 className="text-2xl md:text-3xl font-serif text-[#111111] mb-2">
-                  Tell Us Who You&apos;re Looking to Hire
-                </h3>
-                <p className="text-sm text-[#111111]/60 font-light">
-                  Share your stage, deal size, and the roles you&apos;re hiring for so we can match you with operators from The SLC Talent Bench.
-                </p>
+            <form onSubmit={handleEmployerSubmit} className="space-y-6">
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="emp_fax_number">Fax</label>
+                <input id="emp_fax_number" name="fax_number" type="text" tabIndex={-1} autoComplete="off" />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                    Company Name *
-                  </label>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-2">Company Name *</label>
                   <input
                     type="text"
                     name="company"
                     required
                     placeholder="Acme AI"
-                    className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                    Company Website *
-                  </label>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-2">Company Website *</label>
                   <input
                     type="text"
                     name="website"
                     required
                     placeholder="https://acme.ai"
-                    className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                    Your Name &amp; Title *
-                  </label>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-2">Your Name &amp; Title *</label>
                   <input
                     type="text"
                     name="name"
                     required
                     placeholder="Alex Rivera, Founder & CEO"
-                    className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                    Work Email *
-                  </label>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-2">Work Email *</label>
                   <input
                     type="email"
                     name="email"
                     required
                     placeholder="alex@acme.ai"
-                    className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                    Your LinkedIn URL *
-                  </label>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-2">Your LinkedIn URL *</label>
                   <input
                     type="text"
                     name="linkedin"
                     required
                     placeholder="linkedin.com/in/alexrivera"
-                    className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                    Current ARR &amp; Average Deal Size (ACV) *
-                  </label>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-2">Current ARR &amp; ACV *</label>
                   <input
                     type="text"
                     name="arrStage"
                     required
-                    placeholder="e.g., $2.5M ARR • $35K ACV"
-                    className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                    placeholder="e.g., $2.5M ARR · $35K ACV"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-3">
-                  Which Roles Are You Hiring Next? (Select all that apply)
+                <label className="block text-xs font-medium text-[#3d3a34] mb-3">
+                  Roles you&apos;re hiring (select all that apply)
                 </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {EMPLOYER_ROLES.map((role) => {
                     const active = selectedEmployerRoles.includes(role);
                     return (
@@ -255,14 +298,14 @@ export default function TalentPortalForms() {
                         type="button"
                         key={role}
                         onClick={() => toggleEmployerRole(role)}
-                        className={`p-3.5 text-left border text-sm flex items-center justify-between transition-colors cursor-pointer ${
+                        className={`p-3.5 rounded-lg text-left border text-sm flex items-center justify-between transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#111111] text-white border-[#111111]'
-                            : 'bg-[#fcfaf8] text-[#111111] border-black/10 hover:border-black/30'
+                            ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
+                            : 'bg-[#faf9f5] text-[#141413] border-[#141413]/12 hover:border-[#141413]/30'
                         }`}
                       >
                         <span>{role}</span>
-                        <span className="text-xs">{active ? '✓' : '+'}</span>
+                        <span className="text-xs ml-2">{active ? '✓' : '+'}</span>
                       </button>
                     );
                   })}
@@ -270,101 +313,94 @@ export default function TalentPortalForms() {
               </div>
 
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                  Target Timeline, Comp Range &amp; Context
+                <label className="block text-xs font-medium text-[#3d3a34] mb-2">
+                  Target timeline, comp range &amp; context
                 </label>
                 <textarea
                   name="notes"
                   rows={3}
-                  placeholder="Share target OTE/base range, current sales team structure, and how soon you want this seat filled..."
-                  className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                  placeholder="Share target OTE/base range, current sales team structure, and target start date..."
+                  className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                 />
               </div>
+
+              {formError && <p className="text-xs text-[#9f1239]">{formError}</p>}
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-4 px-8 bg-[#111111] hover:bg-[#333333] text-white text-xs uppercase tracking-[0.2em] font-medium transition-colors cursor-pointer"
+                className="w-full py-3.5 px-6 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-sm font-medium transition-colors cursor-pointer"
               >
-                {isSubmitting ? 'Submitting...' : 'Request Vetted Candidates From The SLC Bench →'}
+                {isSubmitting ? 'Submitting...' : 'Request Vetted GTM Candidates →'}
               </button>
             </form>
           )
         ) : candidateSuccess ? (
-          <div className="py-12 text-center max-w-xl mx-auto">
-            <div className="inline-block px-3 py-1 border border-black/15 text-xs uppercase tracking-[0.2em] text-[#111111]/60 mb-4">
-              Profile Logged
+          <div className="py-10 text-center max-w-lg mx-auto">
+            <div className="inline-block px-3 py-1 rounded-md bg-emerald-50 text-xs font-medium text-emerald-800 mb-4">
+              Profile logged
             </div>
-            <h3 className="text-3xl font-serif text-[#111111] mb-4">
-              Welcome to The SLC Talent Bench review queue.
+            <h3 className="text-3xl font-serif text-[#141413] mb-3">
+              You&apos;re in the recruiting review queue.
             </h3>
-            <p className="text-[#111111]/65 font-light mb-8">
-              Our recruiting team reviews every submission against Scott&apos;s stage, ACV, and quota attainment benchmarks. When one of our 200+ advisory clients or partner VCs opens a matching search, we&apos;ll reach out confidentially.
+            <p className="text-sm text-[#3d3a34] mb-7">
+              We review every submission against stage, ACV, and attainment benchmarks and reach out confidentially when a matching search opens.
             </p>
             <button
               type="button"
               onClick={() => setCandidateSuccess(false)}
-              className="text-xs uppercase tracking-[0.2em] font-medium underline underline-offset-4 text-[#111111]"
+              className="text-sm font-medium underline underline-offset-4 text-[#141413] cursor-pointer"
             >
-              Update or Submit Another Profile
+              Submit another profile
             </button>
           </div>
         ) : (
-          <form onSubmit={handleCandidateSubmit} className="space-y-8">
-            <div>
-              <h3 className="text-2xl md:text-3xl font-serif text-[#111111] mb-2">
-                Confidential Candidate Application — The SLC Talent Bench
-              </h3>
-              <p className="text-sm text-[#111111]/60 font-light">
-                100% confidential. We never share your profile with any founder or board without your explicit permission first.
-              </p>
+          <form onSubmit={handleCandidateSubmit} className="space-y-6">
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="cand_fax_number">Fax</label>
+              <input id="cand_fax_number" name="fax_number" type="text" tabIndex={-1} autoComplete="off" />
             </div>
+            <p className="text-xs text-[#6b665e]">
+              100% confidential. We never share your profile with any founder or board without your explicit permission first.
+            </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                  Full Name *
-                </label>
+                <label className="block text-xs font-medium text-[#3d3a34] mb-2">Full Name *</label>
                 <input
                   type="text"
                   name="name"
                   required
                   placeholder="Jordan Taylor"
-                  className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                 />
               </div>
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                  Personal Email (Confidential) *
-                </label>
+                <label className="block text-xs font-medium text-[#3d3a34] mb-2">Personal Email *</label>
                 <input
                   type="email"
                   name="email"
                   required
                   placeholder="jordan@gmail.com"
-                  className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                 />
               </div>
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                  LinkedIn Profile URL *
-                </label>
+                <label className="block text-xs font-medium text-[#3d3a34] mb-2">LinkedIn Profile URL *</label>
                 <input
                   type="text"
                   name="linkedin"
                   required
                   placeholder="linkedin.com/in/jordantaylor"
-                  className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                 />
               </div>
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                  Primary Role Track *
-                </label>
+                <label className="block text-xs font-medium text-[#3d3a34] mb-2">Primary Role Track *</label>
                 <select
                   value={selectedCandidateRole}
                   onChange={(e) => setSelectedCandidateRole(e.target.value)}
-                  className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                 >
                   {CANDIDATE_ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -374,50 +410,48 @@ export default function TalentPortalForms() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                  Sweet-Spot ARR Stage &amp; ACV Sold *
-                </label>
+                <label className="block text-xs font-medium text-[#3d3a34] mb-2">ARR Stage &amp; ACV Sold *</label>
                 <input
                   type="text"
                   name="acvRange"
                   required
-                  placeholder="e.g., Seed to Series B ($1M–$12M ARR) • $25K–$80K ACV"
-                  className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                  placeholder="e.g., Seed–Series B ($1M–$12M) · $25K–$80K ACV"
+                  className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                 />
               </div>
               <div>
-                <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                  Target Base / OTE Expectation *
-                </label>
+                <label className="block text-xs font-medium text-[#3d3a34] mb-2">Target Base / OTE *</label>
                 <input
                   type="text"
                   name="compExpectation"
                   required
                   placeholder="e.g., $160K Base / $320K OTE + Equity"
-                  className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                  className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs uppercase tracking-[0.15em] font-medium text-[#111111]/60 mb-2">
-                Hard Numbers: Quota Attainment &amp; Team-Building Track Record *
+              <label className="block text-xs font-medium text-[#3d3a34] mb-2">
+                Quota Attainment &amp; Track Record *
               </label>
               <textarea
                 name="quotaRecord"
                 required
                 rows={3}
-                placeholder="No fluff—share your last 3 years of quota attainment %, self-sourced pipeline %, or revenue scaled ($X to $Y ARR)..."
-                className="w-full bg-transparent border-b border-black/20 py-2.5 text-[#111111] focus:outline-none focus:border-[#111111]"
+                placeholder="Share your last 3 years of attainment %, self-sourced pipeline %, or revenue scaled..."
+                className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
               />
             </div>
+
+            {formError && <p className="text-xs text-[#9f1239]">{formError}</p>}
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-4 px-8 bg-[#111111] hover:bg-[#333333] text-white text-xs uppercase tracking-[0.2em] font-medium transition-colors cursor-pointer"
+              className="w-full py-3.5 px-6 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-sm font-medium transition-colors cursor-pointer"
             >
-              {isSubmitting ? 'Submitting...' : 'Submit Profile to The SLC Talent Bench →'}
+              {isSubmitting ? 'Submitting...' : 'Submit Profile to Recruiting Network →'}
             </button>
           </form>
         )}
