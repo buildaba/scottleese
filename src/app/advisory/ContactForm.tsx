@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { fireBrowserMetaEvent, getCookieValue } from "@/components/MetaPixel";
 import { getOrCreateSessionId, sendFirstPartyEngagement } from "@/lib/firstPartyAnalytics";
 
@@ -21,6 +22,7 @@ const ARR_BANDS = [
 ];
 
 export default function ContactForm() {
+  const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -46,16 +48,63 @@ export default function ContactForm() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!isSuccess || !bookingEmbedUrl || !submittedDetails) return;
+    const handleEmbedMessage = (event: MessageEvent) => {
+      const origin = (event.origin || "").toLowerCase();
+      const isCal = origin === "https://cal.com" || origin === "https://app.cal.com";
+      const isCalendly = origin === "https://calendly.com";
+      if (!isCal && !isCalendly) return;
+
+      const msg = event.data as Record<string, unknown> | null;
+      if (!msg || typeof msg !== "object") return;
+
+      const calSuccess =
+        isCal &&
+        (msg.type === "bookingSuccessful" ||
+          msg.type === "bookingSuccessfulV2" ||
+          (msg.originator === "CAL" &&
+            typeof msg.type === "string" &&
+            msg.type.toLowerCase().includes("bookingsuccessful")));
+      const calendlySuccess = isCalendly && msg.event === "calendly.event_scheduled";
+
+      if (!calSuccess && !calendlySuccess) return;
+
+      const payload = (msg.data || msg.payload || {}) as Record<string, unknown>;
+      const nestedBooking = (payload.booking || {}) as Record<string, unknown>;
+      const uid = String(
+        payload.uid ||
+          nestedBooking.uid ||
+          (typeof payload.invitee === "object" && payload.invitee
+            ? String((payload.invitee as Record<string, unknown>).uri || "").split("/").pop() || ""
+            : "") ||
+          ""
+      ).trim();
+
+      const params = new URLSearchParams();
+      if (submittedDetails.name) params.set("name", submittedDetails.name);
+      if (uid) params.set("uid", uid);
+      router.push(`/audit/confirmed${params.toString() ? `?${params.toString()}` : ""}`);
+    };
+
+    window.addEventListener("message", handleEmbedMessage);
+    return () => window.removeEventListener("message", handleEmbedMessage);
+  }, [isSuccess, bookingEmbedUrl, submittedDetails, router]);
+
   const toggleInterest = (id: string) => {
     setSelectedInterests((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
-  const buildPrefilledBookingUrl = (rawUrl: string): string => {
+  const buildPrefilledBookingUrl = (rawUrl: string, forIframe = false): string => {
     if (!rawUrl || !submittedDetails) return rawUrl;
     try {
       const url = new URL(rawUrl);
+      if (forIframe && url.hostname.includes("cal.com")) {
+        url.searchParams.set("embed", "true");
+        url.searchParams.set("layout", "month_view");
+      }
       if (submittedDetails.name) url.searchParams.set("name", submittedDetails.name);
       if (submittedDetails.email) url.searchParams.set("email", submittedDetails.email);
       const context = `${submittedDetails.company} (${submittedDetails.arr})`;
@@ -188,7 +237,7 @@ export default function ContactForm() {
           <div className="mb-8">
             <div className="rounded-lg overflow-hidden border border-[#141413]/[0.09] bg-white">
               <iframe
-                src={buildPrefilledBookingUrl(bookingEmbedUrl)}
+                src={buildPrefilledBookingUrl(bookingEmbedUrl, true)}
                 title="Book 20-Min Strategy Call with Scott Leese"
                 className="w-full h-[620px] border-0"
               />

@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { fireBrowserMetaEvent, getCookieValue } from '@/components/MetaPixel';
 import { usePageEngagement } from '@/hooks/usePageEngagement';
 import { getOrCreateSessionId } from '@/lib/firstPartyAnalytics';
@@ -205,6 +206,7 @@ export default function AuditClient({
     variant: angleKey,
   });
 
+  const router = useRouter();
   const [vslEmbedUrl] = useState(initialVslUrl);
   const [bookingEmbedUrl] = useState(initialBookingUrl);
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
@@ -238,10 +240,58 @@ export default function AuditClient({
   const [softEmail, setSoftEmail] = useState('');
   const [softStatus, setSoftStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle');
 
-  const buildPrefilledBookingUrl = (rawUrl: string): string => {
+  // Auto-redirect to /audit/confirmed on Cal.com / Calendly embed booking completion (works on Cal.com Free plan)
+  useEffect(() => {
+    if (submittedState !== 'qualified' || !bookingEmbedUrl) return;
+    const handleEmbedMessage = (event: MessageEvent) => {
+      const origin = (event.origin || '').toLowerCase();
+      const isCal = origin === 'https://cal.com' || origin === 'https://app.cal.com';
+      const isCalendly = origin === 'https://calendly.com';
+      if (!isCal && !isCalendly) return;
+
+      const msg = event.data as Record<string, unknown> | null;
+      if (!msg || typeof msg !== 'object') return;
+
+      const calSuccess =
+        isCal &&
+        (msg.type === 'bookingSuccessful' ||
+          msg.type === 'bookingSuccessfulV2' ||
+          (msg.originator === 'CAL' &&
+            typeof msg.type === 'string' &&
+            msg.type.toLowerCase().includes('bookingsuccessful')));
+      const calendlySuccess = isCalendly && msg.event === 'calendly.event_scheduled';
+
+      if (!calSuccess && !calendlySuccess) return;
+
+      const payload = (msg.data || msg.payload || {}) as Record<string, unknown>;
+      const nestedBooking = (payload.booking || {}) as Record<string, unknown>;
+      const uid = String(
+        payload.uid ||
+          nestedBooking.uid ||
+          (typeof payload.invitee === 'object' && payload.invitee
+            ? String((payload.invitee as Record<string, unknown>).uri || '').split('/').pop() || ''
+            : '') ||
+          ''
+      ).trim();
+
+      const params = new URLSearchParams();
+      if (name.trim()) params.set('name', name.trim());
+      if (uid) params.set('uid', uid);
+      router.push(`/audit/confirmed${params.toString() ? `?${params.toString()}` : ''}`);
+    };
+
+    window.addEventListener('message', handleEmbedMessage);
+    return () => window.removeEventListener('message', handleEmbedMessage);
+  }, [submittedState, bookingEmbedUrl, name, router]);
+
+  const buildPrefilledBookingUrl = (rawUrl: string, forIframe = false): string => {
     if (!rawUrl) return '';
     try {
       const url = new URL(rawUrl);
+      if (forIframe && url.hostname.includes('cal.com')) {
+        url.searchParams.set('embed', 'true');
+        url.searchParams.set('layout', 'month_view');
+      }
       if (name.trim()) url.searchParams.set('name', name.trim());
       if (email.trim()) url.searchParams.set('email', email.trim());
       const parts = [
@@ -1102,7 +1152,7 @@ export default function AuditClient({
                   </p>
                   <div className="rounded-lg overflow-hidden border border-[#141413]/[0.09]">
                     <iframe
-                      src={buildPrefilledBookingUrl(bookingEmbedUrl)}
+                      src={buildPrefilledBookingUrl(bookingEmbedUrl, true)}
                       title="Book 20-Min Diagnosis with Scott Leese"
                       className="w-full h-[640px] border-0"
                     />

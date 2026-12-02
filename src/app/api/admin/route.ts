@@ -15,6 +15,15 @@ export async function GET(request: NextRequest) {
     const fs = store.funnelSettings;
     return NextResponse.json({
       ...store,
+      funnelSettings: {
+        vslEmbedUrl: fs?.vslEmbedUrl || process.env.NEXT_PUBLIC_VSL_EMBED_URL?.trim() || '',
+        confirmedVideoUrl: fs?.confirmedVideoUrl || '',
+        bookingEmbedUrl: fs?.bookingEmbedUrl || process.env.NEXT_PUBLIC_BOOKING_URL?.trim() || '',
+        leadWebhookUrl: fs?.leadWebhookUrl || process.env.LEAD_WEBHOOK_URL?.trim() || '',
+        clarityProjectId: fs?.clarityProjectId || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() || '',
+        ipinfoToken: fs?.ipinfoToken || '',
+        monthlyAdSpend: Number(fs?.monthlyAdSpend || 0),
+      },
       currentAdminEmail: session?.email || null,
       systemHealth: {
         sqliteActive: sqlite.active,
