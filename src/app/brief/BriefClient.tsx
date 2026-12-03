@@ -140,40 +140,63 @@ interface AdPreview {
   title: string;
   angle: string;
   image: string;
+  storyImage: string;
   destination: string;
 }
 
 const AD_PREVIEWS: AdPreview[] = [
   {
-    id: 'ad-07',
+    id: 'ad-13',
     lane: 'Cold Acquisition',
-    title: 'Verified Operating Track Record',
-    angle: 'Separates 6x in-house VP runs (Main Street Hub, OutboundEngine, Qualia) + FiveStars $317M exit from slide-deck consultants.',
-    image: '/images/ads/ad-07-track-record-ledger-feed-1x1.png',
-    destination: '/audit?angle=track-record',
+    title: 'DataFlik $2M → $6.9M Photo Proof',
+    angle: 'Real executive room photo of Scott paired with verified client outcomes (DataFlik, Highway, FiveStars) leading straight to /audit.',
+    image: '/images/ads/ad-13-scott-portrait-dataflik-proof-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-13-scott-portrait-dataflik-proof-story-9x16.png?v=2',
+    destination: '/audit',
   },
   {
     id: 'ad-05',
     lane: 'Cold Acquisition',
-    title: 'Operator Notes: Process Before Quota',
-    angle: 'Calls out the exact $2M–$10M founder wall: premature VP hires, fake CRM stages, and lack of a written playbook.',
-    image: '/images/ads/ad-05-notes-process-before-quota-feed-1x1.png',
+    title: 'Field Note: Process Before Quota',
+    angle: 'Calls out the exact $2M–$10M founder wall: premature VP hires, broken CRM stages, and advisors who hand over decks.',
+    image: '/images/ads/ad-05-notes-process-before-quota-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-05-notes-process-before-quota-story-9x16.png?v=2',
     destination: '/audit?angle=playbook',
+  },
+  {
+    id: 'ad-07',
+    lane: 'Cold Acquisition',
+    title: 'Verified Operating Track Record',
+    angle: 'Separates 6x in-house VP runs (Main Street Hub, OutboundEngine, Qualia) and FiveStars $317M exit from career consultants.',
+    image: '/images/ads/ad-07-track-record-ledger-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-07-track-record-ledger-story-9x16.png?v=2',
+    destination: '/audit?angle=track-record',
+  },
+  {
+    id: 'ad-10',
+    lane: 'Warm Retargeting',
+    title: '4.8/5 Verified G2 Proof',
+    angle: 'Follows site visitors with independent third-party founder quotes on speed, repeatable sales process, and recruiting rolodex.',
+    image: '/images/ads/ad-10-g2-verified-reviews-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-10-g2-verified-reviews-story-9x16.png?v=2',
+    destination: '/audit',
   },
   {
     id: 'ad-12',
     lane: 'Cold Acquisition',
     title: 'For Newly Hired VPs & CROs',
     angle: 'Speaks directly to VPs of Sales handed a 90-day board number with a messy CRM and zero documented process.',
-    image: '/images/ads/ad-12-vp-sales-building-plane-feed-1x1.png',
+    image: '/images/ads/ad-12-vp-sales-building-plane-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-12-vp-sales-building-plane-story-9x16.png?v=2',
     destination: '/audit?angle=vp-leader',
   },
   {
-    id: 'ad-10',
+    id: 'ad-08',
     lane: 'Warm Retargeting',
-    title: '4.8/5 Verified G2 Proof',
-    angle: 'Follows site visitors with independent third-party founder quotes on speed, process, and recruiting rolodex.',
-    image: '/images/ads/ad-10-g2-verified-reviews-feed-1x1.png',
+    title: '4-Year Client Retention Proof',
+    angle: 'Warm proof highlighting Replayz IQ (4+ year client) and Fundbox CRO Basile Senesi for founders still weighing fit.',
+    image: '/images/ads/ad-08-retargeting-4yr-retention-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-08-retargeting-4yr-retention-story-9x16.png?v=2',
     destination: '/audit',
   },
 ];
@@ -189,6 +212,8 @@ function formatMoney(amount: number): string {
 export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
   const [locking, setLocking] = useState(false);
   const [previewAd, setPreviewAd] = useState<AdPreview | null>(null);
+  const [previewFormat, setPreviewFormat] = useState<'feed' | 'story'>('feed');
+  const [showAllAds, setShowAllAds] = useState(false);
 
   // Interactive Partnership Split Calculator State
   const [selectedOption, setSelectedOption] = useState<'A' | 'B'>('A');
@@ -694,21 +719,30 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
                 <h3 className="text-xl font-serif text-[#141413]">
-                  Sample creatives already built (4 of 13 concepts)
+                  Refreshed launch creatives ({showAllAds ? '6' : '4'} of 6 core concepts)
                 </h3>
                 <p className="text-xs text-[#6b665e] mt-0.5">
-                  Operator-grade editorial look matching Scott’s voice. Click any creative to inspect full size.
+                  Matched to scottleese.com’s Newsreader + Inter warm-paper &amp; obsidian system. Click any card to inspect Feed &amp; Story formats.
                 </p>
               </div>
-              <span className="text-xs text-[#6b665e]">Feed (1:1) + Stories/Reels (9:16) rendered</span>
+              <button
+                type="button"
+                onClick={() => setShowAllAds((v) => !v)}
+                className="text-xs font-medium text-[#141413] hover:opacity-75 underline underline-offset-4 cursor-pointer self-start sm:self-auto print:hidden"
+              >
+                {showAllAds ? 'Show 4 featured' : 'Show all 6 launch creatives →'}
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-              {AD_PREVIEWS.map((ad) => (
+            <div className={`grid grid-cols-2 ${showAllAds ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3 sm:gap-4`}>
+              {(showAllAds ? AD_PREVIEWS : AD_PREVIEWS.slice(0, 4)).map((ad) => (
                 <button
                   key={ad.id}
                   type="button"
-                  onClick={() => setPreviewAd(ad)}
+                  onClick={() => {
+                    setPreviewFormat('feed');
+                    setPreviewAd(ad);
+                  }}
                   className="group text-left bg-white rounded-xl border border-[#141413]/[0.09] overflow-hidden hover:border-[#141413]/30 transition-colors cursor-pointer flex flex-col"
                 >
                   <div className="aspect-square w-full bg-[#f0eee6] overflow-hidden relative">
@@ -729,7 +763,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                       </div>
                     </div>
                     <div className="text-[11px] text-[#6b665e] pt-1 group-hover:text-[#141413] transition-colors">
-                      Inspect →
+                      Inspect Feed &amp; Story →
                     </div>
                   </div>
                 </button>
@@ -1336,28 +1370,54 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             className="bg-[#faf9f5] rounded-2xl max-w-xl w-full overflow-hidden border border-[#141413]/15 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-[#141413]/10 flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.1em] text-[#6b665e]">
+            <div className="px-5 py-3.5 border-b border-[#141413]/10 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase tracking-[0.1em] text-[#6b665e] truncate">
                   {previewAd.lane} · Destination: {previewAd.destination}
                 </div>
-                <div className="text-sm font-serif font-medium text-[#141413]">
+                <div className="text-sm font-serif font-medium text-[#141413] truncate">
                   {previewAd.title}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setPreviewAd(null)}
-                className="text-xs px-2.5 py-1 rounded-md border border-[#141413]/15 bg-white hover:bg-[#f0eee6] text-[#141413] cursor-pointer"
-              >
-                Close
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="inline-flex rounded-md border border-[#141413]/15 bg-white p-0.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFormat('feed')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      previewFormat === 'feed'
+                        ? 'bg-[#141413] text-[#faf9f5] font-medium'
+                        : 'text-[#6b665e] hover:text-[#141413]'
+                    }`}
+                  >
+                    1:1 Feed
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewFormat('story')}
+                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                      previewFormat === 'story'
+                        ? 'bg-[#141413] text-[#faf9f5] font-medium'
+                        : 'text-[#6b665e] hover:text-[#141413]'
+                    }`}
+                  >
+                    9:16 Story
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewAd(null)}
+                  className="text-xs px-2.5 py-1.5 rounded-md border border-[#141413]/15 bg-white hover:bg-[#f0eee6] text-[#141413] cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
             </div>
             <div className="bg-[#f0eee6] p-4 flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={previewAd.image}
-                alt={previewAd.title}
+                src={previewFormat === 'feed' ? previewAd.image : previewAd.storyImage}
+                alt={`${previewAd.title} (${previewFormat})`}
                 className="max-h-[65vh] w-auto rounded-lg shadow-sm"
               />
             </div>
