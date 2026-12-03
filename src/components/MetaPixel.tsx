@@ -42,7 +42,7 @@ export function fireBrowserMetaEvent(
 export default function MetaPixel() {
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const pathname = usePathname();
-  const isPrivateRoute = /^\/(admin|unlock)(\/|$)/i.test(pathname || '');
+  const isPrivateRoute = /^\/(admin|unlock|brief)(\/|$)/i.test(pathname || '');
   const [pixelReady, setPixelReady] = useState(false);
   const lastViewContentPath = useRef<string | null>(null);
   const lastPageViewPath = useRef<string | null>(null);

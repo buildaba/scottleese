@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/unlock", "/api/"],
+      disallow: ["/admin", "/unlock", "/brief", "/api/"],
     },
     sitemap: "https://www.scottleese.com/sitemap.xml",
   };

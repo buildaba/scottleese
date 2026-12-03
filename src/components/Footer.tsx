@@ -5,7 +5,12 @@ import { usePathname } from 'next/navigation';
 
 export default function Footer() {
   const pathname = usePathname();
+  const isStandaloneBrief = pathname?.startsWith('/brief');
   const isPaidFunnel = pathname?.startsWith('/audit');
+
+  if (isStandaloneBrief) {
+    return null;
+  }
 
   if (isPaidFunnel) {
     return (

@@ -9,6 +9,7 @@ export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
+  const isStandaloneBrief = pathname?.startsWith('/brief');
   const isPaidFunnel = pathname?.startsWith('/audit');
 
   useEffect(() => {
@@ -18,6 +19,10 @@ export default function Navigation() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  if (isStandaloneBrief) {
+    return null;
+  }
 
   const primaryLinks = [
     { name: 'Advisory', href: '/advisory' },

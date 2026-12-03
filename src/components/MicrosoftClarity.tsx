@@ -9,7 +9,7 @@ let sessionLookupDone = false;
 
 export default function MicrosoftClarity() {
   const pathname = usePathname();
-  const isPrivateRoute = /^\/(admin|unlock)(\/|$)/i.test(pathname || '');
+  const isPrivateRoute = /^\/(admin|unlock|brief)(\/|$)/i.test(pathname || '');
   const [clarityId, setClarityId] = useState(
     (process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || '').trim()
   );

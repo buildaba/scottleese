@@ -118,7 +118,15 @@ function classifyExternalReferrer(rawReferer: string | null, requestHost: string
 }
 
 function isStaticOrApiPath(pathname: string): boolean {
-  if (pathname.startsWith('/api/') || pathname.startsWith('/_next/')) return true;
+  if (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/_next/') ||
+    pathname === '/brief' ||
+    pathname.startsWith('/brief/') ||
+    pathname === '/unlock'
+  ) {
+    return true;
+  }
   return /\.(?:png|jpg|jpeg|gif|webp|svg|ico|xml|txt|css|js|map|woff2?|ttf)$/i.test(pathname);
 }
 
