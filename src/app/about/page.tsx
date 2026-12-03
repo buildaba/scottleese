@@ -69,6 +69,8 @@ export default function AboutPage() {
           "https://www.instagram.com/thescottleese",
           "https://www.youtube.com/@thescottleese",
           "https://x.com/thescottleese",
+          "https://www.salesforce.com/blog/author/scott-leese/",
+          "https://www.gong.io/author/scott-leese",
         ],
       },
       {
@@ -111,6 +113,27 @@ export default function AboutPage() {
           </h1>
           <p className="text-lg sm:text-xl text-[#3d3a34] leading-relaxed max-w-3xl">
             Meet the team behind the playbook that has accelerated over 200 companies, including 12 unicorns and 15 exits.
+          </p>
+          <p className="text-sm text-[#6b665e] mt-5">
+            Published contributor on{' '}
+            <a
+              href="https://www.salesforce.com/blog/author/scott-leese/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#141413] underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413] transition-colors"
+            >
+              Salesforce
+            </a>{' '}
+            and{' '}
+            <a
+              href="https://www.gong.io/author/scott-leese"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#141413] underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413] transition-colors"
+            >
+              Gong
+            </a>
+            .
           </p>
         </div>
       </section>

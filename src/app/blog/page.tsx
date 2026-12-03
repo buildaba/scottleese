@@ -47,6 +47,27 @@ export default function BlogPage() {
             Subscribe to Weekly Dispatches
           </Link>
         </div>
+        <p className="text-xs text-[#6b665e] mt-6">
+          Also published on{' '}
+          <a
+            href="https://www.salesforce.com/blog/author/scott-leese/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#141413] underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413] transition-colors"
+          >
+            Salesforce
+          </a>{' '}
+          and{' '}
+          <a
+            href="https://www.gong.io/author/scott-leese"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#141413] underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413] transition-colors"
+          >
+            Gong
+          </a>
+          .
+        </p>
       </section>
 
       {/* Interactive Searchable & Filterable Archive of All Real Articles */}

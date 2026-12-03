@@ -782,8 +782,16 @@ export default function AdminDashboardPage() {
                       </span>
                     )}
                     {metaApiStatus.apiError && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200">
-                        Meta API Notice: {metaApiStatus.apiError.slice(0, 90)}
+                      <span
+                        className={`px-2.5 py-0.5 rounded-md border ${
+                          /ads_read|ads_management|#200/i.test(metaApiStatus.apiError)
+                            ? 'bg-[#f0eee6] text-[#6b665e] border-[#141413]/10'
+                            : 'bg-amber-50 text-amber-900 border-amber-200'
+                        }`}
+                      >
+                        {/ads_read|ads_management|#200/i.test(metaApiStatus.apiError)
+                          ? 'CAPI Active · Add ads_read scope to auto-sync 30d spend'
+                          : `Meta API Notice: ${metaApiStatus.apiError.slice(0, 90)}`}
                       </span>
                     )}
                   </div>

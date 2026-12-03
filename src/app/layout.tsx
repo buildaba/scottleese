@@ -106,6 +106,8 @@ export default function RootLayout({
                     "https://www.tiktok.com/@therealscottleese",
                     "https://www.youtube.com/@thescottleese",
                     "https://x.com/thescottleese",
+                    "https://www.salesforce.com/blog/author/scott-leese/",
+                    "https://www.gong.io/author/scott-leese",
                   ],
                   knowsAbout: [
                     "Sales Leadership",

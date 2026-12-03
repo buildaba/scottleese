@@ -28,8 +28,10 @@ Clients work directly with Scott Leese and VP of Operations JM Wilke.
 - [Books](https://www.scottleese.com/books)
 - [Media & Sponsorships](https://www.scottleese.com/media)
 
-## Contact
+## Contact & Verified Profiles
 - Email: scott@scottleeseconsulting.com
 - Location: Austin, Texas
 - G2 Reviews: https://www.g2.com/products/scott-leese-consulting/reviews
 - LinkedIn: https://www.linkedin.com/in/scottleese/
+- Salesforce Blog Author: https://www.salesforce.com/blog/author/scott-leese/
+- Gong Author Profile: https://www.gong.io/author/scott-leese

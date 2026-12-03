@@ -174,6 +174,27 @@ export default function SpeakingPage() {
             <p className="text-sm sm:text-base text-[#3d3a34] leading-relaxed">
               A 6x VP of Sales, 5x Founder, bestselling author, and survivor of a 4-year illness and 9 surgeries—bringing candor, grit, and practical frameworks to every room.
             </p>
+            <p className="text-xs sm:text-sm text-[#6b665e] mt-4">
+              Published contributor on{' '}
+              <a
+                href="https://www.salesforce.com/blog/author/scott-leese/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#141413] underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413] transition-colors"
+              >
+                Salesforce
+              </a>{' '}
+              and{' '}
+              <a
+                href="https://www.gong.io/author/scott-leese"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#141413] underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413] transition-colors"
+              >
+                Gong
+              </a>
+              .
+            </p>
           </div>
 
           <div className="lg:col-span-5 grid grid-cols-2 gap-4">
