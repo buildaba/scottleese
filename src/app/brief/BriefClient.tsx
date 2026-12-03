@@ -191,6 +191,24 @@ const AD_PREVIEWS: AdPreview[] = [
     destination: '/audit?angle=vp-leader',
   },
   {
+    id: 'ad-06',
+    lane: 'Cold Acquisition',
+    title: 'Why Your First VP of Sales Failed',
+    angle: 'Blunt operator truth on why hiring a “VP of Spreadsheets” before documenting the playbook burns 12 months of runway.',
+    image: '/images/ads/ad-06-linkedin-vp-hire-post-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-06-linkedin-vp-hire-post-story-9x16.png?v=2',
+    destination: '/audit',
+  },
+  {
+    id: 'ad-02',
+    lane: 'Warm Retargeting',
+    title: 'Matt Curl · $317M FiveStars Exit',
+    angle: 'Direct quote from Apollo.io COO Matt Curl on Scott’s 6-month hands-on transformation ahead of FiveStars’ $317M acquisition.',
+    image: '/images/ads/ad-02-matt-curl-proof-feed-1x1.png?v=2',
+    storyImage: '/images/ads/ad-02-matt-curl-proof-story-9x16.png?v=2',
+    destination: '/audit',
+  },
+  {
     id: 'ad-08',
     lane: 'Warm Retargeting',
     title: '4-Year Client Retention Proof',
@@ -381,8 +399,8 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               },
               {
                 stat: '13',
-                label: 'Ad Concepts Built',
-                sub: '26 rendered feed + story creatives ready',
+                label: 'Launch Ad Assets',
+                sub: '8 static creatives + 5 captioned client video clips',
               },
               {
                 stat: '1 Deal',
@@ -719,7 +737,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
                 <h3 className="text-xl font-serif text-[#141413]">
-                  Refreshed launch creatives ({showAllAds ? '6' : '4'} of 6 core concepts)
+                  Refreshed launch creatives ({showAllAds ? '8' : '4'} of 8 static concepts + 5 video clips)
                 </h3>
                 <p className="text-xs text-[#6b665e] mt-0.5">
                   Matched to scottleese.com’s Newsreader + Inter warm-paper &amp; obsidian system. Click any card to inspect Feed &amp; Story formats.
@@ -730,11 +748,11 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 onClick={() => setShowAllAds((v) => !v)}
                 className="text-xs font-medium text-[#141413] hover:opacity-75 underline underline-offset-4 cursor-pointer self-start sm:self-auto print:hidden"
               >
-                {showAllAds ? 'Show 4 featured' : 'Show all 6 launch creatives →'}
+                {showAllAds ? 'Show 4 featured' : 'Show all 8 static creatives →'}
               </button>
             </div>
 
-            <div className={`grid grid-cols-2 ${showAllAds ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-3 sm:gap-4`}>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {(showAllAds ? AD_PREVIEWS : AD_PREVIEWS.slice(0, 4)).map((ad) => (
                 <button
                   key={ad.id}
@@ -819,28 +837,31 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             </div>
           </div>
 
-          {/* 3 Things Needed From Scott to Flip the Switch */}
+          {/* What's Actually Left for Scott to Flip the Switch */}
           <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 space-y-4">
-            <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-              3 Quick Items Needed From Scott to Go Live
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
+                All We Need From Scott to Flip Ads On
+              </div>
+              <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-emerald-950/[0.06] text-emerald-800 self-start sm:self-auto">
+                DNS, Cal.com &amp; Email Automation Already Live
+              </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1">
-                <div className="text-xs font-semibold text-[#141413]">1. Link @thescottleese IG</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
+                <div className="text-xs font-semibold text-[#141413]">
+                  1. 2-Min Screen Share: Link @thescottleese IG + Billing Card
+                </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  Connect Instagram (227K) to the Meta Business Portfolio so ads run under Scott’s real identity and unlock IG retargeting.
+                  Connect Instagram (227K) to the Meta Business Portfolio so ads run under Scott’s real identity, and add Scott’s billing card to the Meta Ad Account so media bills direct with zero markup.
                 </p>
               </div>
-              <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1">
-                <div className="text-xs font-semibold text-[#141413]">2. Billing Card + DNS</div>
+              <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
+                <div className="text-xs font-semibold text-[#141413]">
+                  2. Optional 15-Min Zoom (Not Required to Launch)
+                </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  Add Scott’s card to the Meta Ad Account, confirm Cal.com booking link, and add 2 DNS records for verified Resend email delivery.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1">
-                <div className="text-xs font-semibold text-[#141413]">3. Optional 15-Min Zoom</div>
-                <p className="text-xs text-[#6b665e] leading-relaxed">
-                  Record 3 raw 60-second operator answers + a 2-minute /audit intro clip. No teleprompter, just podcast-style Q&amp;A.
+                  We can launch Day 1 using our 8 refreshed static creatives + 5 captioned YouTube client clips already cut and ready. Optionally record 3 raw 60-second operator clips whenever you have 15 minutes.
                 </p>
               </div>
             </div>
@@ -1326,8 +1347,8 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               },
               {
                 num: '02',
-                title: 'Connect IG, Card & DNS',
-                detail: 'Link @thescottleese Instagram, add billing card to Meta Ad Account, and verify Resend DNS records.',
+                title: 'Link IG & Add Billing Card',
+                detail: '2-minute screen share to link @thescottleese Instagram and add your card to the Meta Ad Account. DNS, Cal.com, and email automation are already live.',
               },
               {
                 num: '03',
