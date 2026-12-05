@@ -1,10 +1,380 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface BriefClientProps {
   unlockedViaAdmin?: boolean;
 }
+
+type EmailTrackId = 'unbooked' | 'booked' | 'nurture' | 'recruiting';
+
+interface EmailSample {
+  id: string;
+  timing: string;
+  label: string;
+  subject: string;
+  body: string;
+}
+
+interface EmailTrack {
+  id: EmailTrackId;
+  tabLabel: string;
+  count: number;
+  summary: string;
+  emails: EmailSample[];
+}
+
+const EMAIL_TRACKS: EmailTrack[] = [
+  {
+    id: 'unbooked',
+    tabLabel: 'Unbooked Follow-Up',
+    count: 9,
+    summary:
+      'Sent only to qualified $500K+ executives who submit /audit and leave without picking a time. Every remaining scheduled email cancels automatically the second they book.',
+    emails: [
+      {
+        id: '1.1',
+        timing: 'Immediate',
+        label: 'Email 1 · Speed-to-Lead',
+        subject: 'Re: [Company] / Scott Leese',
+        body: `Hey [First Name],
+
+Saw what you wrote about [Company]: "[their bottleneck note from /audit]"
+
+If you closed the page before grabbing a time, here's my calendar for a 20-minute call: https://cal.com/scottleese/20min
+
+We'll look at where deals are sticking in your sales motion and what I'd fix first.
+
+If nothing there fits your week, just reply with a couple times that work.
+
+- Scott`,
+      },
+      {
+        id: '1.2',
+        timing: '+24 hours',
+        label: 'Email 2 · VP Hire Foundation',
+        subject: 'before the next sales hire at [Company]',
+        body: `Hey [First Name],
+
+VP of Sales tenure at early-stage companies is the lowest in tech.
+
+Most founders assume they hired the wrong person. Usually they handed a good operator an undefined job.
+
+No documented ICP. No real discovery process. A CRM nobody trusts.
+
+The VP misses quota. Gets fired inside a year. The company hires the next one and runs the exact same loop.
+
+I've been the VP who walked into that seat. I've also advised 200+ founders on how to build the foundation first so that doesn't happen.
+
+If you want to talk through where [Company] sits before making the next move, grab 20 minutes here: https://cal.com/scottleese/20min
+
+Or just reply and tell me what's sticking right now.
+
+- Scott`,
+      },
+      {
+        id: '1.3',
+        timing: '+72 hours',
+        label: 'Email 3 · DataFlik Proof',
+        subject: '$2M to $6.9M in six months',
+        body: `Hey [First Name],
+
+DataFlik came to us at $2M ARR. Pipeline lived in spreadsheets. Sales calls weren't repeatable. The founder was still carrying too much of the weight.
+
+We cleaned up the CRM stages so the team actually trusted the forecast. We rebuilt discovery and deal inspection. Then we coached the reps live every week until the playbook lived in the team, not just the founder's head.
+
+Six months later, they were on a $6.9M ARR trajectory. Full breakdown here: https://www.scottleese.com/case-studies/dataflik
+
+If you want to look at what's blocking [Company] from making that same jump, here's my calendar: https://cal.com/scottleese/20min
+
+- Scott`,
+      },
+      {
+        id: '1.4',
+        timing: '+7 days',
+        label: 'Email 4 · Pipeline Diagnostic',
+        subject: "5 questions about [Company]'s pipeline",
+        body: `Hey [First Name],
+
+Can you answer these five questions about [Company] right now without pulling together three spreadsheets?
+
+1. Where's our pipeline actually coming from?
+2. Which deals are truly likely to close this quarter?
+3. How long does it take a new customer to go from Closed Won to live?
+4. Which customers have renewals coming up in the next 90 days?
+5. Where are our biggest expansion opportunities?
+
+If two or more of those take half a day to pull together, you probably have an operations problem.
+
+The default answer is always "we'll hire someone to fix it." That search takes months. The ramp takes more. The problems keep costing you deals the whole time.
+
+My team builds this inside $1M to $25M revenue orgs every week. The work starts right away.
+
+I'm still happy to spend 20 minutes walking through it with you: https://cal.com/scottleese/20min
+
+- Scott`,
+      },
+      {
+        id: '1.5',
+        timing: '+14 days',
+        label: 'Email 5 · Build vs. Hire Math',
+        subject: 'the $350K math for [Company]',
+        body: `Hey [First Name],
+
+Quick numbers from watching this play out across 200+ startups.
+
+Hiring a full-time VP of Sales and a full-time RevOps person runs $450K+ in year one once you count recruiter fees and ramp time.
+
+If the sales playbook and CRM aren't built first, both hires walk into quicksand.
+
+I wrote about how to think through the VP hire here: https://www.scottleese.com/blog/finding-the-right-vp-of-sales
+
+If you want to pressure-test the plan for [Company], grab 20 minutes here: https://cal.com/scottleese/20min
+
+- Scott`,
+      },
+      {
+        id: '1.6',
+        timing: '+21 days',
+        label: 'Email 6 · Highway Proof',
+        subject: 'how Highway got past founder-led sales',
+        body: `Hey [First Name],
+
+Highway started where most B2B teams stall. A handful of early customers, heavy founder involvement, and a big enterprise market in front of them.
+
+They brought us in to build the sales motion, tighten discovery, and clean up the CRM backbone so new reps could actually repeat what worked.
+
+Today they serve 900+ enterprise customers. Full story here: https://www.scottleese.com/case-studies/highway
+
+If [Company] is heading into a similar push next quarter, here's my calendar: https://cal.com/scottleese/20min
+
+- Scott`,
+      },
+      {
+        id: '1.7',
+        timing: '+28 days',
+        label: 'Email 7 · Clean Pause',
+        subject: '[Company]',
+        body: `Hey [First Name],
+
+Timing is half of everything when you're running a team and trying to hit a number at the same time.
+
+I won't keep filling up your inbox.
+
+Whenever pipeline, playbooks, or CRM work move back to the top of the list for [Company], my calendar is here: https://cal.com/scottleese/20min
+
+Good luck with the rest of the quarter.
+
+- Scott`,
+      },
+      {
+        id: '1.8',
+        timing: 'Day 45',
+        label: 'Auto Check-In · Next Quarter',
+        subject: 'next quarter at [Company]',
+        body: `Hey [First Name],
+
+Most teams we work with reach out once, get buried in end-of-quarter fires, and come back six weeks later when the same bottleneck shows up in the board deck.
+
+If playbooks, CRM hygiene, or your next sales hire are back on the table for [Company], I'm happy to look at it together.
+
+Here's my calendar if 20 minutes would be useful: https://cal.com/scottleese/20min
+
+- Scott`,
+      },
+      {
+        id: '1.9',
+        timing: 'Day 60',
+        label: 'Auto Check-In · 2-Month Touch',
+        subject: '[Company] pipeline',
+        body: `Hey [First Name],
+
+Two months goes fast when you're trying to hit a revenue number.
+
+If you want to see how we've helped similar B2B teams tighten playbooks, CRM, and hiring, a few recent client stories live here: https://www.scottleese.com/case-studies
+
+Here's my calendar if 20 minutes would be useful: https://cal.com/scottleese/20min
+
+- Scott`,
+      },
+    ],
+  },
+  {
+    id: 'booked',
+    tabLabel: 'Booked Call Prep',
+    count: 2,
+    summary:
+      'Fires automatically the moment a prospect books on Cal.com (after cancelling any pending follow-ups) so they show up prepared.',
+    emails: [
+      {
+        id: '2.1',
+        timing: 'Immediate',
+        label: 'Email 1 · Confirmation & Prep',
+        subject: 'confirmed: [Company] / Scott Leese',
+        body: `Hey [First Name],
+
+Got our 20 minutes on the books for [Day, Date & Time CT].
+
+To make the most of our time, have three things in mind:
+
+1. Rough current ARR and team headcount (AEs / SDRs).
+2. Average deal size and sales cycle length.
+3. The main spot where deals stall between first call and closed-won.
+
+If you want a quick look at how we work beforehand, here's a two-minute clip from the DataFlik team: https://www.scottleese.com/audit/confirmed
+
+See you then.
+
+- Scott`,
+      },
+      {
+        id: '2.2',
+        timing: '3 hrs before call',
+        label: 'Email 2 · Day-Of Reminder',
+        subject: 'our call today',
+        body: `Hey [First Name],
+
+Looking forward to catching up in a few hours about [Company].
+
+We'll jump straight into what's working, what's stuck, and what to tackle first.
+
+If anything comes up on your end and we need to shift by 30 minutes, just reply here.
+
+- Scott`,
+      },
+    ],
+  },
+  {
+    id: 'nurture',
+    tabLabel: 'Early-Stage & Newsletter',
+    count: 4,
+    summary:
+      'Sent to under-$500K founders filtered out of your calendar and new subscribers to The Leese Effect — straight advice, zero pitch.',
+    emails: [
+      {
+        id: '3.1',
+        timing: 'Immediate',
+        label: 'Email 1 · Welcome (<$500K Track)',
+        subject: 'welcome to The Leese Effect',
+        body: `What's up everyone,
+
+Glad you're on The Leese Effect.
+
+Under $500K ARR, hold onto your cash instead of hiring outside consulting retainers. Build the first half-million yourself and use the notes below before you open your first sales req.
+
+A few good places to start:
+- Finding the Right VP of Sales: https://www.scottleese.com/blog/finding-the-right-vp-of-sales
+- Unrealistic Goals Are Killing Your Sales Team: https://www.scottleese.com/blog/unrealistic-goals-are-killing-your-sales-team
+- Books (Addicted to the Process, From Rep to Manager, More Than a Number): https://www.scottleese.com/books
+
+Once you cross $500K ARR and are ready to scale the team, reach back out anytime.
+
+- SL
+
+P.S. Reply "unsubscribe" anytime if you'd rather not get my notes.`,
+      },
+      {
+        id: '3.2',
+        timing: '+4 days',
+        label: 'Email 2 · 5 Deal Rules',
+        subject: '5 rules from the deals I lost',
+        body: `What's up everyone,
+
+I took 6 sales orgs from zero to 8 figures. Each one in under three years.
+
+Most of what I know about selling didn't come from the wins. It came from the deals I blew.
+
+Five rules that save founders the most money early on:
+
+1. No means "I need more information." Skip the rebuttal. Ask what they'd need to see to say yes.
+2. Watch your own calls. One a week. Start with the ones you lost. The recording doesn't lie.
+3. Shut up after the yes. Every sentence you add gives them something new to question.
+4. The first one to talk loses. Say the price. Then say nothing.
+5. Walk away from bad fit deals. They churn, fill your support queue, and tell other buyers.
+
+Pick one of those five and run it on your next call.
+
+- SL
+
+P.S. Reply "unsubscribe" anytime to opt out.`,
+      },
+      {
+        id: '3.3',
+        timing: '+10 days',
+        label: 'Email 3 · First AE Comp Discipline',
+        subject: 'before you hire your first AE',
+        body: `What's up everyone,
+
+I get this exact DM every couple months.
+
+A rep closes a huge deal after a seven-month cycle. Instead of celebrating, the founding team panics because they've never written a commission check that big. They start rationalizing why the rep didn't really earn it.
+
+The math never works. The commission is always cheaper than the fallout.
+
+Before you hire your first AE, sort three things:
+
+1. A comp plan simple enough the rep can explain it to their partner at dinner.
+2. Bottoms-up quota tied to what's actually attainable, not a board spreadsheet.
+3. The discipline to pay what they earned and stay out of the relationships they built.
+
+If you can't stomach the check, you shouldn't have hired the rep.
+
+More notes like this live on the blog anytime: https://www.scottleese.com/blog
+
+- SL
+
+P.S. Reply "unsubscribe" anytime to opt out.`,
+      },
+      {
+        id: '3.4',
+        timing: '+18 days',
+        label: 'Email 4 · Advisory & Surf & Sales',
+        subject: 'where your sales motion stands',
+        body: `What's up everyone,
+
+Two quick things depending on where your team is at right now.
+
+If you've crossed $500K ARR and want hands-on help tightening your playbooks, CRM, or hiring plan, you can see how we work here:
+https://www.scottleese.com/advisory
+
+And if you've ever left a 5,000-person conference realizing proximity creates noise instead of real deals, we're taking priority waitlist names for the 2027 Surf & Sales retreat (20 people, real conversations, zero vendor booths):
+https://www.scottleese.com/events
+
+What's the hardest part of selling for you right now? Hit reply and let me know.
+
+- SL
+
+P.S. Reply "unsubscribe" anytime to opt out.`,
+      },
+    ],
+  },
+  {
+    id: 'recruiting',
+    tabLabel: 'Recruiting Reply',
+    count: 1,
+    summary:
+      'Instant acknowledgement when a hiring company submits a recruiting request on /talent.',
+    emails: [
+      {
+        id: '4.1',
+        timing: 'Immediate',
+        label: 'Employer Inquiry Confirmation',
+        subject: 'Re: [Company] recruiting / Scott Leese',
+        body: `Hey [First Name],
+
+Got your recruiting note for [Company] ([Roles Needed]).
+
+My team is reviewing our active operator bench against your stage and ACV now.
+
+If you want to spend 20 minutes calibrating the scorecard and comp band before we start making intros, grab a slot here: https://cal.com/scottleese/20min
+
+Otherwise expect a direct note back within one business day.
+
+- Scott`,
+      },
+    ],
+  },
+];
 
 interface SystemBlock {
   num: string;
@@ -59,9 +429,9 @@ const SYSTEMS_BUILT: SystemBlock[] = [
     plainSummary:
       'Dedicated email sending infrastructure authenticated directly on scottleese.com so plain-text notes in your voice hit the primary inbox automatically.',
     bullets: [
-      'Qualified leads who don’t book immediately get 5 short follow-ups over 14 days (plus automatic Day 45 & Day 60 check-ins) — cancelled the second they book',
+      'Qualified leads who don’t book immediately get 7 short plain-text follow-ups over 28 days (plus automatic Day 45 & Day 60 check-ins) — cancelled the second they book',
       'Booked prospects receive an instant confirmation with 3 prep bullets plus a 3-hour day-of reminder so they actually show up',
-      'Early-stage (<$500K) signups get routed into a separate nurture track automatically — zero manual inbox chasing',
+      'Early-stage (<$500K) signups get routed into a 4-email newsletter nurture track automatically — zero manual inbox chasing',
     ],
   },
   {
@@ -130,7 +500,7 @@ const FUNNEL_STEPS = [
     title: 'Automatic Follow-Up',
     sub: 'Plain-Text Resend Emails',
     detail:
-      'If they leave without booking, 5 short notes in your voice follow up over 14 days (plus Day 45/60) and stop the instant they book.',
+      'If they leave without booking, 7 short plain-text notes in your voice follow up over 28 days (plus Day 45/60) and stop the instant they book.',
   },
   {
     step: '05',
@@ -239,6 +609,33 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
   const [previewAd, setPreviewAd] = useState<AdPreview | null>(null);
   const [previewFormat, setPreviewFormat] = useState<'feed' | 'story'>('feed');
   const [showAllAds, setShowAllAds] = useState(false);
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [activeEmailTrack, setActiveEmailTrack] = useState<EmailTrackId>('unbooked');
+
+  useEffect(() => {
+    if (!previewAd && !emailModalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPreviewAd(null);
+        setEmailModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [previewAd, emailModalOpen]);
+
+  const openEmailPreview = (track: EmailTrackId = 'unbooked') => {
+    setActiveEmailTrack(track);
+    setEmailModalOpen(true);
+  };
+
+  const currentEmailTrack =
+    EMAIL_TRACKS.find((t) => t.id === activeEmailTrack) || EMAIL_TRACKS[0];
 
   const handleLock = async () => {
     setLocking(true);
@@ -491,6 +888,21 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                     ))}
                   </div>
                 )}
+
+                {sys.num === '03' && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#141413]/[0.07] print:hidden">
+                    <button
+                      type="button"
+                      onClick={() => openEmailPreview('unbooked')}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-[#141413] text-[#faf9f5] hover:bg-[#2c2a26] transition-colors cursor-pointer"
+                    >
+                      Read exact email copy →
+                    </button>
+                    <span className="text-[11px] text-[#6b665e]">
+                      100% plain text · edit any line anytime
+                    </span>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -533,7 +945,18 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                       {item.sub}
                     </div>
                   </div>
-                  <p className="text-xs text-[#3d3a34] leading-relaxed">{item.detail}</p>
+                  <div className="space-y-2.5">
+                    <p className="text-xs text-[#3d3a34] leading-relaxed">{item.detail}</p>
+                    {item.step === '04' && (
+                      <button
+                        type="button"
+                        onClick={() => openEmailPreview('unbooked')}
+                        className="text-[11px] font-medium text-[#141413] underline underline-offset-4 hover:opacity-75 transition-opacity cursor-pointer print:hidden"
+                      >
+                        Preview all emails →
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -572,7 +995,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   <li>· Founders, CEOs, CROs &amp; VPs of Sales at $500K–$25M+ ARR</li>
                   <li>· Unlocks your 20-minute Cal.com calendar right on the page</li>
                   <li>· Sends qualified signal to Meta so ads keep hunting more buyers like them</li>
-                  <li>· Instant email alert + 5 plain-text follow-ups if they don’t book immediately</li>
+                  <li>· Instant email alert + 7 plain-text follow-ups over 28 days if they don’t book immediately</li>
                   <li>· Once booked: auto-cancels follow-ups and sends prep note + 3-hour reminder</li>
                 </ul>
               </div>
@@ -1030,6 +1453,139 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             </div>
             <div className="px-5 py-4 text-xs text-[#3d3a34] leading-relaxed">
               {previewAd.angle}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Email Copy Preview Modal */}
+      {emailModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#141413]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 print:hidden"
+          onClick={() => setEmailModalOpen(false)}
+        >
+          <div
+            className="bg-[#faf9f5] rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-[#141413]/15 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="px-5 sm:px-6 py-4 border-b border-[#141413]/10 bg-white flex items-start justify-between gap-4 shrink-0">
+              <div className="min-w-0 space-y-1">
+                <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#6b665e]">
+                  Live Resend Email Copy · Verified on scottleese.com
+                </div>
+                <h3 className="text-xl font-serif text-[#141413] tracking-tight">
+                  Exact plain-text notes sent in your voice
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEmailModalOpen(false)}
+                className="text-xs px-3 py-1.5 rounded-md border border-[#141413]/15 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer shrink-0"
+              >
+                Close
+              </button>
+            </div>
+
+            {/* Sender Metadata & Track Tabs */}
+            <div className="px-5 sm:px-6 py-3 bg-[#f0eee6] border-b border-[#141413]/10 space-y-3 shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3d3a34]">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>
+                    <strong className="font-semibold text-[#141413]">From:</strong> Scott Leese
+                    &lt;scott@scottleese.com&gt;
+                  </span>
+                  <span className="text-[#6b665e]">·</span>
+                  <span>
+                    <strong className="font-semibold text-[#141413]">Replies go to:</strong>{' '}
+                    scott@scottleeseconsulting.com
+                  </span>
+                </div>
+                <span className="text-[#6b665e]">Zero HTML fluff · Editable anytime</span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {EMAIL_TRACKS.map((track) => {
+                  const isActive = track.id === currentEmailTrack.id;
+                  return (
+                    <button
+                      key={track.id}
+                      type="button"
+                      onClick={() => setActiveEmailTrack(track.id)}
+                      className={`text-xs px-3 py-1.5 rounded-md border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                        isActive
+                          ? 'bg-[#141413] text-[#faf9f5] border-[#141413] font-medium'
+                          : 'bg-white text-[#3d3a34] border-[#141413]/12 hover:border-[#141413]/30 hover:text-[#141413]'
+                      }`}
+                    >
+                      <span>{track.tabLabel}</span>
+                      <span
+                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                          isActive
+                            ? 'bg-[#faf9f5]/20 text-[#faf9f5]'
+                            : 'bg-[#f0eee6] text-[#6b665e]'
+                        }`}
+                      >
+                        {track.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Scrollable Email Stack */}
+            <div className="overflow-y-auto p-5 sm:p-6 space-y-4 flex-1">
+              <p className="text-xs text-[#6b665e] leading-relaxed">
+                {currentEmailTrack.summary}
+              </p>
+
+              <div className="space-y-4">
+                {currentEmailTrack.emails.map((email) => (
+                  <article
+                    key={email.id}
+                    className="bg-white rounded-xl border border-[#141413]/[0.1] overflow-hidden"
+                  >
+                    <div className="px-4 sm:px-5 py-3 bg-[#faf9f5] border-b border-[#141413]/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`text-[10px] font-mono uppercase tracking-[0.06em] px-2 py-0.5 rounded ${
+                            email.timing === 'Immediate'
+                              ? 'bg-[#141413] text-[#faf9f5]'
+                              : email.timing.startsWith('Day')
+                              ? 'bg-emerald-950/[0.08] text-emerald-900'
+                              : 'bg-[#f0eee6] text-[#3d3a34]'
+                          }`}
+                        >
+                          {email.timing}
+                        </span>
+                        <span className="text-xs font-medium text-[#6b665e]">{email.label}</span>
+                      </div>
+                      <div className="text-xs text-[#141413]">
+                        <span className="text-[#6b665e]">Subject: </span>
+                        <span className="font-medium">{email.subject}</span>
+                      </div>
+                    </div>
+                    <div className="px-4 sm:px-5 py-4 text-[13px] leading-[1.65] text-[#2c2a26] whitespace-pre-line font-sans">
+                      {email.body}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-5 sm:px-6 py-3 border-t border-[#141413]/10 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+              <span className="text-[11px] text-[#6b665e]">
+                Want to adjust timing, cut a touch, or tweak any phrasing? Takes 2 minutes to update before or after launch.
+              </span>
+              <button
+                type="button"
+                onClick={() => setEmailModalOpen(false)}
+                className="text-xs font-medium text-[#141413] hover:underline underline-offset-4 cursor-pointer self-end sm:self-auto"
+              >
+                Done reading
+              </button>
             </div>
           </div>
         </div>
