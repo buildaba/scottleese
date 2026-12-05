@@ -1,136 +1,143 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 
 interface BriefClientProps {
   unlockedViaAdmin?: boolean;
 }
 
-interface SiteModule {
+interface SystemBlock {
   num: string;
+  tag: string;
   title: string;
-  summary: string;
-  routes: Array<{ label: string; href: string }>;
-  highlights: string[];
+  plainSummary: string;
+  bullets: string[];
+  routes?: Array<{ label: string; href: string }>;
 }
 
-const SITE_MODULES: SiteModule[] = [
+const SYSTEMS_BUILT: SystemBlock[] = [
   {
     num: '01',
-    title: 'Advisory & Case Studies',
-    summary: 'Replaces scottleeseconsulting.com with clear tiers, verified ROI proof, and working intake.',
+    tag: 'The Website',
+    title: 'One Unified Home at scottleese.com',
+    plainSummary:
+      'Replaces five scattered sites and Linktree with one fast, cohesive brand hub covering every way you make money.',
+    bullets: [
+      'Advisory & RevOps pricing ($3K / $5K / $10K) + 6 full client case studies (DataFlik, Highway, FiveStars, Constrafor, Qued, RSI)',
+      'Recruiting intake (/talent), 12-slide Speaker Portfolio (/speaking), Creator Media Kit (/media), Surf & Sales (/events), and Milos Ventures (/invest)',
+      '153 searchable essays, 100 podcast appearances with an in-page player, and 30+ automatic redirects ready for scottleeseconsulting.com',
+    ],
     routes: [
       { label: '/advisory', href: '/advisory' },
       { label: '/case-studies', href: '/case-studies' },
-    ],
-    highlights: [
-      'Starter ($3K/mo), Dedicated RevOps ($5K/mo), Complete ($10K/mo)',
-      '6 full client case studies (DataFlik, Highway, FiveStars, Constrafor, Qued, RSI)',
-      'Interactive 16-workstream scope matrix & live booking/contact capture',
+      { label: '/talent', href: '/talent' },
+      { label: '/speaking', href: '/speaking' },
+      { label: '/media', href: '/media' },
     ],
   },
   {
     num: '02',
-    title: 'Paid Briefing Funnel',
-    summary: 'Distraction-free landing page built to turn cold ad clicks into qualified 20-minute calls.',
+    tag: 'Lead Qualification',
+    title: 'Dedicated Paid Ads Page & Calendar Filter',
+    plainSummary:
+      'A clean, distraction-free landing page built for ad clicks that protects your calendar from low-fit calls.',
+    bullets: [
+      'Headline automatically matches whichever ad the visitor clicked (playbook, CRM/RevOps, VP/CRO, or track record)',
+      'Quick 2-step filter checks company revenue and role before ever showing your booking calendar',
+      'Only $500K+ Founders, CEOs, CROs & VPs unlock your calendar; under-$500K founders and job seekers route cleanly to books, newsletter, or Recruiting',
+    ],
     routes: [
       { label: '/audit', href: '/audit' },
       { label: '/audit/confirmed', href: '/audit/confirmed' },
-    ],
-    highlights: [
-      'Headline automatically matches ad angle (playbook, revops, vp-leader, track-record)',
-      '2-step ARR & role filter screens out <$500K & job seekers before calendar opens',
-      'Inline Cal.com embed with automatic redirect to pre-call confirmation page',
+      { label: '/links', href: '/links' },
     ],
   },
   {
     num: '03',
-    title: 'Recruiting & IG Link Hub',
-    summary: 'Turns Scott’s 227K Instagram audience and founder hiring demand into structured deal flow.',
-    routes: [
-      { label: '/talent', href: '/talent' },
-      { label: '/links', href: '/links' },
-    ],
-    highlights: [
-      'Dual-sided Recruiting intake: founders hiring + vetted sales operators joining network',
-      'Branded /links page replaces Linktree and keeps traffic on scottleese.com',
-      'Isolated from advisory ad events so job seekers never pollute paid Meta data',
+    tag: 'Automated Email (Resend)',
+    title: 'Verified Follow-Up & Show-Up Email System',
+    plainSummary:
+      'Dedicated email sending infrastructure authenticated directly on scottleese.com so plain-text notes in your voice hit the primary inbox automatically.',
+    bullets: [
+      'Qualified leads who don’t book immediately get 5 short follow-ups over 14 days (plus automatic Day 45 & Day 60 check-ins) — cancelled the second they book',
+      'Booked prospects receive an instant confirmation with 3 prep bullets plus a 3-hour day-of reminder so they actually show up',
+      'Early-stage (<$500K) signups get routed into a separate nurture track automatically — zero manual inbox chasing',
     ],
   },
   {
     num: '04',
-    title: 'Speaking, Media & Events',
-    summary: 'High-margin keynote, brand sponsorship, and Surf & Sales pages under one roof.',
-    routes: [
-      { label: '/speaking', href: '/speaking' },
-      { label: '/media', href: '/media' },
-      { label: '/events', href: '/events' },
-    ],
-    highlights: [
-      'Interactive 12-slide Speaker Portfolio + SKO inquiry intake',
-      'Live Creator Media Kit (406.5K+ reach, $6K IG Reel to $25K annual partner)',
-      'Surf & Sales hub ($3,950–$4,950 seats + $15K–$45K sponsor tiers)',
+    tag: 'Booking & Alerts',
+    title: 'Inline Calendar & Instant Lead Notifications',
+    plainSummary:
+      'Your 20-minute calendar is built right into the page so qualified founders book in seconds without bouncing between tabs.',
+    bullets: [
+      'Live Cal.com calendar (cal.com/scottleese/20min) pre-fills their name, email, company, and bottleneck automatically',
+      'Booked calls redirect straight to a pre-call page featuring short DataFlik, Highway, Constrafor, and Qued client videos',
+      'Every new lead, call booking, speaking request, or recruiting submission emails both of us instantly so nothing sits unseen',
     ],
   },
   {
     num: '05',
-    title: 'Authority, SEO & AI Search',
-    summary: 'Consolidates 10+ years of content so Google and AI search engines recommend Scott first.',
-    routes: [
-      { label: '/blog', href: '/blog' },
-      { label: '/podcast', href: '/podcast' },
-      { label: '/books', href: '/books' },
-      { label: '/invest', href: '/invest' },
-    ],
-    highlights: [
-      '153 searchable essays + 100 podcast appearances with sticky audio player',
-      '30+ 301 redirects pre-wired for scottleeseconsulting.com consolidation',
-      'Verified Salesforce & Gong author schema + llms.txt for AI answer visibility',
+    tag: 'Smart Ad Tracking',
+    title: 'Server-Side Meta Tracking Built for Revenue',
+    plainSummary:
+      'Goes beyond a basic website pixel so ad blockers don’t blind your campaigns and Meta learns to find real buyers, not cheap clicks.',
+    bullets: [
+      'Remembers which ad, channel, or AI search engine sent each visitor for 180 days — even if they come back weeks later',
+      'Sends qualified lead signals only for $500K+ decision-makers (under-$500K and job seekers never pollute Meta’s targeting)',
+      'When a deal closes ($9K / $15K / $60K), logging it in one click feeds real revenue back to Meta to find more buyers like them',
     ],
   },
   {
     num: '06',
-    title: 'Private Command Desk',
-    summary: 'One internal 5-tab operating desk for leads, recruiting, traffic attribution, and live settings.',
-    routes: [{ label: '/admin', href: '/admin' }],
-    highlights: [
-      'Unified Pipeline CRM + Recruiting + Speaking/Media/Newsletter Inquiries',
-      'First-Party Traffic Radar (SQLite visitor paths, page dwell, UTM/referrer stitching)',
-      'Live Settings tab to swap video, calendar, webhook & fire Meta CAPI Purchase events',
+    tag: 'Your Control Center',
+    title: 'Private /admin Dashboard & Traffic Radar',
+    plainSummary:
+      'One simple private hub where you can sign in with a 1-click email link anytime to see everything happening across your site.',
+    bullets: [
+      'Every Advisory lead, Recruiting match, Speaking request, Brand Sponsor inquiry, and Newsletter subscriber organized in one place',
+      'Live Traffic Radar showing what companies and pages are getting attention and which link brought each lead in',
+      'Built-in Settings tab to swap videos, update your booking link, or inspect campaign data anytime without touching code',
     ],
+    routes: [{ label: '/admin', href: '/admin' }],
   },
 ];
 
 const FUNNEL_STEPS = [
   {
     step: '01',
-    title: 'Traffic + Capture',
-    sub: 'Meta Ads, LinkedIn & 406.5K Organic',
-    detail: '180-day server-side first & last-touch cookies lock in UTM, fbclid, and AI/search referrers before Safari clears them.',
+    title: 'Click & Remember',
+    sub: 'Ads, LinkedIn & 406.5K Organic',
+    detail:
+      'When someone clicks an ad, LinkedIn post, or IG link, the site remembers where they came from for 180 days — even across repeat visits.',
   },
   {
     step: '02',
-    title: 'ARR & Role Gate',
+    title: 'Quick Fit Filter',
     sub: 'scottleese.com/audit',
-    detail: '2-step executive filter checks role & ARR. Only $500K+ Founders, CEOs, CROs & VPs unlock the calendar and fire Meta QualifiedLead.',
+    detail:
+      'A fast 2-step form asks role and revenue. Only $500K+ Founders, CEOs, CROs & VPs see your calendar.',
   },
   {
     step: '03',
-    title: 'Inline Booking',
-    sub: 'Cal.com + Webhook',
-    detail: 'Booked calls auto-log in /admin, ping email/Slack instantly, redirect to /audit/confirmed, and send deduplicated Meta Schedule.',
+    title: 'Book Right On Page',
+    sub: 'Cal.com + Instant Alert',
+    detail:
+      'Qualified executives pick a 20-minute slot right on the page, land on a client-proof prep screen, and trigger an instant email alert.',
   },
   {
     step: '04',
-    title: 'Automated Follow-Up',
-    sub: 'Native Resend Sequences',
-    detail: 'Unbooked $500K+ leads get 5 plain-text notes in Scott’s voice over 14 days (plus Day 45/60). Auto-cancels the second they book.',
+    title: 'Automatic Follow-Up',
+    sub: 'Plain-Text Resend Emails',
+    detail:
+      'If they leave without booking, 5 short notes in your voice follow up over 14 days (plus Day 45/60) and stop the instant they book.',
   },
   {
     step: '05',
-    title: 'Closed-Loop CAPI',
-    sub: 'Offline Revenue Feedback',
-    detail: 'Marking a deal Closed Won ($9K / $15K / $60K) sends real revenue back to Meta so the algorithm hunts more $1M–$25M buyers.',
+    title: 'Feed Wins Back',
+    sub: 'Smarter Ad Targeting',
+    detail:
+      'Marking a client Closed Won in /admin sends that real deal value back to Meta so ads get sharper every month.',
   },
 ];
 
@@ -149,7 +156,8 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-13',
     lane: 'Cold Acquisition',
     title: 'DataFlik $2M → $6.9M Photo Proof',
-    angle: 'Real executive room photo of Scott paired with verified client outcomes (DataFlik, Highway, FiveStars) leading straight to /audit.',
+    angle:
+      'Real executive room photo of Scott paired with verified client outcomes (DataFlik, Highway, FiveStars) leading straight to /audit.',
     image: '/images/ads/ad-13-scott-portrait-dataflik-proof-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-13-scott-portrait-dataflik-proof-story-9x16.png?v=2',
     destination: '/audit',
@@ -158,7 +166,8 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-05',
     lane: 'Cold Acquisition',
     title: 'Field Note: Process Before Quota',
-    angle: 'Calls out the exact $2M–$10M founder wall: premature VP hires, broken CRM stages, and advisors who hand over decks.',
+    angle:
+      'Calls out the exact $2M–$10M founder wall: premature VP hires, broken CRM stages, and advisors who hand over decks.',
     image: '/images/ads/ad-05-notes-process-before-quota-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-05-notes-process-before-quota-story-9x16.png?v=2',
     destination: '/audit?angle=playbook',
@@ -167,7 +176,8 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-07',
     lane: 'Cold Acquisition',
     title: 'Verified Operating Track Record',
-    angle: 'Separates 6x in-house VP runs (Main Street Hub, OutboundEngine, Qualia) and FiveStars $317M exit from career consultants.',
+    angle:
+      'Separates 6x in-house VP runs (Main Street Hub, OutboundEngine, Qualia) and FiveStars $317M exit from career consultants.',
     image: '/images/ads/ad-07-track-record-ledger-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-07-track-record-ledger-story-9x16.png?v=2',
     destination: '/audit?angle=track-record',
@@ -176,7 +186,8 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-10',
     lane: 'Warm Retargeting',
     title: '4.8/5 Verified G2 Proof',
-    angle: 'Follows site visitors with independent third-party founder quotes on speed, repeatable sales process, and recruiting rolodex.',
+    angle:
+      'Follows site visitors with independent third-party founder quotes on speed, repeatable sales process, and recruiting rolodex.',
     image: '/images/ads/ad-10-g2-verified-reviews-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-10-g2-verified-reviews-story-9x16.png?v=2',
     destination: '/audit',
@@ -185,7 +196,8 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-12',
     lane: 'Cold Acquisition',
     title: 'For Newly Hired VPs & CROs',
-    angle: 'Speaks directly to VPs of Sales handed a 90-day board number with a messy CRM and zero documented process.',
+    angle:
+      'Speaks directly to VPs of Sales handed a 90-day board number with a messy CRM and zero documented process.',
     image: '/images/ads/ad-12-vp-sales-building-plane-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-12-vp-sales-building-plane-story-9x16.png?v=2',
     destination: '/audit?angle=vp-leader',
@@ -194,7 +206,8 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-06',
     lane: 'Cold Acquisition',
     title: 'Why Your First VP of Sales Failed',
-    angle: 'Blunt operator truth on why hiring a “VP of Spreadsheets” before documenting the playbook burns 12 months of runway.',
+    angle:
+      'Blunt operator truth on why hiring a “VP of Spreadsheets” before documenting the playbook burns 12 months of runway.',
     image: '/images/ads/ad-06-linkedin-vp-hire-post-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-06-linkedin-vp-hire-post-story-9x16.png?v=2',
     destination: '/audit',
@@ -203,7 +216,8 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-02',
     lane: 'Warm Retargeting',
     title: 'Matt Curl · $317M FiveStars Exit',
-    angle: 'Direct quote from Apollo.io COO Matt Curl on Scott’s 6-month hands-on transformation ahead of FiveStars’ $317M acquisition.',
+    angle:
+      'Direct quote from Apollo.io COO Matt Curl on Scott’s 6-month hands-on transformation ahead of FiveStars’ $317M acquisition.',
     image: '/images/ads/ad-02-matt-curl-proof-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-02-matt-curl-proof-story-9x16.png?v=2',
     destination: '/audit',
@@ -212,88 +226,19 @@ const AD_PREVIEWS: AdPreview[] = [
     id: 'ad-08',
     lane: 'Warm Retargeting',
     title: '4-Year Client Retention Proof',
-    angle: 'Warm proof highlighting Replayz IQ (4+ year client) and Fundbox CRO Basile Senesi for founders still weighing fit.',
+    angle:
+      'Warm proof highlighting Replayz IQ (4+ year client) and Fundbox CRO Basile Senesi for founders still weighing fit.',
     image: '/images/ads/ad-08-retargeting-4yr-retention-feed-1x1.png?v=2',
     storyImage: '/images/ads/ad-08-retargeting-4yr-retention-story-9x16.png?v=2',
     destination: '/audit',
   },
 ];
 
-function formatMoney(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
 export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
   const [locking, setLocking] = useState(false);
   const [previewAd, setPreviewAd] = useState<AdPreview | null>(null);
   const [previewFormat, setPreviewFormat] = useState<'feed' | 'story'>('feed');
   const [showAllAds, setShowAllAds] = useState(false);
-
-  // Interactive Partnership Split Calculator State
-  const [selectedOption, setSelectedOption] = useState<'A' | 'B'>('A');
-  const [completeDeals, setCompleteDeals] = useState(1); // $60K TCV ($10K/mo x 6)
-  const [revopsDeals, setRevopsDeals] = useState(0); // $15K TCV ($5K/mo x 3)
-  const [starterDeals, setStarterDeals] = useState(0); // $9K TCV ($3K/mo x 3)
-  const [siteInboundRevenue, setSiteInboundRevenue] = useState(0); // Recruiting / Speaking / Sponsors
-  const monthlyAdSpend = 3450;
-
-  const economics = useMemo(() => {
-    const paidAdvisoryRevenue =
-      completeDeals * 60000 + revopsDeals * 15000 + starterDeals * 9000;
-    const totalRevenue = paidAdvisoryRevenue + siteInboundRevenue;
-
-    // Option A: $0 base + 20% paid advisory/revops + 15% site-sourced inbound
-    const optARyan = Math.round(paidAdvisoryRevenue * 0.2 + siteInboundRevenue * 0.15);
-    const optAScottNet = totalRevenue - optARyan - monthlyAdSpend;
-
-    // Option B: $2,000/mo base + 12.5% paid advisory/revops + 10% site-sourced inbound
-    const optBRyan = Math.round(2000 + paidAdvisoryRevenue * 0.125 + siteInboundRevenue * 0.1);
-    const optBScottNet = totalRevenue - optBRyan - monthlyAdSpend;
-
-    const activeRyan = selectedOption === 'A' ? optARyan : optBRyan;
-    const activeScottNet = selectedOption === 'A' ? optAScottNet : optBScottNet;
-
-    const ryanPct = totalRevenue > 0 ? Math.min(100, (activeRyan / totalRevenue) * 100) : 0;
-    const adPct = totalRevenue > 0 ? Math.min(100 - ryanPct, (monthlyAdSpend / totalRevenue) * 100) : 0;
-    const scottPct = Math.max(0, 100 - ryanPct - adPct);
-
-    return {
-      paidAdvisoryRevenue,
-      totalRevenue,
-      optARyan,
-      optAScottNet,
-      optBRyan,
-      optBScottNet,
-      activeRyan,
-      activeScottNet,
-      ryanPct,
-      adPct,
-      scottPct,
-    };
-  }, [completeDeals, revopsDeals, starterDeals, siteInboundRevenue, selectedOption]);
-
-  const applyPreset = (preset: 'conservative' | 'steady' | 'flywheel') => {
-    if (preset === 'conservative') {
-      setCompleteDeals(1);
-      setRevopsDeals(0);
-      setStarterDeals(0);
-      setSiteInboundRevenue(0);
-    } else if (preset === 'steady') {
-      setCompleteDeals(1);
-      setRevopsDeals(1);
-      setStarterDeals(1);
-      setSiteInboundRevenue(15000);
-    } else {
-      setCompleteDeals(2);
-      setRevopsDeals(1);
-      setStarterDeals(0);
-      setSiteInboundRevenue(25000);
-    }
-  };
 
   const handleLock = async () => {
     setLocking(true);
@@ -319,7 +264,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             />
             <div className="min-w-0">
               <div className="text-sm font-serif font-medium tracking-tight text-[#141413] truncate">
-                Scott Leese · Partner Brief
+                Scott Leese · Platform &amp; Funnel Brief
               </div>
               <div className="text-[11px] text-[#6b665e] hidden sm:block">
                 scottleese.com · Private Overview
@@ -328,17 +273,20 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           </div>
 
           <nav className="hidden md:flex items-center gap-6 text-xs text-[#6b665e]">
-            <a href="#site" className="hover:text-[#141413] transition-colors">
-              01 Site
+            <a href="#built" className="hover:text-[#141413] transition-colors">
+              01 What We Built
             </a>
             <a href="#funnel" className="hover:text-[#141413] transition-colors">
-              02 Funnel
+              02 How It Converts
             </a>
             <a href="#ads" className="hover:text-[#141413] transition-colors">
-              03 Paid Ads
+              03 Paid Ads Plan
             </a>
-            <a href="#partnership" className="hover:text-[#141413] transition-colors font-medium text-[#141413]">
-              04 Partnership
+            <a
+              href="#next-steps"
+              className="hover:text-[#141413] transition-colors font-medium text-[#141413]"
+            >
+              04 Next Steps
             </a>
           </nav>
 
@@ -376,11 +324,14 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
               <span>Prepared for Scott Leese · By Ryan Walker</span>
             </div>
-            <h1 className="text-4xl sm:text-5xl md:text-[3.4rem] font-serif tracking-tight text-[#141413] leading-[1.08]">
-              What we built, how the funnel converts, and how we grow it together.
+            <h1 className="text-4xl sm:text-5xl md:text-[3.35rem] font-serif tracking-tight text-[#141413] leading-[1.08]">
+              What we built, how the funnel works, and options for what’s next.
             </h1>
             <p className="text-base sm:text-lg text-[#3d3a34] leading-relaxed font-normal max-w-2xl">
-              A direct breakdown of the unified <strong className="font-medium text-[#141413]">scottleese.com</strong> platform, the paid acquisition engine ready to turn on, and two simple ways to structure my cut.
+              A plain-English breakdown of everything now live under{' '}
+              <strong className="font-medium text-[#141413]">scottleese.com</strong>, the
+              automated email and paid acquisition engine behind it, and a few simple ways we can
+              work together from here.
             </p>
           </div>
 
@@ -389,13 +340,13 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             {[
               {
                 stat: '14+',
-                label: 'Live Core Pages',
+                label: 'Live Pages',
                 sub: 'Plus 153 essays, 100 podcasts & 6 case studies',
               },
               {
-                stat: '100%',
-                label: 'Owned Funnel Stack',
-                sub: 'Qualification, calendar, CRM, email & CAPI',
+                stat: '6',
+                label: 'Systems Wired In',
+                sub: 'Site, filter, email automation, calendar, tracking & CRM',
               },
               {
                 stat: '13',
@@ -405,7 +356,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               {
                 stat: '1 Deal',
                 label: 'Covers ~16 Mos Ads',
-                sub: '1 Complete ($60K) vs. ~$3.45K/mo initial spend',
+                sub: '1 Complete ($60K) vs. ~$3.45K/mo initial test',
               },
             ].map((item) => (
               <div
@@ -424,23 +375,23 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           </div>
         </section>
 
-        {/* SECTION 01: WHAT WE BUILT */}
-        <section id="site" className="scroll-mt-24 space-y-8">
+        {/* SECTION 01: PLAIN-ENGLISH BREAKDOWN OF WHAT WE BUILT */}
+        <section id="built" className="scroll-mt-24 space-y-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
-                01 · The Platform
+                01 · What We Built
               </div>
-              <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413]">
-                What we built on scottleese.com
+              <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413] text-balance">
+                The site and the 6 systems running behind it
               </h2>
             </div>
             <p className="text-sm text-[#6b665e] max-w-md">
-              One fast, unified brand and revenue engine replacing scattered sites, broken forms, and third-party link pages.
+              Not just a website refresh. Every piece needed to capture leads, follow up automatically, and turn traffic into booked calls is already built and live.
             </p>
           </div>
 
-          {/* Before vs After Strip */}
+          {/* Before vs Built Now */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-[#f0eee6] rounded-xl border border-[#141413]/[0.08] p-6 space-y-3">
               <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
@@ -449,141 +400,143 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               <ul className="space-y-2 text-sm text-[#3d3a34]">
                 <li className="flex gap-2.5">
                   <span className="text-[#9f1239] font-semibold">×</span>
-                  <span>Split across 5+ properties with broken contact and event checkout forms.</span>
+                  <span>Split across 5+ separate sites with broken contact and event forms.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-[#9f1239] font-semibold">×</span>
-                  <span>Basic Linktree sending 227K IG followers off-domain with zero lead capture.</span>
+                  <span>Basic Linktree sending 227K IG followers off-site with zero lead capture.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-[#9f1239] font-semibold">×</span>
-                  <span>Zero Meta Pixel, zero server-side attribution, zero automated follow-up.</span>
+                  <span>No automated follow-up emails, no calendar filter, and no ad tracking.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-[#9f1239] font-semibold">×</span>
-                  <span>No single view of incoming advisory, recruiting, speaking, or sponsor inquiries.</span>
+                  <span>No single place to see incoming advisory, recruiting, speaking, or sponsor deals.</span>
                 </li>
               </ul>
             </div>
 
             <div className="bg-white rounded-xl border border-[#141413]/[0.12] p-6 space-y-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
               <div className="text-xs font-semibold uppercase tracking-[0.1em] text-emerald-800">
-                Built &amp; Live Now
+                Live on scottleese.com Now
               </div>
               <ul className="space-y-2 text-sm text-[#141413]">
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold">✓</span>
-                  <span>Unified Next.js platform on Railway with persistent database &amp; 30+ legacy 301 redirects.</span>
+                  <span>One fast, unified brand site consolidating every revenue line in your voice.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold">✓</span>
-                  <span>Branded /links + /talent Recruiting portal keeping 100% of traffic on scottleese.com.</span>
+                  <span>Branded /links hub and Recruiting portal keeping all social traffic on your domain.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold">✓</span>
-                  <span>Full paid funnel (/audit), Cal.com booking, Resend email automation &amp; Meta CAPI wired.</span>
+                  <span>Authenticated Resend email automation, live Cal.com booking, and server-side ad tracking.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold">✓</span>
-                  <span>Private 5-tab /admin desk tracking every lead, visitor path, and closed deal in one place.</span>
+                  <span>Private /admin dashboard tracking every lead, call, and traffic source in one view.</span>
                 </li>
               </ul>
             </div>
           </div>
 
-          {/* 6 Live Modules Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {SITE_MODULES.map((mod) => (
+          {/* 6 Plain-English Systems Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {SYSTEMS_BUILT.map((sys) => (
               <div
-                key={mod.num}
-                className="bg-white rounded-xl border border-[#141413]/[0.09] p-5 flex flex-col justify-between gap-4"
+                key={sys.num}
+                className="bg-white rounded-xl border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono text-[#6b665e]">{mod.num}</span>
+                    <span className="text-xs font-mono text-[#6b665e]">
+                      {sys.num} · {sys.tag}
+                    </span>
                     <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-950/[0.06] text-emerald-800">
                       Live
                     </span>
                   </div>
                   <div>
                     <h3 className="text-xl font-serif text-[#141413] tracking-tight">
-                      {mod.title}
+                      {sys.title}
                     </h3>
                     <p className="text-xs text-[#6b665e] mt-1 leading-relaxed">
-                      {mod.summary}
+                      {sys.plainSummary}
                     </p>
                   </div>
-                  <ul className="space-y-1.5 text-xs text-[#3d3a34] pt-1">
-                    {mod.highlights.map((h) => (
-                      <li key={h} className="flex gap-2 leading-snug">
+                  <ul className="space-y-2 text-xs text-[#3d3a34] pt-1">
+                    {sys.bullets.map((b) => (
+                      <li key={b} className="flex gap-2 leading-relaxed">
                         <span className="text-[#6b665e] shrink-0">·</span>
-                        <span>{h}</span>
+                        <span>{b}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[#141413]/[0.07]">
-                  {mod.routes.map((r) => (
-                    <a
-                      key={r.href}
-                      href={r.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-mono px-2 py-1 rounded bg-[#faf9f5] hover:bg-[#f0eee6] border border-[#141413]/10 text-[#141413] transition-colors"
-                    >
-                      {r.label} ↗
-                    </a>
-                  ))}
-                </div>
+                {sys.routes && sys.routes.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[#141413]/[0.07]">
+                    {sys.routes.map((r) => (
+                      <a
+                        key={r.href}
+                        href={r.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-mono px-2 py-1 rounded bg-[#faf9f5] hover:bg-[#f0eee6] border border-[#141413]/10 text-[#141413] transition-colors"
+                      >
+                        {r.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </section>
 
-        {/* SECTION 02: VISUAL FUNNEL ARCHITECTURE */}
+        {/* SECTION 02: VISUAL FUNNEL FLOW */}
         <section id="funnel" className="scroll-mt-24 space-y-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
-                02 · The Funnel
+                02 · How It Converts
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413] text-balance">
-                How a click becomes a signed retainer
+                How a click becomes a signed client
               </h2>
             </div>
             <p className="text-sm text-[#6b665e] max-w-md">
-              Built to protect Scott’s calendar, eliminate manual follow-up, and train Meta’s algorithm on real revenue instead of cheap leads.
+              Designed to keep bad-fit calls off your calendar, follow up automatically when busy founders drop off, and teach Meta who actually buys.
             </p>
           </div>
 
-          {/* 5-Stage Connected Flow Diagram */}
-          <div className="relative">
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-              {FUNNEL_STEPS.map((item, idx) => (
-                <div key={item.step} className="relative flex flex-col">
-                  <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-mono font-semibold text-[#6b665e]">
-                          STEP {item.step}
-                        </span>
-                        {idx < FUNNEL_STEPS.length - 1 && (
-                          <span className="hidden md:inline text-[#6b665e] text-xs">→</span>
-                        )}
-                      </div>
-                      <h3 className="text-lg font-serif text-[#141413] leading-snug">
-                        {item.title}
-                      </h3>
-                      <div className="text-[11px] font-medium text-[#6b665e] pb-1 border-b border-[#141413]/[0.07]">
-                        {item.sub}
-                      </div>
+          {/* 5-Stage Connected Flow */}
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+            {FUNNEL_STEPS.map((item, idx) => (
+              <div key={item.step} className="relative flex flex-col">
+                <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-mono font-semibold text-[#6b665e]">
+                        STEP {item.step}
+                      </span>
+                      {idx < FUNNEL_STEPS.length - 1 && (
+                        <span className="hidden md:inline text-[#6b665e] text-xs">→</span>
+                      )}
                     </div>
-                    <p className="text-xs text-[#3d3a34] leading-relaxed">{item.detail}</p>
+                    <h3 className="text-lg font-serif text-[#141413] leading-snug">
+                      {item.title}
+                    </h3>
+                    <div className="text-[11px] font-medium text-[#6b665e] pb-1 border-b border-[#141413]/[0.07]">
+                      {item.sub}
+                    </div>
                   </div>
+                  <p className="text-xs text-[#3d3a34] leading-relaxed">{item.detail}</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
 
           {/* Smart Lead Qualification Split Visual */}
@@ -591,45 +544,52 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#141413]/[0.08] pb-4">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-                  Automatic Gate Logic on /audit
+                  Built-In Calendar Protection on /audit
                 </div>
                 <h3 className="text-xl font-serif text-[#141413] mt-0.5">
-                  Every lead routes cleanly without clogging Scott’s calendar
+                  Right-fit executives get your calendar. Everyone else routes cleanly.
                 </h3>
               </div>
-              <span className="text-xs text-[#6b665e] font-mono">POST /api/audit</span>
+              <a
+                href="/audit"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-mono text-[#141413] hover:underline underline-offset-4 print:hidden"
+              >
+                Preview /audit ↗
+              </a>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="rounded-lg bg-[#141413] text-[#faf9f5] p-5 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-[0.08em] text-emerald-300">
-                    Qualified Track · $500K+ ARR Executives
+                    Qualified · $500K+ Executives
                   </span>
                   <span className="text-[11px] font-mono text-[#faf9f5]/60">Calendar Unlocked</span>
                 </div>
                 <ul className="space-y-2 text-xs text-[#faf9f5]/85 leading-relaxed">
                   <li>· Founders, CEOs, CROs &amp; VPs of Sales at $500K–$25M+ ARR</li>
-                  <li>· Unlocks inline Cal.com 20-min booking immediately on-page</li>
-                  <li>· Fires deduplicated Meta <code className="text-[#faf9f5]">Lead</code> + <code className="text-[#faf9f5]">QualifiedLead</code> ($3K–$10K weighted)</li>
-                  <li>· Instant alert ping + 5-email abandoned-booking recovery (auto-cancels on booking)</li>
-                  <li>· Once booked: instant prep email + T-3h day-of reminder for 75–80%+ show rate</li>
+                  <li>· Unlocks your 20-minute Cal.com calendar right on the page</li>
+                  <li>· Sends qualified signal to Meta so ads keep hunting more buyers like them</li>
+                  <li>· Instant email alert + 5 plain-text follow-ups if they don’t book immediately</li>
+                  <li>· Once booked: auto-cancels follow-ups and sends prep note + 3-hour reminder</li>
                 </ul>
               </div>
 
               <div className="rounded-lg bg-[#f0eee6] text-[#141413] p-5 space-y-3 border border-[#141413]/[0.08]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6b665e]">
-                    Filtered Track · &lt;$500K ARR &amp; Job Seekers
+                    Filtered · Under $500K &amp; Job Seekers
                   </span>
                   <span className="text-[11px] font-mono text-[#6b665e]">Calendar Protected</span>
                 </div>
                 <ul className="space-y-2 text-xs text-[#3d3a34] leading-relaxed">
                   <li>· Early-stage founders (&lt;$500K) and individual reps looking for roles</li>
-                  <li>· Calendar stays hidden; routed cleanly to books, newsletter, or /talent Recruiting</li>
-                  <li>· Fires <code className="text-[#141413]">EarlyStageLead</code> ($0) ONLY so Meta never chases low-fit traffic</li>
-                  <li>· Automatically enrolled in long-term email nurture until they grow past $500K</li>
-                  <li>· Still logged cleanly under the Filtered tab inside /admin for visibility</li>
+                  <li>· Calendar stays hidden; routed cleanly to books, essays, or /talent Recruiting</li>
+                  <li>· Kept completely separate from Meta’s optimization so ad spend isn’t wasted</li>
+                  <li>· Enrolled in long-term email nurture so they come back when they pass $500K</li>
+                  <li>· Still logged neatly inside /admin under the Filtered tab for full visibility</li>
                 </ul>
               </div>
             </div>
@@ -641,24 +601,40 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
-                03 · Paid Acquisition Plan
+                03 · Paid Ads Plan
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413] text-balance">
                 Built, verified, and ready to launch
               </h2>
             </div>
             <p className="text-sm text-[#6b665e] max-w-md">
-              Isolated Meta ad infrastructure is already configured. Campaigns are staged PAUSED so nothing spends until Scott approves.
+              Everything is staged in an isolated Scott Leese Consulting ad account — strictly paused so not a dollar spends until you give the green light.
             </p>
           </div>
 
           {/* Infrastructure Status Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
-              { label: 'Meta Business Portfolio', detail: 'Isolated Scott Leese Consulting portfolio + Page', status: 'Live' },
-              { label: 'Domain + Direct CAPI', detail: 'scottleese.com verified · Pixel + Server CAPI wired', status: 'Live' },
-              { label: 'Custom Audiences', detail: '4 live retargeting pools (30d–365d)', status: 'Live' },
-              { label: 'Draft Campaigns', detail: 'Cold ($100/d) + Warm ($15–$25/d) staged', status: 'Paused · Ready' },
+              {
+                label: 'Meta Business Account',
+                detail: 'Isolated Scott Leese Consulting portfolio + Page',
+                status: 'Live',
+              },
+              {
+                label: 'Domain & Server Tracking',
+                detail: 'scottleese.com verified · Pixel + server tracking live',
+                status: 'Live',
+              },
+              {
+                label: 'Retargeting Audiences',
+                detail: '4 warm visitor & engagement pools active (30d–365d)',
+                status: 'Live',
+              },
+              {
+                label: 'Launch Campaigns',
+                detail: 'Cold ($100/d) + Warm ($15–$25/d) staged',
+                status: 'Paused · Ready',
+              },
             ].map((item) => (
               <div
                 key={item.label}
@@ -692,10 +668,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               </div>
               <h3 className="text-xl font-serif text-[#141413]">Meta Cold Acquisition</h3>
               <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Broad US/CA/UK/AU reach letting blunt, ICP-specific creative filter for $1M–$25M founders, CEOs, and VPs of Sales. Optimized strictly on $500K+ <code className="font-mono text-[#141413]">Lead</code> events.
+                Broad US/CA/UK/AU reach where blunt, operator-first creative filters directly for $1M–$25M founders, CEOs, and VPs of Sales. Optimized strictly on $500K+ leads.
               </p>
               <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
-                Destination: <span className="font-mono text-[#141413]">/audit</span> (1:1 angle matching)
+                Sends clicks straight to <span className="font-mono text-[#141413]">/audit</span>
               </div>
             </div>
 
@@ -708,10 +684,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               </div>
               <h3 className="text-xl font-serif text-[#141413]">Meta Warm Retargeting</h3>
               <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Stays in front of site visitors, /audit non-bookers, and Scott’s 227K IG engagers (once linked) with G2 4.8/5 reviews and 5 captioned client clips cut from existing YouTube videos.
+                Follows site visitors, /audit non-bookers, and your 227K IG engagers (once linked) with G2 4.8/5 proof and 5 captioned client video clips already cut from your existing YouTube testimonials.
               </p>
               <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
-                Zero new filming needed · DataFlik, Highway, Constrafor, Qued, RSI
+                DataFlik, Highway, Constrafor, Qued &amp; RSI — zero filming needed
               </div>
             </div>
 
@@ -724,10 +700,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               </div>
               <h3 className="text-xl font-serif text-[#141413]">LinkedIn Thought Leader Ads</h3>
               <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Boost Scott’s best personal LinkedIn posts surgically to 11–200 employee SaaS CEOs &amp; CROs. Every click hits /audit, gets pixeled, and enters cheap Meta retargeting automatically.
+                Boost your best personal LinkedIn posts surgically to 11–200 employee SaaS CEOs &amp; CROs. Every click lands on /audit and automatically enters cheap Meta retargeting.
               </p>
               <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
-                Turns 134K LinkedIn authority into an omnichannel loop
+                Turns 134K LinkedIn authority into a repeatable ad loop
               </div>
             </div>
           </div>
@@ -740,7 +716,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   Refreshed launch creatives ({showAllAds ? '8' : '4'} of 8 static concepts + 5 video clips)
                 </h3>
                 <p className="text-xs text-[#6b665e] mt-0.5">
-                  Matched to scottleese.com’s Newsreader + Inter warm-paper &amp; obsidian system. Click any card to inspect Feed &amp; Story formats.
+                  Clean editorial style matching scottleese.com. Click any card to inspect both Feed (1:1) and Story (9:16) formats.
                 </p>
               </div>
               <button
@@ -809,15 +785,15 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               <div>
                 <div className="text-xs text-[#faf9f5]/60">01 · Monthly Spend</div>
                 <div className="text-2xl sm:text-3xl font-serif mt-1 tabular-nums">$3,450</div>
-                <div className="text-xs text-[#faf9f5]/65 mt-1">Paid directly to Meta on Scott’s card</div>
+                <div className="text-xs text-[#faf9f5]/65 mt-1">Paid directly to Meta on your card</div>
               </div>
               <div>
                 <div className="text-xs text-[#faf9f5]/60">02 · $500K+ Leads</div>
                 <div className="text-2xl sm:text-3xl font-serif mt-1 tabular-nums">17–30</div>
-                <div className="text-xs text-[#faf9f5]/65 mt-1">Target $110–$180 qualified CPL</div>
+                <div className="text-xs text-[#faf9f5]/65 mt-1">Target $110–$180 per qualified lead</div>
               </div>
               <div>
-                <div className="text-xs text-[#faf9f5]/60">03 · Booked &amp; Showed</div>
+                <div className="text-xs text-[#faf9f5]/60">03 · Booked Calls</div>
                 <div className="text-2xl sm:text-3xl font-serif mt-1 tabular-nums">5–10 calls</div>
                 <div className="text-xs text-[#faf9f5]/65 mt-1">25–35% book rate · 75–80% show</div>
               </div>
@@ -827,24 +803,24 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   1–2 / mo
                 </div>
                 <div className="text-xs text-[#faf9f5]/75 mt-1">
-                  1 Complete ($60K) = 17× TCV return
+                  1 Complete ($60K) = ~17× return
                 </div>
               </div>
             </div>
 
             <div className="rounded-lg bg-[#faf9f5]/[0.07] border border-[#faf9f5]/12 px-4 py-3 text-xs text-[#faf9f5]/85 leading-relaxed">
-              <strong className="text-[#faf9f5]">Bottom line:</strong> One signed Complete client ($10K/mo × 6 months = $60K) delivers nearly 3× cash-on-cash in Month 1 alone and covers over a full year of ad spend. Every Starter ($9K) or Dedicated RevOps ($15K) retainer is pure upside.
+              <strong className="text-[#faf9f5]">Bottom line:</strong> One signed Complete client ($10K/mo × 6 months = $60K) nearly triples monthly ad spend in Month 1 alone and covers over a full year of testing. Starter ($9K) and Dedicated RevOps ($15K) deals stack on top.
             </div>
           </div>
 
-          {/* What's Actually Left for Scott to Flip the Switch */}
+          {/* All We Need From Scott */}
           <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-                All We Need From Scott to Flip Ads On
+                All We Need From You to Flip Ads On
               </div>
               <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-emerald-950/[0.06] text-emerald-800 self-start sm:self-auto">
-                DNS, Cal.com &amp; Email Automation Already Live
+                Domain, Email DNS &amp; Cal.com Already Done
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -853,7 +829,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   1. 2-Min Screen Share: Link @thescottleese IG + Billing Card
                 </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  Connect Instagram (227K) to the Meta Business Portfolio so ads run under Scott’s real identity, and add Scott’s billing card to the Meta Ad Account so media bills direct with zero markup.
+                  Connect Instagram (227K) to the Meta Business Account so ads run under your real profile, and add your card directly to Meta so media bills straight to you with zero markup.
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
@@ -861,521 +837,131 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   2. Optional 15-Min Zoom (Not Required to Launch)
                 </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  We can launch Day 1 using our 8 refreshed static creatives + 5 captioned YouTube client clips already cut and ready. Optionally record 3 raw 60-second operator clips whenever you have 15 minutes.
+                  We can launch Day 1 using our 8 refreshed static creatives + 5 captioned YouTube client clips already cut and ready. Whenever you have 15 minutes, we can record 3 quick raw 60-second clips to layer in.
                 </p>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SECTION 04: PROPOSED PARTNERSHIP & CUT */}
-        <section id="partnership" className="scroll-mt-24 space-y-8">
+        {/* SECTION 04: OPTIONS FOR NEXT STEPS (MODEL-FIRST, NO HARD PRICES) */}
+        <section id="next-steps" className="scroll-mt-24 space-y-8 pb-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
-                04 · Proposed Partnership &amp; Cut
+                04 · Options for Next Steps
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413] text-balance">
-                Two ways to structure my cut
+                Three simple ways we can run this together
               </h2>
             </div>
             <p className="text-sm text-[#6b665e] max-w-md">
-              Zero upfront build bill for everything already shipped. Pick pure performance or a lower revenue share with a small monthly base.
+              Everything above is already built with zero upfront bill. Pick whichever model makes the most sense for you and we’ll dial in exact numbers live on a quick call.
             </p>
           </div>
 
-          {/* 3 Foundational Deal Principles */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {[
-              {
-                title: '$0 Upfront Build Fee',
-                text: 'The full scottleese.com rebuild, /audit funnel, /admin CRM, email sequences, and 13 ad concepts are already built at $0 upfront.',
-              },
-              {
-                title: 'Zero Ad Spend Markup',
-                text: 'Scott pays Meta (and LinkedIn, if added) directly on his card. Every ad dollar goes straight into media.',
-              },
-              {
-                title: 'Paid on Cash Collected',
-                text: 'Invoiced monthly strictly on cash that clears, backed by shared UTM + CRM attribution right inside /admin.',
-              },
-            ].map((p) => (
-              <div
-                key={p.title}
-                className="bg-[#f0eee6] rounded-xl border border-[#141413]/[0.08] p-4 space-y-1"
-              >
-                <div className="text-xs font-semibold text-[#141413]">{p.title}</div>
-                <p className="text-xs text-[#3d3a34] leading-relaxed">{p.text}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Side-by-Side Option A vs Option B Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {/* Option A */}
-            <div
-              onClick={() => setSelectedOption('A')}
-              className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all cursor-pointer ${
-                selectedOption === 'A'
-                  ? 'bg-[#141413] text-[#faf9f5] ring-2 ring-[#141413]'
-                  : 'bg-white text-[#141413] border border-[#141413]/[0.12] hover:border-[#141413]/35'
-              }`}
-            >
-              <div className="space-y-5">
+          {/* 3 Clean Model Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Model 1 */}
+            <div className="bg-[#141413] text-[#faf9f5] rounded-2xl p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`text-xs font-mono uppercase tracking-[0.1em] ${
-                      selectedOption === 'A' ? 'text-[#faf9f5]/70' : 'text-[#6b665e]'
-                    }`}
-                  >
-                    Option A · Pure Performance
-                  </span>
-                  <span
-                    className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
-                      selectedOption === 'A'
-                        ? 'bg-[#faf9f5] text-[#141413]'
-                        : 'bg-[#f0eee6] text-[#141413]'
-                    }`}
-                  >
-                    Recommended · $0 Base
+                  <span className="text-xs font-mono text-[#faf9f5]/65">OPTION 01</span>
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#faf9f5] text-[#141413]">
+                    Zero Fixed Overhead
                   </span>
                 </div>
-
-                <div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-4xl sm:text-5xl font-serif tabular-nums">$0</span>
-                    <span
-                      className={`text-sm ${
-                        selectedOption === 'A' ? 'text-[#faf9f5]/70' : 'text-[#6b665e]'
-                      }`}
-                    >
-                      / month base retainer
-                    </span>
-                  </div>
-                  <p
-                    className={`text-xs mt-2 leading-relaxed ${
-                      selectedOption === 'A' ? 'text-[#faf9f5]/75' : 'text-[#6b665e]'
-                    }`}
-                  >
-                    Zero fixed overhead while scaling. Ryan only gets paid when attributed revenue closes and collects.
-                  </p>
-                </div>
-
-                <div
-                  className={`space-y-3 pt-4 border-t ${
-                    selectedOption === 'A' ? 'border-[#faf9f5]/15' : 'border-[#141413]/[0.09]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="text-sm font-medium">Paid Ads / Funnel Advisory &amp; RevOps</div>
-                      <div
-                        className={`text-xs mt-0.5 ${
-                          selectedOption === 'A' ? 'text-[#faf9f5]/65' : 'text-[#6b665e]'
-                        }`}
-                      >
-                        Starter ($3K), RevOps ($5K), Complete ($10K/mo) · Initial term (10% on renewals while active)
-                      </div>
-                    </div>
-                    <div className="text-2xl font-serif tabular-nums shrink-0">20%</div>
-                  </div>
-
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="text-sm font-medium">Site-Sourced Recruiting, Speaking &amp; Sponsors</div>
-                      <div
-                        className={`text-xs mt-0.5 ${
-                          selectedOption === 'A' ? 'text-[#faf9f5]/65' : 'text-[#6b665e]'
-                        }`}
-                      >
-                        Net-new deals initiated via /talent, /speaking, /media, or paid funnel
-                      </div>
-                    </div>
-                    <div className="text-2xl font-serif tabular-nums shrink-0">15%</div>
-                  </div>
-                </div>
+                <h3 className="text-2xl font-serif tracking-tight">Pure Performance</h3>
+                <p className="text-xs text-[#faf9f5]/80 leading-relaxed">
+                  No monthly retainer. You pay Meta directly for ad spend, and I manage the campaigns, fresh creatives, email sequences, site updates, and tracking in exchange for a straightforward revenue share on closed deals generated by the ads and site.
+                </p>
               </div>
-
-              <div
-                className={`pt-4 border-t text-xs flex items-center justify-between ${
-                  selectedOption === 'A'
-                    ? 'border-[#faf9f5]/15 text-[#faf9f5]/80'
-                    : 'border-[#141413]/[0.09] text-[#6b665e]'
-                }`}
-              >
-                <span>Example: 1 Complete ($60K) → $12K Ryan / $48K Scott</span>
-                <span className="font-medium">
-                  {selectedOption === 'A' ? 'Selected ✓' : 'Compare →'}
-                </span>
+              <div className="pt-4 border-t border-[#faf9f5]/15 text-xs text-[#faf9f5]/75">
+                Best if you want zero monthly agency burn and 100% alignment on closed cash.
               </div>
             </div>
 
-            {/* Option B */}
-            <div
-              onClick={() => setSelectedOption('B')}
-              className={`rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6 transition-all cursor-pointer ${
-                selectedOption === 'B'
-                  ? 'bg-[#141413] text-[#faf9f5] ring-2 ring-[#141413]'
-                  : 'bg-white text-[#141413] border border-[#141413]/[0.12] hover:border-[#141413]/35'
-              }`}
-            >
-              <div className="space-y-5">
+            {/* Model 2 */}
+            <div className="bg-white text-[#141413] rounded-2xl border border-[#141413]/[0.12] p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`text-xs font-mono uppercase tracking-[0.1em] ${
-                      selectedOption === 'B' ? 'text-[#faf9f5]/70' : 'text-[#6b665e]'
-                    }`}
-                  >
-                    Option B · Hybrid Partner
-                  </span>
-                  <span
-                    className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
-                      selectedOption === 'B'
-                        ? 'bg-[#faf9f5] text-[#141413]'
-                        : 'bg-[#f0eee6] text-[#141413]'
-                    }`}
-                  >
-                    Lower Cut at Scale
+                  <span className="text-xs font-mono text-[#6b665e]">OPTION 02</span>
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#f0eee6] text-[#141413]">
+                    More Upside at Scale
                   </span>
                 </div>
-
-                <div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-4xl sm:text-5xl font-serif tabular-nums">$2,000</span>
-                    <span
-                      className={`text-sm ${
-                        selectedOption === 'B' ? 'text-[#faf9f5]/70' : 'text-[#6b665e]'
-                      }`}
-                    >
-                      / month operating retainer
-                    </span>
-                  </div>
-                  <p
-                    className={`text-xs mt-2 leading-relaxed ${
-                      selectedOption === 'B' ? 'text-[#faf9f5]/75' : 'text-[#6b665e]'
-                    }`}
-                  >
-                    Covers ongoing site updates, ad ops, creative testing, email/CRM maintenance, and lowers Ryan’s revenue share.
-                  </p>
-                </div>
-
-                <div
-                  className={`space-y-3 pt-4 border-t ${
-                    selectedOption === 'B' ? 'border-[#faf9f5]/15' : 'border-[#141413]/[0.09]'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="text-sm font-medium">Paid Ads / Funnel Advisory &amp; RevOps</div>
-                      <div
-                        className={`text-xs mt-0.5 ${
-                          selectedOption === 'B' ? 'text-[#faf9f5]/65' : 'text-[#6b665e]'
-                        }`}
-                      >
-                        Starter ($3K), RevOps ($5K), Complete ($10K/mo) · Initial term (7.5% on renewals while active)
-                      </div>
-                    </div>
-                    <div className="text-2xl font-serif tabular-nums shrink-0">12.5%</div>
-                  </div>
-
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <div className="text-sm font-medium">Site-Sourced Recruiting, Speaking &amp; Sponsors</div>
-                      <div
-                        className={`text-xs mt-0.5 ${
-                          selectedOption === 'B' ? 'text-[#faf9f5]/65' : 'text-[#6b665e]'
-                        }`}
-                      >
-                        Net-new deals initiated via /talent, /speaking, /media, or paid funnel
-                      </div>
-                    </div>
-                    <div className="text-2xl font-serif tabular-nums shrink-0">10%</div>
-                  </div>
-                </div>
+                <h3 className="text-2xl font-serif tracking-tight">Hybrid Partner</h3>
+                <p className="text-xs text-[#3d3a34] leading-relaxed">
+                  A light monthly operating base covering ongoing site updates, ad ops, creative refreshes, and funnel management — paired with a smaller revenue share on closed deals attributed to the ads and site.
+                </p>
               </div>
+              <div className="pt-4 border-t border-[#141413]/[0.09] text-xs text-[#6b665e]">
+                Best if we expect steady volume and you want to keep a larger share of each close.
+              </div>
+            </div>
 
-              <div
-                className={`pt-4 border-t text-xs flex items-center justify-between ${
-                  selectedOption === 'B'
-                    ? 'border-[#faf9f5]/15 text-[#faf9f5]/80'
-                    : 'border-[#141413]/[0.09] text-[#6b665e]'
-                }`}
-              >
-                <span>Example: 1 Complete ($60K) → $9.5K Ryan / $50.5K Scott</span>
-                <span className="font-medium">
-                  {selectedOption === 'B' ? 'Selected ✓' : 'Compare →'}
-                </span>
+            {/* Model 3 */}
+            <div className="bg-[#f0eee6] text-[#141413] rounded-2xl border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono text-[#6b665e]">OPTION 03</span>
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-[#6b665e]">
+                    Organic First
+                  </span>
+                </div>
+                <h3 className="text-2xl font-serif tracking-tight">Run Organic, Hold Paid Ads</h3>
+                <p className="text-xs text-[#3d3a34] leading-relaxed">
+                  Keep scottleese.com live as your unified hub for Advisory, Recruiting, Speaking, Media Kit, and automated email capture across your 406.5K+ audience — and wait to turn on Meta ads whenever timing feels right.
+                </p>
+              </div>
+              <div className="pt-4 border-t border-[#141413]/[0.09] text-xs text-[#6b665e]">
+                Zero pressure — everything is already staged and ready whenever you want to flip it on.
               </div>
             </div>
           </div>
 
-          {/* Interactive Revenue Split Simulator */}
-          <div className="bg-white rounded-2xl border border-[#141413]/[0.1] p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div className="text-xs uppercase tracking-[0.12em] text-[#6b665e]">
-                  Interactive Deal Math
-                </div>
-                <h3 className="text-2xl font-serif text-[#141413] mt-0.5">
-                  See how the split looks across a single month’s closes
-                </h3>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5 print:hidden">
-                <button
-                  type="button"
-                  onClick={() => applyPreset('conservative')}
-                  className="text-xs px-3 py-1.5 rounded-md border border-[#141413]/12 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer"
-                >
-                  1 Complete
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset('steady')}
-                  className="text-xs px-3 py-1.5 rounded-md border border-[#141413]/12 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer"
-                >
-                  Steady Mix
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyPreset('flywheel')}
-                  className="text-xs px-3 py-1.5 rounded-md border border-[#141413]/12 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer"
-                >
-                  Full Flywheel
-                </button>
-              </div>
-            </div>
-
-            {/* Steppers */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              {[
-                {
-                  label: 'Complete ($60K TCV)',
-                  sub: '$10K/mo × 6 mo',
-                  value: completeDeals,
-                  dec: () => setCompleteDeals((v) => Math.max(0, v - 1)),
-                  inc: () => setCompleteDeals((v) => Math.min(6, v + 1)),
-                  display: `${completeDeals}`,
-                },
-                {
-                  label: 'RevOps ($15K TCV)',
-                  sub: '$5K/mo × 3 mo',
-                  value: revopsDeals,
-                  dec: () => setRevopsDeals((v) => Math.max(0, v - 1)),
-                  inc: () => setRevopsDeals((v) => Math.min(6, v + 1)),
-                  display: `${revopsDeals}`,
-                },
-                {
-                  label: 'Starter ($9K TCV)',
-                  sub: '$3K/mo × 3 mo',
-                  value: starterDeals,
-                  dec: () => setStarterDeals((v) => Math.max(0, v - 1)),
-                  inc: () => setStarterDeals((v) => Math.min(6, v + 1)),
-                  display: `${starterDeals}`,
-                },
-                {
-                  label: 'Site Inbound Deal',
-                  sub: 'Speaking / Recruiting / Sponsor',
-                  value: siteInboundRevenue,
-                  dec: () => setSiteInboundRevenue((v) => Math.max(0, v - 5000)),
-                  inc: () => setSiteInboundRevenue((v) => Math.min(100000, v + 5000)),
-                  display: formatMoney(siteInboundRevenue),
-                },
-              ].map((ctrl) => (
-                <div
-                  key={ctrl.label}
-                  className="rounded-xl bg-[#faf9f5] border border-[#141413]/[0.09] p-3.5 flex flex-col justify-between gap-3"
-                >
-                  <div>
-                    <div className="text-xs font-semibold text-[#141413]">{ctrl.label}</div>
-                    <div className="text-[11px] text-[#6b665e]">{ctrl.sub}</div>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={ctrl.dec}
-                      aria-label={`Decrease ${ctrl.label}`}
-                      className="w-7 h-7 rounded-md bg-white border border-[#141413]/15 hover:bg-[#f0eee6] text-sm font-medium flex items-center justify-center cursor-pointer print:hidden"
-                    >
-                      −
-                    </button>
-                    <span className="text-base font-serif font-semibold text-[#141413] tabular-nums">
-                      {ctrl.display}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={ctrl.inc}
-                      aria-label={`Increase ${ctrl.label}`}
-                      className="w-7 h-7 rounded-md bg-white border border-[#141413]/15 hover:bg-[#f0eee6] text-sm font-medium flex items-center justify-center cursor-pointer print:hidden"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Visual Proportional Bar */}
-            <div className="space-y-2.5 pt-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-[#141413]">
-                  Viewing <span className="underline underline-offset-4">Option {selectedOption}</span>{' '}
-                  ({selectedOption === 'A' ? 'Pure Performance' : 'Hybrid Partner'})
-                </span>
-                <span className="text-[#6b665e] tabular-nums">
-                  Total Attributed Contract Value: <strong className="text-[#141413]">{formatMoney(economics.totalRevenue)}</strong>
-                </span>
-              </div>
-
-              <div className="h-4 w-full rounded-full bg-[#f0eee6] overflow-hidden flex border border-[#141413]/[0.08]">
-                <div
-                  style={{ width: `${economics.scottPct}%` }}
-                  className="bg-[#141413] transition-all duration-300"
-                  title="Scott Net Retained"
-                />
-                <div
-                  style={{ width: `${economics.ryanPct}%` }}
-                  className="bg-[#8a8275] transition-all duration-300"
-                  title="Ryan Cut"
-                />
-                <div
-                  style={{ width: `${economics.adPct}%` }}
-                  className="bg-[#d6d0c4] transition-all duration-300"
-                  title="Direct Meta Ad Spend"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] p-4">
-                  <div className="flex items-center gap-2 text-xs text-[#6b665e]">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#141413]" />
-                    <span>Scott Net Retained</span>
-                  </div>
-                  <div className="text-2xl sm:text-3xl font-serif text-[#141413] mt-1 tabular-nums">
-                    {formatMoney(economics.activeScottNet)}
-                  </div>
-                  <div className="text-[11px] text-[#6b665e] mt-0.5 tabular-nums">
-                    {economics.totalRevenue > 0
-                      ? `${Math.round((economics.activeScottNet / economics.totalRevenue) * 100)}% of total after ads & cut`
-                      : 'Add a closed deal above'}
-                  </div>
-                </div>
-
-                <div className="rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] p-4">
-                  <div className="flex items-center gap-2 text-xs text-[#6b665e]">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#8a8275]" />
-                    <span>Ryan’s Total Cut (Opt. {selectedOption})</span>
-                  </div>
-                  <div className="text-2xl sm:text-3xl font-serif text-[#141413] mt-1 tabular-nums">
-                    {formatMoney(economics.activeRyan)}
-                  </div>
-                  <div className="text-[11px] text-[#6b665e] mt-0.5 tabular-nums">
-                    Option {selectedOption === 'A' ? 'B' : 'A'} would be{' '}
-                    {formatMoney(selectedOption === 'A' ? economics.optBRyan : economics.optARyan)}
-                  </div>
-                </div>
-
-                <div className="rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] p-4">
-                  <div className="flex items-center gap-2 text-xs text-[#6b665e]">
-                    <span className="w-2.5 h-2.5 rounded-sm bg-[#d6d0c4]" />
-                    <span>Direct Meta Ad Spend</span>
-                  </div>
-                  <div className="text-2xl sm:text-3xl font-serif text-[#141413] mt-1 tabular-nums">
-                    {formatMoney(monthlyAdSpend)}
-                  </div>
-                  <div className="text-[11px] text-[#6b665e] mt-0.5">
-                    1-month test budget · Paid straight to Meta
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Clean Attribution & Ownership Guardrails */}
+          {/* 4 Simple Ground Rules */}
           <div className="bg-white rounded-xl border border-[#141413]/[0.09] p-6 sm:p-7 space-y-4">
             <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-              Clear Attribution &amp; Operating Guardrails (Zero Gray Area)
+              Simple Ground Rules (Regardless of Model)
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-[#3d3a34] leading-relaxed">
               <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">1. Paid Ads &amp; Funnel Attribution</div>
+                <div className="font-semibold text-[#141413]">1. You Own Your Brand &amp; Assets</div>
                 <p>
-                  Applies to any client entering via Meta/LinkedIn ads (<code className="font-mono text-[#141413]">utm_source</code>, <code className="font-mono text-[#141413]">fbclid</code>, <code className="font-mono text-[#141413]">/audit</code>) or verified Traffic Radar session closing within 180 days.
+                  Your domain (scottleese.com — transferred to your GoDaddy), Meta Ad Account, Pixel data, and lead list belong 100% to you. I keep the hosting, DNS, and funnel plumbing running cleanly so you never have to touch tech.
                 </p>
               </div>
               <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">2. Site-Sourced Inbound Protection</div>
+                <div className="font-semibold text-[#141413]">2. Zero Ad Spend Markup</div>
                 <p>
-                  Covers net-new Recruiting, Speaking, and Brand Sponsorship deals initiated through scottleese.com. Scott’s existing personal referrals and current brand partners stay 100% Scott’s.
+                  If we run ads, your card pays Meta directly. Every dollar of media budget goes straight into reaching buyers.
                 </p>
               </div>
               <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">3. Ongoing Scope Included</div>
+                <div className="font-semibold text-[#141413]">3. Clean, Shared Attribution</div>
                 <p>
-                  Ryan runs Meta/LinkedIn campaign ops, ad creative refreshes, landing page CRO, Resend email sequences, CAPI feedback, and site updates with zero extra agency retainers.
+                  Every lead, source, and booked call is tracked openly inside /admin (sign in anytime with scott@scottleeseconsulting.com). Your personal referrals and existing relationships always stay 100% yours.
                 </p>
               </div>
               <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">4. Full Ownership &amp; Clean Exit</div>
+                <div className="font-semibold text-[#141413]">4. Quick 10-Min Call to Align</div>
                 <p>
-                  Scott owns scottleese.com, the Meta Ad Account, Pixel, domain, and lead list 100%. Either side can pause or exit with 30 days notice; active attributed terms finish out cleanly.
+                  Pick whichever direction feels right, we’ll agree on simple numbers live in 10 minutes, and if we’re flipping ads on, we link IG + billing card on a 2-minute screen share.
                 </p>
               </div>
             </div>
           </div>
-        </section>
 
-        {/* SECTION 05: NEXT STEPS */}
-        <section className="border-t border-[#141413]/[0.12] pt-10 pb-8 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-1.5">
-                Next Steps
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-serif tracking-tight text-[#141413]">
-                Three steps from brief to live pipeline
-              </h2>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[
-              {
-                num: '01',
-                title: 'Pick Option A or B',
-                detail: 'Align on the split (or tweak any detail on a quick 15-minute call) and lock in simple 1-page terms.',
-              },
-              {
-                num: '02',
-                title: 'Link IG & Add Billing Card',
-                detail: '2-minute screen share to link @thescottleese Instagram and add your card to the Meta Ad Account. DNS, Cal.com, and email automation are already live.',
-              },
-              {
-                num: '03',
-                title: 'Unpause Ads & Track Weekly',
-                detail: 'Flip Cold ($100/d) + Warm ($15/d) live and review qualified leads, booked calls, and ROI together in /admin.',
-              },
-            ].map((s) => (
-              <div
-                key={s.num}
-                className="bg-white rounded-xl border border-[#141413]/[0.1] p-5 space-y-2"
-              >
-                <span className="text-xs font-mono text-[#6b665e]">{s.num}</span>
-                <h3 className="text-lg font-serif text-[#141413]">{s.title}</h3>
-                <p className="text-xs text-[#6b665e] leading-relaxed">{s.detail}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-8 border-t border-[#141413]/[0.09] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6b665e]">
-            <span>Confidential Partner Brief · Prepared for Scott Leese by Ryan Walker</span>
+          <div className="pt-6 border-t border-[#141413]/[0.09] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6b665e]">
+            <span>Private Overview · Prepared for Scott Leese by Ryan Walker</span>
             <a
               href="/admin"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#141413] hover:underline underline-offset-4 font-medium print:hidden"
             >
-              Open Live /admin Desk →
+              Open Live /admin Dashboard →
             </a>
           </div>
         </section>

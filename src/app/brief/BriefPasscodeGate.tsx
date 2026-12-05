@@ -63,7 +63,7 @@ export default function BriefPasscodeGate() {
           Platform, Funnel &amp; Growth Brief
         </h1>
         <p className="text-sm text-[#3d3a34] leading-relaxed mb-7">
-          Prepared for Scott Leese. Enter the passcode to view the site breakdown, paid acquisition plan, and partnership terms.
+          Prepared for Scott Leese. Enter the passcode to view the plain-English breakdown of what we built, the paid ads plan, and options for next steps.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
