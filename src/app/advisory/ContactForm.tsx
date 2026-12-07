@@ -28,7 +28,7 @@ export default function ContactForm() {
   const [errorMsg, setErrorMsg] = useState("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
   const [arr, setArr] = useState("$500K – $2M ARR");
-  const [selfReportedSource, setSelfReportedSource] = useState("");
+  const [showOptionalDetails, setShowOptionalDetails] = useState(false);
   const [bookingEmbedUrl, setBookingEmbedUrl] = useState(
     process.env.NEXT_PUBLIC_BOOKING_URL || ""
   );
@@ -143,7 +143,6 @@ export default function ContactForm() {
       arr,
       interests: selectedInterests,
       message: formData.get("message"),
-      selfReportedSource: selfReportedSource || undefined,
       fax_number: formData.get("fax_number"),
       eventId,
       fbp,
@@ -223,12 +222,12 @@ export default function ContactForm() {
           </div>
           <h3 className="text-3xl md:text-4xl font-serif tracking-tight text-[#141413] mb-3">
             {showCalendar
-              ? `Thanks, ${submittedDetails?.name.split(" ")[0] || "there"} — grab 20 minutes directly.`
-              : "Thanks — we got your note."}
+              ? `Thanks, ${submittedDetails?.name.split(" ")[0] || "there"}. Grab 20 minutes directly.`
+              : "Thanks, we got your note."}
           </h3>
           <p className="text-[#3d3a34] text-base max-w-xl mx-auto mb-8">
             {showCalendar
-              ? "Your details are pre-filled below. Pick a time directly with Scott—or wait for our email reply within one business day."
+              ? "Your details are pre-filled below. Pick a time directly with Scott, or wait for our email reply within one business day."
               : "We’ll review your details and get back to you within one business day."}
           </p>
         </div>
@@ -349,45 +348,6 @@ export default function ContactForm() {
             ))}
           </select>
         </div>
-
-        <div>
-          <label htmlFor="website" className="block text-xs font-medium text-[#6b665e] mb-2">
-            Company Website (Optional)
-          </label>
-          <input
-            type="text"
-            id="website"
-            name="website"
-            className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] placeholder-[#141413]/35 focus:outline-none focus:border-[#141413] transition-colors"
-            placeholder="acmecorp.com"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="phone" className="block text-xs font-medium text-[#6b665e] mb-2">
-            Direct Phone (Optional)
-          </label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] placeholder-[#141413]/35 focus:outline-none focus:border-[#141413] transition-colors"
-            placeholder="+1 (555) 000-0000"
-          />
-        </div>
-
-        <div className="md:col-span-2">
-          <label htmlFor="linkedin" className="block text-xs font-medium text-[#6b665e] mb-2">
-            LinkedIn Profile (Optional)
-          </label>
-          <input
-            type="text"
-            id="linkedin"
-            name="linkedin"
-            className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] placeholder-[#141413]/35 focus:outline-none focus:border-[#141413] transition-colors"
-            placeholder="linkedin.com/in/yourprofile"
-          />
-        </div>
       </div>
 
       {/* Multi-select Interest Options */}
@@ -429,32 +389,8 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label className="block text-xs font-medium text-[#6b665e] mb-3">
-          How did you first find Scott? (Optional)
-        </label>
-        <div className="flex flex-wrap gap-2">
-          {["ChatGPT / AI", "Perplexity", "Google", "LinkedIn", "YouTube", "Podcast", "Referral"].map(
-            (src) => (
-              <button
-                key={src}
-                type="button"
-                onClick={() => setSelfReportedSource((prev) => (prev === src ? "" : src))}
-                className={`px-3 py-1.5 rounded-md text-xs border transition-colors cursor-pointer ${
-                  selfReportedSource === src
-                    ? "bg-[#141413] text-[#faf9f5] border-[#141413]"
-                    : "bg-[#faf9f5] text-[#3d3a34] border-[#141413]/12 hover:border-[#141413]/35"
-                }`}
-              >
-                {src}
-              </button>
-            )
-          )}
-        </div>
-      </div>
-
-      <div>
         <label htmlFor="message" className="block text-xs font-medium text-[#6b665e] mb-2">
-          Quick context (Optional — team size, CRM, or 90-day goal)
+          Quick context (Optional: team size, CRM, or 90-day goal)
         </label>
         <textarea
           id="message"
@@ -463,6 +399,60 @@ export default function ContactForm() {
           className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] placeholder-[#141413]/35 focus:outline-none focus:border-[#141413] transition-colors resize-y"
           placeholder="Tell us where you are today and what you're trying to fix in the next 90 days..."
         ></textarea>
+      </div>
+
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowOptionalDetails((v) => !v)}
+          className="text-xs text-[#6b665e] hover:text-[#141413] underline underline-offset-4 cursor-pointer"
+        >
+          {showOptionalDetails
+            ? "− Hide optional contact details"
+            : "+ Add website, LinkedIn, or phone (optional)"}
+        </button>
+        {showOptionalDetails && (
+          <div className="mt-4 pt-4 border-t border-[#141413]/[0.07] grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="website" className="block text-xs font-medium text-[#6b665e] mb-2">
+                Company Website (Optional)
+              </label>
+              <input
+                type="text"
+                id="website"
+                name="website"
+                className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] placeholder-[#141413]/35 focus:outline-none focus:border-[#141413] transition-colors"
+                placeholder="acmecorp.com"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="phone" className="block text-xs font-medium text-[#6b665e] mb-2">
+                Direct Phone (Optional)
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] placeholder-[#141413]/35 focus:outline-none focus:border-[#141413] transition-colors"
+                placeholder="+1 (555) 000-0000"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="linkedin" className="block text-xs font-medium text-[#6b665e] mb-2">
+                LinkedIn Profile (Optional)
+              </label>
+              <input
+                type="text"
+                id="linkedin"
+                name="linkedin"
+                className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] placeholder-[#141413]/35 focus:outline-none focus:border-[#141413] transition-colors"
+                placeholder="linkedin.com/in/yourprofile"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {errorMsg && <p className="text-xs text-[#9f1239]">{errorMsg}</p>}

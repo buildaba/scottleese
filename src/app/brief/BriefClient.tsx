@@ -28,9 +28,9 @@ const EMAIL_TRACKS: EmailTrack[] = [
   {
     id: 'unbooked',
     tabLabel: 'Unbooked Follow-Up',
-    count: 9,
+    count: 5,
     summary:
-      'Sent only to qualified $500K+ executives who submit /audit and leave without picking a time. Every remaining scheduled email cancels automatically the second they book.',
+      'Sent only to qualified $500K+ executives who submit /audit and leave without picking a time. Ends cleanly on Day 14, and cancels automatically the second they book.',
     emails: [
       {
         id: '1.1',
@@ -117,43 +117,7 @@ I'm still happy to spend 20 minutes walking through it with you: https://cal.com
       {
         id: '1.5',
         timing: '+14 days',
-        label: 'Email 5 · Build vs. Hire Math',
-        subject: 'the $350K math for [Company]',
-        body: `Hey [First Name],
-
-Quick numbers from watching this play out across 200+ startups.
-
-Hiring a full-time VP of Sales and a full-time RevOps person runs $450K+ in year one once you count recruiter fees and ramp time.
-
-If the sales playbook and CRM aren't built first, both hires walk into quicksand.
-
-I wrote about how to think through the VP hire here: https://www.scottleese.com/blog/finding-the-right-vp-of-sales
-
-If you want to pressure-test the plan for [Company], grab 20 minutes here: https://cal.com/scottleese/20min
-
-- Scott`,
-      },
-      {
-        id: '1.6',
-        timing: '+21 days',
-        label: 'Email 6 · Highway Proof',
-        subject: 'how Highway got past founder-led sales',
-        body: `Hey [First Name],
-
-Highway started where most B2B teams stall. A handful of early customers, heavy founder involvement, and a big enterprise market in front of them.
-
-They brought us in to build the sales motion, tighten discovery, and clean up the CRM backbone so new reps could actually repeat what worked.
-
-Today they serve 900+ enterprise customers. Full story here: https://www.scottleese.com/case-studies/highway
-
-If [Company] is heading into a similar push next quarter, here's my calendar: https://cal.com/scottleese/20min
-
-- Scott`,
-      },
-      {
-        id: '1.7',
-        timing: '+28 days',
-        label: 'Email 7 · Clean Pause',
+        label: 'Email 5 · Clean Pause (Final Touch)',
         subject: '[Company]',
         body: `Hey [First Name],
 
@@ -164,36 +128,6 @@ I won't keep filling up your inbox.
 Whenever pipeline, playbooks, or CRM work move back to the top of the list for [Company], my calendar is here: https://cal.com/scottleese/20min
 
 Good luck with the rest of the quarter.
-
-- Scott`,
-      },
-      {
-        id: '1.8',
-        timing: 'Day 45',
-        label: 'Auto Check-In · Next Quarter',
-        subject: 'next quarter at [Company]',
-        body: `Hey [First Name],
-
-Most teams we work with reach out once, get buried in end-of-quarter fires, and come back six weeks later when the same bottleneck shows up in the board deck.
-
-If playbooks, CRM hygiene, or your next sales hire are back on the table for [Company], I'm happy to look at it together.
-
-Here's my calendar if 20 minutes would be useful: https://cal.com/scottleese/20min
-
-- Scott`,
-      },
-      {
-        id: '1.9',
-        timing: 'Day 60',
-        label: 'Auto Check-In · 2-Month Touch',
-        subject: '[Company] pipeline',
-        body: `Hey [First Name],
-
-Two months goes fast when you're trying to hit a revenue number.
-
-If you want to see how we've helped similar B2B teams tighten playbooks, CRM, and hiring, a few recent client stories live here: https://www.scottleese.com/case-studies
-
-Here's my calendar if 20 minutes would be useful: https://cal.com/scottleese/20min
 
 - Scott`,
       },
@@ -429,7 +363,7 @@ const SYSTEMS_BUILT: SystemBlock[] = [
     plainSummary:
       'Dedicated email sending infrastructure authenticated directly on scottleese.com so plain-text notes in your voice hit the primary inbox automatically.',
     bullets: [
-      'Qualified leads who don’t book immediately get 7 short plain-text follow-ups over 28 days (plus automatic Day 45 & Day 60 check-ins) — cancelled the second they book',
+      'Qualified leads who don’t book immediately get 5 short plain-text follow-ups over 14 days (ending cleanly with a pause note) — cancelled the second they book',
       'Booked prospects receive an instant confirmation with 3 prep bullets plus a 3-hour day-of reminder so they actually show up',
       'Early-stage (<$500K) signups get routed into a 4-email newsletter nurture track automatically — zero manual inbox chasing',
     ],
@@ -442,7 +376,7 @@ const SYSTEMS_BUILT: SystemBlock[] = [
       'Your 20-minute calendar is built right into the page so qualified founders book in seconds without bouncing between tabs.',
     bullets: [
       'Live Cal.com calendar (cal.com/scottleese/20min) pre-fills their name, email, company, and bottleneck automatically',
-      'Booked calls redirect straight to a pre-call page featuring short DataFlik, Highway, Constrafor, and Qued client videos',
+      'Booked calls redirect straight to a clean pre-call screen with 3 prep bullets plus DataFlik and Highway client clips',
       'Every new lead, call booking, speaking request, or recruiting submission emails both of us instantly so nothing sits unseen',
     ],
   },
@@ -500,7 +434,7 @@ const FUNNEL_STEPS = [
     title: 'Automatic Follow-Up',
     sub: 'Plain-Text Resend Emails',
     detail:
-      'If they leave without booking, 7 short plain-text notes in your voice follow up over 28 days (plus Day 45/60) and stop the instant they book.',
+      'If they leave without booking, 5 short plain-text notes in your voice follow up over 14 days and stop the instant they book.',
   },
   {
     step: '05',
@@ -995,7 +929,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   <li>· Founders, CEOs, CROs &amp; VPs of Sales at $500K–$25M+ ARR</li>
                   <li>· Unlocks your 20-minute Cal.com calendar right on the page</li>
                   <li>· Sends qualified signal to Meta so ads keep hunting more buyers like them</li>
-                  <li>· Instant email alert + 7 plain-text follow-ups over 28 days if they don’t book immediately</li>
+                  <li>· Instant email alert + 5 plain-text follow-ups over 14 days if they don’t book immediately</li>
                   <li>· Once booked: auto-cancels follow-ups and sends prep note + 3-hour reminder</li>
                 </ul>
               </div>

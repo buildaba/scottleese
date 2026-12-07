@@ -22,37 +22,7 @@ const PREP_VIDEOS = [
     thumbUrl: '/images/proof/michael-caney-thumb.jpg',
     avatarUrl: '/images/proof/michael-caney-avatar.jpg',
   },
-  {
-    name: 'Tony Guarascio',
-    company: 'Constrafor',
-    context: 'CRO — Contributed to profitability across SMB & enterprise (Complete Plan)',
-    videoId: '6cWlGSWhpxI',
-    thumbUrl: '/images/site/hqdefault-166f01.jpg',
-    avatarUrl: '/images/site/guarascio-63b8d2.jpg',
-  },
-  {
-    name: 'Tom Curee',
-    company: 'Qued',
-    context: 'CEO — "One of the best ROI decisions we’ve made" (Complete Plan)',
-    videoId: 'thkSyCtxbWI',
-    thumbUrl: '/images/proof/tom-curee-thumb.jpg',
-    avatarUrl: '/images/proof/tom-curee-avatar.jpg',
-  },
 ];
-
-const FORWARDABLE_BRIEF = `Quick heads-up — I booked a 20-minute GTM & RevOps diagnostic with Scott Leese Consulting.
-
-Who they are:
-• Rated 4.8/5 on G2 by verified B2B startup clients.
-• Scott Leese is a 6x in-house VP of Sales (Main Street Hub 2→200 / ~$175M GoDaddy exit, OutboundEngine +650% growth, Qualia 25→200+ / unicorn) and has advised 200+ startups (12 unicorns, 15 exits — including FiveStars' $317M sale to SumUp).
-• Hands-on sales playbooks, dedicated CRM & RevOps architecture, and hiring calibration under one roof (e.g., DataFlik $2M→$6.9M ARR in 6 months; Highway → 900+ enterprise customers).
-
-What we're covering in 20 minutes:
-1. Isolate the #1 constraint blocking our next $5M ARR (playbook vs. CRM/RevOps vs. hiring)
-2. Pressure-test our next 90-day GTM sequence
-3. Decide plainly if we can fix it internally or if hands-on Advisory ($3K–$10K/mo) makes sense
-
-Overview: https://www.scottleese.com/audit`;
 
 function ConfirmedInner() {
   const searchParams = useSearchParams();
@@ -72,7 +42,6 @@ function ConfirmedInner() {
 
   const [confirmedVideoUrl, setConfirmedVideoUrl] = useState('');
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
-  const [copiedBrief, setCopiedBrief] = useState(false);
   const firedScheduleRef = useRef(false);
 
   useEffect(() => {
@@ -120,16 +89,6 @@ function ConfirmedInner() {
     }, 250);
     return () => window.clearInterval(timer);
   }, [providerBookingId]);
-
-  const handleCopyBrief = async () => {
-    try {
-      await navigator.clipboard.writeText(FORWARDABLE_BRIEF);
-      setCopiedBrief(true);
-      setTimeout(() => setCopiedBrief(false), 3000);
-    } catch {
-      setCopiedBrief(false);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-[#faf9f5] text-[#141413] pt-28 pb-24">
@@ -190,7 +149,7 @@ function ConfirmedInner() {
                   Current ARR, ACV &amp; rough monthly pipeline
                 </div>
                 <p>
-                  Ballpark figures are fine—we just want to know whether your bottleneck is top-of-funnel volume, discovery conversion, or deal slippage.
+                  Ballpark figures are fine. We just want to know whether your bottleneck is top-of-funnel volume, discovery conversion, or deal slippage.
                 </p>
               </div>
             </div>
@@ -212,7 +171,7 @@ function ConfirmedInner() {
                   Your #1 90-day priority
                 </div>
                 <p>
-                  If we only fixed one thing in the next quarter—playbook, RevOps cleanup, or hiring your next Founding AE / VP—what moves the needle fastest?
+                  If we only fixed one thing in the next quarter (playbook, RevOps cleanup, or hiring your next Founding AE / VP), what moves the needle fastest?
                 </p>
               </div>
             </div>
@@ -235,69 +194,6 @@ function ConfirmedInner() {
             >
               Browse Client Case Studies &rarr;
             </Link>
-          </div>
-        </section>
-
-        {/* Forwardable Executive Brief */}
-        <section className="mb-12 rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-            <div>
-              <div className="text-xs text-[#6b665e] mb-1">
-                Looping in a co-founder, CRO, or CFO?
-              </div>
-              <h3 className="text-xl font-serif text-[#141413]">
-                Forwardable executive brief
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyBrief}
-              className="px-5 py-2.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer shrink-0 transition-colors"
-            >
-              {copiedBrief ? 'Copied to Clipboard ✓' : 'Copy Slack / Email Brief'}
-            </button>
-          </div>
-          <p className="text-xs text-[#3d3a34] leading-relaxed">
-            Copy a concise 6-line summary of Scott Leese Consulting&apos;s verifiable track record, our 20-minute diagnostic agenda, and transparent retainer range so your leadership team arrives aligned.
-          </p>
-        </section>
-
-        {/* Quiet Proof Block: FiveStars $317M + Replayz 4-Year Retention */}
-        <section className="mb-14 py-8 border-y border-[#141413]/[0.09] space-y-8">
-          <div>
-            <blockquote className="text-lg sm:text-xl font-serif text-[#141413] leading-relaxed mb-4">
-              &ldquo;Scott&apos;s direct &amp; transparent approach led to a complete transformation within six months. He worked closely with all levels of our team, providing critical feedback &amp; tangible steps, even getting on the phones to identify gaps. His contributions were crucial in our $317M sale of FiveStars to SumUp.&rdquo;
-            </blockquote>
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/proof/matt-curl.jpg"
-                alt="Matt Curl"
-                className="w-10 h-10 rounded-full object-cover border border-[#141413]/10"
-              />
-              <div className="text-xs">
-                <div className="font-medium text-[#141413]">Matt Curl</div>
-                <div className="text-[#6b665e]">COO, Apollo.io (formerly FiveStars)</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-6 border-t border-[#141413]/[0.09]">
-            <blockquote className="text-base font-serif text-[#141413] leading-relaxed mb-3">
-              &ldquo;Scott has been an advisor for Replayz for over 4 years now. He is always there when we need him, and his advice has proven to be super valuable. His approach is thoughtful and guided by his many years of super-relevant real-life experience.&rdquo;
-            </blockquote>
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/site/1732334672921-ee2c13.jpg"
-                alt="Dave Kennett"
-                className="w-9 h-9 rounded-full object-cover border border-[#141413]/10"
-              />
-              <div className="text-xs">
-                <div className="font-medium text-[#141413]">Dave Kennett</div>
-                <div className="text-[#6b665e]">Founder &amp; CEO, Replayz IQ (4+ Year Client)</div>
-              </div>
-            </div>
           </div>
         </section>
 

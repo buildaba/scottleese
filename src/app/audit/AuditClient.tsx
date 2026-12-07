@@ -44,12 +44,12 @@ const ANGLE_COPY: Record<AngleKey, { eyebrow: string; h1: string; lead: string }
   default: {
     eyebrow: 'Scott Leese Consulting • GTM & RevOps Advisory',
     h1: 'Scaling from $1M to $25M without burning a year on the wrong sales hires.',
-    lead: 'Most Seed–Series B founders hit the same wall: repeatability lives in your hands, not yet in the company. CRM forecasting becomes spreadsheet theater—and when an early hire misses, you’re left wondering whether it was a bad hire or an undefined job.',
+    lead: 'Most Seed to Series B founders hit the same wall: repeatability lives in your hands, not yet in the company. CRM forecasting becomes spreadsheet theater, and when an early hire misses, you’re left wondering whether it was a bad hire or an undefined job.',
   },
   revops: {
     eyebrow: 'Scott Leese Consulting • CRM Hygiene & Dedicated RevOps',
     h1: 'Stop submitting board forecasts that are educated guessing with a spreadsheet attached.',
-    lead: 'Dirty CRM data turns your pipeline into an expensive illusion. Reps hate updating it, shadow spreadsheets take over, marketing says they sent the lead while sales says they never got it—and leadership shows up to board meetings with three different numbers.',
+    lead: 'Dirty CRM data turns your pipeline into an expensive illusion. Reps hate updating it, shadow spreadsheets take over, marketing says they sent the lead while sales says they never got it, and leadership shows up to board meetings with three different numbers.',
   },
   playbook: {
     eyebrow: 'Scott Leese Consulting • Process Before Quota',
@@ -58,7 +58,7 @@ const ANGLE_COPY: Record<AngleKey, { eyebrow: string; h1: string; lead: string }
   },
   'vp-leader': {
     eyebrow: 'For VPs of Sales & CROs ($2M–$25M ARR)',
-    h1: 'You didn’t build the product—yet you have 90 days to build the playbook, fix the CRM, and hit the board’s number.',
+    h1: 'You didn’t build the product, yet you have 90 days to build the playbook, fix the CRM, and hit the board’s number.',
     lead: 'Stepping into an early-stage VP of Sales or CRO seat without RevOps or a documented process is a brutal solo sport. Whether you’ve scaled teams before or just stepped up into the seat, we’ve built this exact engine 200+ times.',
   },
   'track-record': {
@@ -168,20 +168,12 @@ const EXTRA_VIDEOS = [
 
 const EXECUTIVE_FAQ = [
   {
-    q: 'Do we actually work directly with Scott — or get handed off after onboarding?',
+    q: 'Do we actually work directly with Scott, or get handed off after onboarding?',
     a: 'You work directly with Scott on weekly GTM strategy, live call inspection, playbooks, and hiring calibration. When dedicated CRM & RevOps execution is part of your scope, our in-house RevOps team builds directly inside your stack alongside him so nothing dies in a slide deck.',
-  },
-  {
-    q: 'Are we locked into a 12-month contract — and do we own everything built?',
-    a: 'No 12-month lock-in. Starter ($3K/mo) and Dedicated RevOps ($5K/mo) run on bounded 3-month terms; Complete ($10K/mo) runs on a 6-month term with unlimited async work hours. Every playbook, CRM workflow, scorecard, and dashboard belongs 100% to your company.',
   },
   {
     q: 'Does this work for mid-market / enterprise sales, or only transactional SMB?',
     a: 'Both. Clients like Highway (900+ enterprise customers) and Constrafor (CRO Tony Guarascio: “transactional to slow-moving enterprise sales and everything in between”) use this exact system for multi-stakeholder enterprise deals as well as high-velocity SaaS.',
-  },
-  {
-    q: 'Why pay $3K–$10K/mo instead of hiring a full-time VP of Sales or RevOps manager?',
-    a: 'A full-time VP of Sales costs $350K+ OTE plus equity and 4 months to recruit—and fails inside 9 months if you haven’t documented the playbook or cleaned up your CRM yet. We start Week 1 to build the foundation and help calibrate the right hire when you’re ready.',
   },
   {
     q: 'How does recruiting & interview calibration work if we need to hire?',
@@ -225,8 +217,6 @@ export default function AuditClient({
   const [showOptionalPrep, setShowOptionalPrep] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [selfReportedSource, setSelfReportedSource] = useState('');
   const [honeypot, setHoneypot] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
@@ -403,7 +393,6 @@ export default function AuditClient({
         body: JSON.stringify({
           name,
           email,
-          phone,
           company,
           companyWebsite,
           role,
@@ -411,7 +400,6 @@ export default function AuditClient({
           primaryBottleneck,
           notes,
           sourceFunnel: '/audit',
-          selfReportedSource: selfReportedSource || undefined,
           website_url: honeypot,
           utmSource,
           utmCampaign,
@@ -493,21 +481,16 @@ export default function AuditClient({
     <div className="min-h-screen bg-[#faf9f5] text-[#141413] pt-24 sm:pt-28 pb-20 overflow-x-clip">
       <div className="mx-auto px-4 sm:px-6 max-w-3xl">
         {/* BLOCK 1: Hero + Verified Track Record Ledger */}
-        <header data-track-section="hero" className="mb-12">
+        <header data-track-section="hero" className="mb-10">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <span className="text-xs text-[#6b665e]">
               {heroCopy.eyebrow}
             </span>
-            <a
-              href="https://www.linkedin.com/in/scottleese/details/recommendations/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-[#3d3a34] bg-white rounded-md border border-[#141413]/12 px-3 py-1 hover:border-[#141413]/35 transition-colors"
-            >
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#3d3a34] bg-white rounded-md border border-[#141413]/12 px-3 py-1">
               <span className="font-medium text-[#141413]">103 LinkedIn Recs</span>
               <span className="text-[#141413]/25">&middot;</span>
               <span>6x VP of Sales</span>
-            </a>
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-serif tracking-tight text-[#141413] leading-[1.08] mb-4">
@@ -517,7 +500,7 @@ export default function AuditClient({
             {heroCopy.lead}
           </p>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-9">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-8">
             <a
               href="#talk"
               className="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-sm font-medium transition-colors shrink-0 whitespace-nowrap"
@@ -573,262 +556,8 @@ export default function AuditClient({
           </section>
         )}
 
-        {/* BLOCK 2: Who You Work With & What Happens in 20 Minutes */}
-        <section data-track-section="who_you_work_with" className="mb-10 space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-              <div className="flex items-start gap-3.5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/scott-portrait.jpg"
-                  alt="Scott Leese"
-                  className="w-14 h-14 rounded-full object-cover ring-1 ring-[#141413]/10 shrink-0"
-                />
-                <div className="min-w-0">
-                  <div className="font-serif text-lg text-[#141413] leading-tight">Scott Leese</div>
-                  <div className="text-xs text-[#6b665e] mt-0.5 mb-2">
-                    Founder &middot; GTM &amp; Sales Leadership
-                  </div>
-                  <p className="text-xs text-[#3d3a34] leading-relaxed">
-                    Direct weekly calls covering sales playbooks, live call reviews, leader coaching, comp plans, and Founding AE / VP hiring calibration.
-                  </p>
-                </div>
-              </div>
-              <div className="pt-3 border-t border-[#141413]/[0.07] text-xs text-[#3d3a34] font-serif">
-                &ldquo;He just got down to it. Always available to answer questions.&rdquo;{' '}
-                <span className="font-sans text-[11px] text-[#6b665e]">&mdash; Verified G2 Client</span>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-              <div>
-                <div className="font-serif text-lg text-[#141413] leading-tight">Built-In CRM &amp; RevOps Execution</div>
-                <div className="text-xs text-[#6b665e] mt-0.5 mb-2">
-                  Hands-On Execution Inside Your Org
-                </div>
-                <p className="text-xs text-[#3d3a34] leading-relaxed">
-                  Great talk tracks die inside a broken CRM. Our dedicated RevOps operators step directly into your stack to rebuild your stages, routing SLAs, enrichment, and board forecasting.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-[#141413]/[0.07] text-xs text-[#3d3a34] font-serif">
-                &ldquo;We now have a systemised and scalable sales process.&rdquo;{' '}
-                <span className="font-sans text-[11px] text-[#6b665e]">&mdash; Christie D., G2</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-[#f0eee6] border border-[#141413]/[0.08] rounded-lg p-6 sm:p-7">
-            <div className="text-xs font-medium text-[#6b665e] mb-3">
-              What happens on the 20-minute call
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs sm:text-sm text-[#3d3a34] leading-relaxed">
-              <div>
-                <div className="font-medium text-[#141413] mb-1">01. Isolate the bottleneck</div>
-                Pinpoint what&apos;s stalling your next $5M: playbook, CRM/RevOps, or hiring sequence.
-              </div>
-              <div>
-                <div className="font-medium text-[#141413] mb-1">02. Pressure-test 90 days</div>
-                Clarify whether to hire a VP now or wait, and which 2 CRM fixes clean up your forecast.
-              </div>
-              <div>
-                <div className="font-medium text-[#141413] mb-1">03. Straight answer on fit</div>
-                If you can fix it internally, we&apos;ll tell you how. If stepping in makes sense, we&apos;ll outline scope.
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* BLOCK 3: Proof That Matters */}
-        <section data-track-section="client_proof_videos" className="mb-10">
-          <div className="py-7 border-y border-[#141413]/[0.09] mb-7">
-            <blockquote className="text-lg sm:text-xl font-serif text-[#141413] leading-relaxed mb-4">
-              &ldquo;Scott&apos;s direct &amp; transparent approach led to a complete transformation within six months. He worked closely with all levels of our team, providing critical feedback &amp; tangible steps, even getting on the phones to identify gaps. His contributions were crucial in our $317M sale of FiveStars to SumUp.&rdquo;
-            </blockquote>
-            <div className="flex items-center gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/proof/matt-curl.jpg"
-                alt="Matt Curl"
-                className="w-9 h-9 rounded-full object-cover ring-1 ring-[#141413]/10"
-              />
-              <div className="text-xs">
-                <div className="font-medium text-[#141413]">Matt Curl</div>
-                <div className="text-[#6b665e]">COO, Apollo.io (formerly FiveStars)</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div className="text-xs text-[#6b665e] font-medium">
-              Clients who ran the engagement
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowMoreVideos((v) => !v)}
-              className="text-xs text-[#3d3a34] hover:text-[#141413] underline underline-offset-4 cursor-pointer"
-            >
-              {showMoreVideos
-                ? 'Show fewer clips'
-                : '+ 3 more B2B client clips'}
-            </button>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {visibleVideos.map((vid) => {
-              const isPlaying = playingVideoId === vid.videoId;
-              return (
-                <div key={vid.videoId} className="bg-white rounded-lg border border-[#141413]/[0.09] p-4 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                  <div>
-                    <div className="relative aspect-video bg-[#141413] rounded-md mb-3 overflow-hidden">
-                      {isPlaying ? (
-                        <iframe
-                          src={`https://www.youtube.com/embed/${vid.videoId}?autoplay=1`}
-                          title={`${vid.name} — ${vid.company}`}
-                          className="w-full h-full border-0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setPlayingVideoId(vid.videoId)}
-                          className="group relative w-full h-full block cursor-pointer"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={vid.thumbUrl}
-                            alt={`${vid.name} — ${vid.company}`}
-                            className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-                          />
-                          <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                            <div className="w-11 h-11 rounded-full bg-white/95 text-[#141413] group-hover:bg-[#141413] group-hover:text-white flex items-center justify-center shadow transition-colors">
-                              <span className="ml-0.5 text-sm">▶</span>
-                            </div>
-                          </div>
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-xs text-[#3d3a34] leading-relaxed mb-3">
-                      {vid.takeaway}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#141413]/[0.07]">
-                    <div className="flex items-center gap-2.5">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={vid.avatarUrl}
-                        alt={vid.name}
-                        className="w-7 h-7 rounded-full object-cover ring-1 ring-[#141413]/10"
-                      />
-                      <div className="text-sm font-medium text-[#141413] leading-tight">
-                        {vid.name}, {vid.company}
-                      </div>
-                    </div>
-                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#f0eee6] text-[#3d3a34] shrink-0">
-                      {vid.plan}
-                    </span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* BLOCK 4: Unified 30/60/90 Scope + Retainers */}
-        <section data-track-section="scope_and_pricing" className="mb-10 bg-white rounded-xl border border-[#141413]/[0.09] p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <div className="text-xs text-[#6b665e] mb-1.5">
-            90-day ownership &middot; Transparent retainers
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-2">
-            We diagnose first—then build what you keep forever.
-          </h2>
-          <p className="text-xs sm:text-sm text-[#3d3a34] leading-relaxed mb-6">
-            Days 1&ndash;30: fix CRM/routing leaks &amp; inspect live calls. Days 31&ndash;60: write your repeatable playbook, stage gates &amp; hiring scorecards. Days 61&ndash;90: install board-ready forecasting &amp; internal handoff—at a fraction of one $350K VP mis-hire.
-          </p>
-
-          <div className="divide-y divide-[#141413]/[0.07] border-y border-[#141413]/[0.07] text-sm mb-6">
-            <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-              <div>
-                <span className="font-medium text-[#141413]">Starter Advisory</span>{' '}
-                <span className="text-xs text-[#6b665e]">
-                  &mdash; 1 call/wk w/ Scott + unlimited async hours
-                </span>
-              </div>
-              <span className="text-xs font-medium text-[#141413] shrink-0">$3,000/mo &middot; 3 mo</span>
-            </div>
-            <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-              <div>
-                <span className="font-medium text-[#141413]">Dedicated RevOps</span>{' '}
-                <span className="text-xs text-[#6b665e]">
-                  &mdash; 2 calls/wk + unlimited async hours (CRM, routing &amp; forecasting)
-                </span>
-              </div>
-              <span className="text-xs font-medium text-[#141413] shrink-0">$5,000/mo &middot; 3 mo</span>
-            </div>
-            <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-              <div>
-                <span className="font-medium text-[#141413]">Complete Fractional GTM</span>{' '}
-                <span className="text-xs text-[#6b665e]">
-                  &mdash; Up to 3 calls/wk across Playbooks, Coaching, CRM/RevOps &amp; Hiring
-                </span>
-              </div>
-              <span className="text-xs font-medium text-[#141413] shrink-0">$10,000/mo &middot; 6 mo</span>
-            </div>
-          </div>
-
-          {/* Build vs. Full-Time Hire Cost Comparison */}
-          <div className="mb-5 bg-[#faf9f5] rounded-lg border border-[#141413]/[0.08] p-4">
-            <div className="text-xs text-[#6b665e] mb-3">
-              Build vs. full-time hire math
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div className="bg-white rounded-md border border-[#141413]/[0.08] p-3.5">
-                <div className="font-medium text-[#141413]">Full-Time VP of Sales</div>
-                <div className="text-[#3d3a34] font-medium mt-0.5">$350K+ OTE + equity</div>
-                <div className="text-[#6b665e] mt-1">3–4 mo search; high risk pre-playbook.</div>
-              </div>
-              <div className="bg-white rounded-md border border-[#141413]/[0.08] p-3.5">
-                <div className="font-medium text-[#141413]">Full-Time RevOps Lead</div>
-                <div className="text-[#3d3a34] font-medium mt-0.5">$150K–$180K loaded</div>
-                <div className="text-[#6b665e] mt-1">2–3 mo search; no sales leadership.</div>
-              </div>
-              <div className="bg-[#141413] text-[#faf9f5] rounded-md p-3.5">
-                <div className="font-medium">Scott Leese Consulting</div>
-                <div className="text-emerald-300 font-medium mt-0.5">$3K–$10K/mo (3–6 mo)</div>
-                <div className="text-[#faf9f5]/70 mt-1">Starts Week 1; you keep 100% of the build.</div>
-              </div>
-            </div>
-          </div>
-
-          <p className="text-xs text-[#6b665e]">
-            <strong className="font-medium text-[#141413]">Not a fit</strong> for pre-PMF startups under $500K ARR, teams seeking an outsourced cold-calling agency, or boards wanting a slide deck without execution.
-          </p>
-        </section>
-
-        {/* Executive Diligence FAQ */}
-        <section className="mb-10 bg-white rounded-xl border border-[#141413]/[0.09] p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <div className="text-xs text-[#6b665e] mb-1.5">FAQ</div>
-          <h2 className="text-2xl font-serif text-[#141413] mb-4">
-            Straight answers before we talk
-          </h2>
-          <div className="divide-y divide-[#141413]/[0.07] border-t border-[#141413]/[0.07]">
-            {EXECUTIVE_FAQ.map((item) => (
-              <details key={item.q} className="group py-4">
-                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-medium text-[#141413]">
-                  <span>{item.q}</span>
-                  <span className="text-lg font-light text-[#6b665e] group-open:rotate-45 transition-transform shrink-0">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-2.5 text-xs sm:text-sm text-[#3d3a34] leading-relaxed pr-6">
-                  {item.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        {/* BLOCK 5: Fast 2-Step Booking Card -> In-Place Calendar */}
-        <section id="talk" data-track-section="booking_form" className="bg-white rounded-xl border border-[#141413]/[0.09] p-6 sm:p-8 scroll-mt-24 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        {/* BLOCK 2: Fast 2-Step Booking Card -> In-Place Calendar (High-Visibility Position) */}
+        <section id="talk" data-track-section="booking_form" className="mb-12 bg-white rounded-xl border border-[#141413]/[0.12] p-6 sm:p-8 scroll-mt-24 shadow-[0_2px_8px_rgba(20,20,19,0.04)]">
           {submittedState === null ? (
             <>
               <div className="flex items-center justify-between gap-4 mb-3">
@@ -854,8 +583,8 @@ export default function AuditClient({
               </h2>
               <p className="text-sm text-[#3d3a34] mb-6">
                 {step === 1
-                  ? 'Tap your role and current ARR—if you’re past $500K ARR, you’ll see open 20-minute slots next.'
-                  : 'One tap + 3 quick details. You’ll pick a time directly on the next screen.'}
+                  ? 'Tap your role and current ARR. If you’re past $500K ARR, open 20-minute slots unlock next.'
+                  : 'One tap and 3 quick fields. You’ll pick a time right on the next screen.'}
               </p>
 
               {/* STEP 1 */}
@@ -972,7 +701,7 @@ export default function AuditClient({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                     <div>
                       <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
                         Your Name *
@@ -999,9 +728,6 @@ export default function AuditClient({
                         className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                       />
                     </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
                         Company Name *
@@ -1015,49 +741,13 @@ export default function AuditClient({
                         className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                        Phone (Optional)
-                      </label>
-                      <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="(555) 000-0000"
-                        className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-3 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#6b665e] mb-2">
-                      How did you first find Scott? (Optional)
-                    </label>
-                    <div className="flex flex-wrap gap-1.5">
-                      {['ChatGPT / AI', 'Perplexity', 'Google', 'LinkedIn', 'YouTube', 'Podcast', 'Referral'].map(
-                        (src) => (
-                          <button
-                            key={src}
-                            type="button"
-                            onClick={() => setSelfReportedSource((prev) => (prev === src ? '' : src))}
-                            className={`px-3 py-1.5 rounded-md text-xs border transition-colors cursor-pointer ${
-                              selfReportedSource === src
-                                ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
-                                : 'bg-[#faf9f5] text-[#3d3a34] border-[#141413]/14 hover:border-[#141413]'
-                            }`}
-                          >
-                            {src}
-                          </button>
-                        )
-                      )}
-                    </div>
                   </div>
 
                   <div>
                     <button
                       type="button"
                       onClick={() => setShowOptionalPrep((v) => !v)}
-                      className="text-xs text-[#3d3a34] hover:text-[#141413] underline underline-offset-4 cursor-pointer"
+                      className="text-xs text-[#6b665e] hover:text-[#141413] underline underline-offset-4 cursor-pointer"
                     >
                       {showOptionalPrep
                         ? '− Hide optional prep details'
@@ -1126,14 +816,7 @@ export default function AuditClient({
                   <span>
                     <strong className="font-medium text-[#141413]">Justin Jay Johnson</strong> &middot; Co-Founder &amp; CRO, Synopsis
                   </span>
-                  <a
-                    href="https://www.linkedin.com/in/scottleese/details/recommendations/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[#3d3a34] hover:text-[#141413] underline underline-offset-4"
-                  >
-                    103 LinkedIn Recommendations &rarr;
-                  </a>
+                  <span>103 LinkedIn Recommendations</span>
                 </footer>
               </blockquote>
             </>
@@ -1214,11 +897,11 @@ export default function AuditClient({
                 Hold onto your cash for now.
               </h2>
               <p className="text-sm text-[#3d3a34] leading-relaxed mb-5">
-                Under $500K ARR, you shouldn&apos;t spend $3K&ndash;$10K/month on fractional consulting retainers. Join The Leese Effect newsletter, read Addicted to the Process, and dig through the 153 Field Notes essays—build your first $500K yourself, then reach back out when it&apos;s time to scale the team.
+                Under $500K ARR, you shouldn&apos;t spend $3K&ndash;$10K/month on fractional consulting retainers. Join The Leese Effect newsletter, read Addicted to the Process, and dig through the 153 Field Notes essays. Build your first $500K yourself, then reach back out when it&apos;s time to scale the team.
               </p>
               {earlySent === 'done' ? (
                 <div className="mb-5 text-xs font-medium text-emerald-800 bg-emerald-50 rounded-lg px-4 py-3">
-                  You&apos;re on The Leese Effect — check your inbox for a few essays to start with.
+                  You&apos;re on The Leese Effect. Check your inbox for a few essays to start with.
                 </div>
               ) : (
                 <form onSubmit={handleEarlyStageCapture} className="flex flex-col sm:flex-row gap-2.5 mb-5">
@@ -1240,7 +923,7 @@ export default function AuditClient({
                 </form>
               )}
               {earlySent === 'error' && (
-                <p className="text-xs text-[#9f1239] mb-4">Unable to send right now — explore Scott&apos;s books and field notes directly below.</p>
+                <p className="text-xs text-[#9f1239] mb-4">Unable to send right now. Explore Scott&apos;s books and field notes directly below.</p>
               )}
               <div className="flex flex-wrap items-center gap-3">
                 <Link
@@ -1268,6 +951,271 @@ export default function AuditClient({
               </div>
             </div>
           )}
+        </section>
+
+        {/* BLOCK 3: Who You Work With & What Happens in 20 Minutes */}
+        <section data-track-section="who_you_work_with" className="mb-10 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="flex items-start gap-3.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/scott-portrait.jpg"
+                  alt="Scott Leese"
+                  className="w-14 h-14 rounded-full object-cover ring-1 ring-[#141413]/10 shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="font-serif text-lg text-[#141413] leading-tight">Scott Leese</div>
+                  <div className="text-xs text-[#6b665e] mt-0.5 mb-2">
+                    Founder &middot; GTM &amp; Sales Leadership
+                  </div>
+                  <p className="text-xs text-[#3d3a34] leading-relaxed">
+                    Direct weekly calls covering sales playbooks, live call reviews, leader coaching, comp plans, and Founding AE / VP hiring calibration.
+                  </p>
+                </div>
+              </div>
+              <div className="pt-3 border-t border-[#141413]/[0.07] text-xs text-[#3d3a34] font-serif">
+                &ldquo;He just got down to it. Always available to answer questions.&rdquo;{' '}
+                <span className="font-sans text-[11px] text-[#6b665e]">&middot; Verified G2 Client</span>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div>
+                <div className="font-serif text-lg text-[#141413] leading-tight">Built-In CRM &amp; RevOps Execution</div>
+                <div className="text-xs text-[#6b665e] mt-0.5 mb-2">
+                  Hands-On Execution Inside Your Org
+                </div>
+                <p className="text-xs text-[#3d3a34] leading-relaxed">
+                  Great talk tracks die inside a broken CRM. Our dedicated RevOps operators step directly into your stack to rebuild your stages, routing SLAs, enrichment, and board forecasting.
+                </p>
+              </div>
+              <div className="pt-3 border-t border-[#141413]/[0.07] text-xs text-[#3d3a34] font-serif">
+                &ldquo;We now have a systemised and scalable sales process.&rdquo;{' '}
+                <span className="font-sans text-[11px] text-[#6b665e]">&middot; Christie D., G2</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-[#f0eee6] border border-[#141413]/[0.08] rounded-lg p-6 sm:p-7">
+            <div className="text-xs font-medium text-[#6b665e] mb-3">
+              What happens on the 20-minute call
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 text-xs sm:text-sm text-[#3d3a34] leading-relaxed">
+              <div>
+                <div className="font-medium text-[#141413] mb-1">01. Isolate the bottleneck</div>
+                Pinpoint what&apos;s stalling your next $5M: playbook, CRM/RevOps, or hiring sequence.
+              </div>
+              <div>
+                <div className="font-medium text-[#141413] mb-1">02. Pressure-test 90 days</div>
+                Clarify whether to hire a VP now or wait, and which 2 CRM fixes clean up your forecast.
+              </div>
+              <div>
+                <div className="font-medium text-[#141413] mb-1">03. Straight answer on fit</div>
+                If you can fix it internally, we&apos;ll tell you how. If stepping in makes sense, we&apos;ll outline scope.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* BLOCK 4: Proof That Matters */}
+        <section data-track-section="client_proof_videos" className="mb-10">
+          <div className="py-7 border-y border-[#141413]/[0.09] mb-7">
+            <blockquote className="text-lg sm:text-xl font-serif text-[#141413] leading-relaxed mb-4">
+              &ldquo;Scott&apos;s direct &amp; transparent approach led to a complete transformation within six months. He worked closely with all levels of our team, providing critical feedback &amp; tangible steps, even getting on the phones to identify gaps. His contributions were crucial in our $317M sale of FiveStars to SumUp.&rdquo;
+            </blockquote>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/proof/matt-curl.jpg"
+                alt="Matt Curl"
+                className="w-9 h-9 rounded-full object-cover ring-1 ring-[#141413]/10"
+              />
+              <div className="text-xs">
+                <div className="font-medium text-[#141413]">Matt Curl</div>
+                <div className="text-[#6b665e]">COO, Apollo.io (formerly FiveStars)</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="text-xs text-[#6b665e] font-medium">
+              Clients who ran the engagement
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowMoreVideos((v) => !v)}
+              className="text-xs text-[#3d3a34] hover:text-[#141413] underline underline-offset-4 cursor-pointer"
+            >
+              {showMoreVideos
+                ? 'Show fewer clips'
+                : '+ 3 more B2B client clips'}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {visibleVideos.map((vid) => {
+              const isPlaying = playingVideoId === vid.videoId;
+              return (
+                <div key={vid.videoId} className="bg-white rounded-lg border border-[#141413]/[0.09] p-4 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <div>
+                    <div className="relative aspect-video bg-[#141413] rounded-md mb-3 overflow-hidden">
+                      {isPlaying ? (
+                        <iframe
+                          src={`https://www.youtube.com/embed/${vid.videoId}?autoplay=1`}
+                          title={`${vid.name} — ${vid.company}`}
+                          className="w-full h-full border-0"
+                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPlayingVideoId(vid.videoId)}
+                          className="group relative w-full h-full block cursor-pointer"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={vid.thumbUrl}
+                            alt={`${vid.name} — ${vid.company}`}
+                            className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-300"
+                          />
+                          <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                            <div className="w-11 h-11 rounded-full bg-white/95 text-[#141413] group-hover:bg-[#141413] group-hover:text-white flex items-center justify-center shadow transition-colors">
+                              <span className="ml-0.5 text-sm">▶</span>
+                            </div>
+                          </div>
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#3d3a34] leading-relaxed mb-3">
+                      {vid.takeaway}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#141413]/[0.07]">
+                    <div className="flex items-center gap-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={vid.avatarUrl}
+                        alt={vid.name}
+                        className="w-7 h-7 rounded-full object-cover ring-1 ring-[#141413]/10"
+                      />
+                      <div className="text-sm font-medium text-[#141413] leading-tight">
+                        {vid.name}, {vid.company}
+                      </div>
+                    </div>
+                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-[#f0eee6] text-[#3d3a34] shrink-0">
+                      {vid.plan}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* BLOCK 5: Unified 30/60/90 Scope + Retainers */}
+        <section data-track-section="scope_and_pricing" className="mb-10 bg-white rounded-xl border border-[#141413]/[0.09] p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="text-xs text-[#6b665e] mb-1.5">
+            90-day ownership &middot; Transparent retainers
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-2">
+            We diagnose first, then build what you keep forever.
+          </h2>
+          <p className="text-xs sm:text-sm text-[#3d3a34] leading-relaxed mb-6">
+            Days 1&ndash;30: fix CRM/routing leaks &amp; inspect live calls. Days 31&ndash;60: write your repeatable playbook, stage gates &amp; hiring scorecards. Days 61&ndash;90: install board-ready forecasting &amp; internal handoff, at a fraction of one $350K VP mis-hire.
+          </p>
+
+          <div className="divide-y divide-[#141413]/[0.07] border-y border-[#141413]/[0.07] text-sm mb-6">
+            <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <div>
+                <span className="font-medium text-[#141413]">Starter Advisory</span>{' '}
+                <span className="text-xs text-[#6b665e]">
+                  &middot; 1 call/wk w/ Scott + unlimited async hours
+                </span>
+              </div>
+              <span className="text-xs font-medium text-[#141413] shrink-0">$3,000/mo &middot; 3 mo</span>
+            </div>
+            <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <div>
+                <span className="font-medium text-[#141413]">Dedicated RevOps</span>{' '}
+                <span className="text-xs text-[#6b665e]">
+                  &middot; 2 calls/wk + unlimited async hours (CRM, routing &amp; forecasting)
+                </span>
+              </div>
+              <span className="text-xs font-medium text-[#141413] shrink-0">$5,000/mo &middot; 3 mo</span>
+            </div>
+            <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+              <div>
+                <span className="font-medium text-[#141413]">Complete Fractional GTM</span>{' '}
+                <span className="text-xs text-[#6b665e]">
+                  &middot; Up to 3 calls/wk across Playbooks, Coaching, CRM/RevOps &amp; Hiring
+                </span>
+              </div>
+              <span className="text-xs font-medium text-[#141413] shrink-0">$10,000/mo &middot; 6 mo</span>
+            </div>
+          </div>
+
+          {/* Build vs. Full-Time Hire Cost Comparison */}
+          <div className="mb-5 bg-[#faf9f5] rounded-lg border border-[#141413]/[0.08] p-4">
+            <div className="text-xs text-[#6b665e] mb-3">
+              Build vs. full-time hire math
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="bg-white rounded-md border border-[#141413]/[0.08] p-3.5">
+                <div className="font-medium text-[#141413]">Full-Time VP of Sales</div>
+                <div className="text-[#3d3a34] font-medium mt-0.5">$350K+ OTE + equity</div>
+                <div className="text-[#6b665e] mt-1">3–4 mo search; high risk pre-playbook.</div>
+              </div>
+              <div className="bg-white rounded-md border border-[#141413]/[0.08] p-3.5">
+                <div className="font-medium text-[#141413]">Full-Time RevOps Lead</div>
+                <div className="text-[#3d3a34] font-medium mt-0.5">$150K–$180K loaded</div>
+                <div className="text-[#6b665e] mt-1">2–3 mo search; no sales leadership.</div>
+              </div>
+              <div className="bg-[#141413] text-[#faf9f5] rounded-md p-3.5">
+                <div className="font-medium">Scott Leese Consulting</div>
+                <div className="text-emerald-300 font-medium mt-0.5">$3K–$10K/mo (3–6 mo)</div>
+                <div className="text-[#faf9f5]/70 mt-1">Starts Week 1; you keep 100% of the build.</div>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-xs text-[#6b665e]">
+            <strong className="font-medium text-[#141413]">Not a fit</strong> for pre-PMF startups under $500K ARR, teams seeking an outsourced cold-calling agency, or boards wanting a slide deck without execution.
+          </p>
+        </section>
+
+        {/* Executive Diligence FAQ */}
+        <section className="mb-10 bg-white rounded-xl border border-[#141413]/[0.09] p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="text-xs text-[#6b665e] mb-1.5">FAQ</div>
+          <h2 className="text-2xl font-serif text-[#141413] mb-4">
+            Straight answers before we talk
+          </h2>
+          <div className="divide-y divide-[#141413]/[0.07] border-t border-[#141413]/[0.07]">
+            {EXECUTIVE_FAQ.map((item) => (
+              <details key={item.q} className="group py-4">
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-medium text-[#141413]">
+                  <span>{item.q}</span>
+                  <span className="text-lg font-light text-[#6b665e] group-open:rotate-45 transition-transform shrink-0">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2.5 text-xs sm:text-sm text-[#3d3a34] leading-relaxed pr-6">
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+          <div className="mt-5 pt-5 border-t border-[#141413]/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs text-[#6b665e]">
+              Ready to look at your pipeline together?
+            </span>
+            <a
+              href="#talk"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium transition-colors shrink-0"
+            >
+              Book a 20-Min Call &uarr;
+            </a>
+          </div>
         </section>
 
         {/* Soft Newsletter Capture Below #talk */}

@@ -98,19 +98,10 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-8 border-t border-black/[0.08] flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex flex-wrap items-center gap-4 text-xs text-[#111111]/45">
-            <span>&copy; {new Date().getFullYear()} Scott Leese Consulting, LLC.</span>
-            <span>&middot;</span>
-            <Link href="/privacy-policy" className="hover:text-[#111111] transition-colors">
-              Privacy Policy
-            </Link>
-          </div>
-          <Link
-            href="/admin"
-            className="text-[#111111]/35 hover:text-[#111111] text-xs transition-colors"
-          >
-            Admin &rarr;
+        <div className="pt-8 border-t border-black/[0.08] flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-[#111111]/45">
+          <span>&copy; {new Date().getFullYear()} Scott Leese Consulting, LLC.</span>
+          <Link href="/privacy-policy" className="hover:text-[#111111] transition-colors">
+            Privacy Policy
           </Link>
         </div>
       </div>

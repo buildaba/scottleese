@@ -334,27 +334,9 @@ export async function sendAndScheduleQualifiedSequence(
         'Reply with two open times and your timezone if you want 20 minutes to walk through it.'
       )}\n\n- Scott`,
     },
-    // Email 1.5 (T + 14 days) — Build-vs-Hire Math
+    // Email 1.5 (T + 14 days) — Clean Pause Note (final touch)
     {
       delayMs: 14 * DAY,
-      subject: `the $350K math for ${company}`,
-      text: `Hey ${firstName},\n\nQuick numbers from watching this play out across 200+ startups.\n\nHiring a full-time VP of Sales and a full-time RevOps person runs $450K+ in year one once you count recruiter fees and ramp time.\n\nIf the sales playbook and CRM aren't built first, both hires walk into quicksand.\n\nI wrote about how to think through the VP hire here: https://www.scottleese.com/blog/finding-the-right-vp-of-sales\n\n${bookingCta(
-        `If you want to pressure-test the plan for ${company}, grab 20 minutes here`,
-        `If you want to pressure-test the plan for ${company}, hit reply and send two times that work.`
-      )}\n\n- Scott`,
-    },
-    // Email 1.6 (T + 21 days) — Highway Scale Receipt
-    {
-      delayMs: 21 * DAY,
-      subject: 'how Highway got past founder-led sales',
-      text: `Hey ${firstName},\n\nHighway started where most B2B teams stall. A handful of early customers, heavy founder involvement, and a big enterprise market in front of them.\n\nThey brought us in to build the sales motion, tighten discovery, and clean up the CRM backbone so new reps could actually repeat what worked.\n\nToday they serve 900+ enterprise customers. Full story here: https://www.scottleese.com/case-studies/highway\n\n${bookingCta(
-        `If ${company} is heading into a similar push next quarter, here's my calendar`,
-        `If ${company} is heading into a similar push next quarter, reply and let me know what's top of mind.`
-      )}\n\n- Scott`,
-    },
-    // Email 1.7 (T + 28 days, safely within Resend's 30-day schedule cap) — Clean Pause Note
-    {
-      delayMs: 28 * DAY,
       subject: `${company}`,
       text: `Hey ${firstName},\n\nTiming is half of everything when you're running a team and trying to hit a number at the same time.\n\nI won't keep filling up your inbox.\n\n${bookingCta(
         `Whenever pipeline, playbooks, or CRM work move back to the top of the list for ${company}, my calendar is here`,

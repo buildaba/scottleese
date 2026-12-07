@@ -8,14 +8,20 @@ export interface RecoveryRunResult {
   sent: Array<{ email: string; touch: 'day45' | 'day60'; source: 'audit' | 'advisory' }>;
 }
 
+// Disabled by default so Track 1 ends cleanly at Email 5 (Day 14: "I won't keep filling up your inbox").
+const LONG_TERM_RECOVERY_ENABLED = false;
+
 let inFlightRun: Promise<RecoveryRunResult> | null = null;
 
 /**
- * Idempotent runner for Day 45 & Day 60 unbooked ICP lead recovery emails
- * (Resend native `scheduled_at` caps at 30 days).
- * Safe to invoke both from `POST /api/cron/recovery` and the built-in Node scheduler.
+ * Idempotent runner for optional Day 45 & Day 60 unbooked ICP lead recovery emails.
+ * Currently paused (`LONG_TERM_RECOVERY_ENABLED = false`) so unbooked leads strictly receive
+ * the 5-email / 14-day sequence and no surprise touches after the Day-14 close-out note.
  */
 export async function runLongTermLeadRecovery(): Promise<RecoveryRunResult> {
+  if (!LONG_TERM_RECOVERY_ENABLED) {
+    return { sentCount: 0, sent: [] };
+  }
   if (inFlightRun) return inFlightRun;
 
   inFlightRun = (async () => {
