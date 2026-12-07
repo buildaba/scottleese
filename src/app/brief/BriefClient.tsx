@@ -737,13 +737,13 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               <span>Prepared for Scott Leese · By Ryan Walker</span>
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-[3.35rem] font-serif tracking-tight text-[#141413] leading-[1.08]">
-              What we built, what to sign off on, and options for what’s next.
+              What’s built on scottleese.com, what to review, and next steps.
             </h1>
             <p className="text-base sm:text-lg text-[#3d3a34] leading-relaxed font-normal max-w-2xl">
-              A plain-English walkthrough of everything now live on{' '}
+              A straightforward breakdown of everything now live on{' '}
               <strong className="font-medium text-[#141413]">scottleese.com</strong>, the
-              automated emails and paid ads staged behind it, a quick 5-minute brand check for you,
-              and a few simple ways we can run this together.
+              automated emails and ad assets ready for your sign-off, and how we can run a simple
+              next step together.
             </p>
           </div>
 
@@ -758,7 +758,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               {
                 stat: '6',
                 label: 'Systems Wired In',
-                sub: 'Site, calendar filter, emails, booking, ad tracking & admin',
+                sub: 'Site, calendar filter, emails, booking, tracking & admin',
               },
               {
                 stat: '13',
@@ -766,9 +766,9 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 sub: '8 static image ads + 5 captioned client video clips',
               },
               {
-                stat: '1 Deal',
-                label: 'Covers ~17 Mos Ads',
-                sub: '1 Complete ($60K) vs. ~$3.45K/mo initial test',
+                stat: '12',
+                label: 'Plain-Text Emails',
+                sub: 'Follow-ups, call prep, newsletter & recruiting replies',
               },
             ].map((item) => (
               <div
@@ -1070,7 +1070,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               },
               {
                 label: 'Launch Campaigns',
-                detail: 'Cold ($100/d) + Warm ($15–$25/d) staged',
+                detail: 'Cold & Warm campaigns staged (test budget TBD together)',
                 status: 'Paused · Ready',
               },
             ].map((item) => (
@@ -1099,14 +1099,14 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-[#6b665e]">LANE 01 · LAUNCH</span>
-                <span className="text-sm font-serif font-semibold text-[#141413] tabular-nums">
-                  $100 / day
+                <span className="text-xs font-mono text-[#6b665e]">LANE 01</span>
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413]">
+                  Start Here
                 </span>
               </div>
               <h3 className="text-xl font-serif text-[#141413]">Meta New Audience (Cold)</h3>
               <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Broad US/CA/UK/AU reach where blunt, operator-first ads call out $1M–$25M founders, CEOs, and VPs of Sales. Trained strictly on qualified $500K+ leads.
+                Direct ads in the US, Canada, UK, and Australia speaking to $1M–$25M founders, CEOs, and VPs of Sales. Trained only on qualified $500K+ leads.
               </p>
               <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
                 Sends clicks straight to <span className="font-mono text-[#141413]">/audit</span>
@@ -1115,14 +1115,14 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
 
             <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-[#6b665e]">LANE 02 · LAUNCH</span>
-                <span className="text-sm font-serif font-semibold text-[#141413] tabular-nums">
-                  $15–$25 / day
+                <span className="text-xs font-mono text-[#6b665e]">LANE 02</span>
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413]">
+                  Start Here
                 </span>
               </div>
               <h3 className="text-xl font-serif text-[#141413]">Meta Follow-Up (Warm)</h3>
               <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Stays in front of site visitors, people who didn’t finish booking, and your 227K IG engagers (once linked) with G2 4.8/5 proof and 5 captioned client clips cut from your YouTube testimonials.
+                Stays in front of website visitors, people who didn’t finish booking, and your 227K IG engagers (once linked) using G2 4.8/5 proof and 5 captioned client clips from your YouTube testimonials.
               </p>
               <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
                 DataFlik, Highway, Constrafor, Qued &amp; RSI — zero filming needed
@@ -1131,17 +1131,17 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
 
             <div className="bg-[#f0eee6] rounded-xl border border-[#141413]/[0.09] p-6 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-[#6b665e]">LANE 03 · PHASE 2</span>
-                <span className="text-sm font-serif font-semibold text-[#141413] tabular-nums">
-                  $30–$50 / day
+                <span className="text-xs font-mono text-[#6b665e]">LANE 03</span>
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-white text-[#6b665e]">
+                  Optional Later
                 </span>
               </div>
               <h3 className="text-xl font-serif text-[#141413]">LinkedIn Thought Leader Ads</h3>
               <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Boost your best personal LinkedIn posts surgically to 11–200 employee SaaS CEOs &amp; CROs. Every click lands on /audit and automatically enters low-cost Meta follow-up ads.
+                Optional next step once Meta is running: boost your strongest personal LinkedIn posts to 11–200 employee SaaS CEOs &amp; CROs, sending clicks to /audit and into Meta follow-up ads.
               </p>
               <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
-                Turns 136K LinkedIn authority into a repeatable ad loop
+                Uses your existing 136K LinkedIn presence
               </div>
             </div>
           </div>
@@ -1253,59 +1253,11 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             </div>
           </div>
 
-          {/* Conservative Monthly Unit Economics Strip */}
-          <div className="bg-[#141413] text-[#faf9f5] rounded-xl p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#faf9f5]/12 pb-5">
-              <div>
-                <div className="text-xs uppercase tracking-[0.12em] text-[#faf9f5]/60">
-                  Conservative Monthly Funnel Math
-                </div>
-                <h3 className="text-2xl sm:text-3xl font-serif tracking-tight mt-1 text-balance">
-                  Why the math works on a modest test
-                </h3>
-              </div>
-              <span className="text-xs text-[#faf9f5]/70 shrink-0 sm:whitespace-nowrap">
-                ~$3,450/mo ($100/d Cold · $15/d Warm)
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              <div>
-                <div className="text-xs text-[#faf9f5]/60">01 · Monthly Spend</div>
-                <div className="text-2xl sm:text-3xl font-serif mt-1 tabular-nums">$3,450</div>
-                <div className="text-xs text-[#faf9f5]/65 mt-1">Paid directly to Meta on your card</div>
-              </div>
-              <div>
-                <div className="text-xs text-[#faf9f5]/60">02 · $500K+ Leads</div>
-                <div className="text-2xl sm:text-3xl font-serif mt-1 tabular-nums">17–30</div>
-                <div className="text-xs text-[#faf9f5]/65 mt-1">Target $110–$180 per qualified lead</div>
-              </div>
-              <div>
-                <div className="text-xs text-[#faf9f5]/60">03 · Booked Calls</div>
-                <div className="text-2xl sm:text-3xl font-serif mt-1 tabular-nums">5–10 calls</div>
-                <div className="text-xs text-[#faf9f5]/65 mt-1">25–35% book rate · 75–80% show</div>
-              </div>
-              <div>
-                <div className="text-xs text-emerald-300">04 · Closed Clients</div>
-                <div className="text-2xl sm:text-3xl font-serif mt-1 tabular-nums text-emerald-300">
-                  1–2 / mo
-                </div>
-                <div className="text-xs text-[#faf9f5]/75 mt-1">
-                  1 Complete ($60K) = ~17× return
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-[#faf9f5]/[0.07] border border-[#faf9f5]/12 px-4 py-3 text-xs text-[#faf9f5]/85 leading-relaxed">
-              <strong className="text-[#faf9f5]">Bottom line:</strong> One signed Complete client ($10K/mo × 6 months = $60K) nearly triples monthly ad spend in Month 1 alone and covers ~17 months of testing. Starter ($9K) and Dedicated RevOps ($15K) deals stack on top.
-            </div>
-          </div>
-
           {/* All We Need From Scott */}
           <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-                All We Need From You to Flip Ads On
+                What’s Needed to Turn Ads On (Once You’re Ready)
               </div>
               <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-emerald-950/[0.06] text-emerald-800 self-start sm:self-auto">
                 Domain, Verified Email &amp; Calendar Already Live
@@ -1314,10 +1266,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
                 <div className="text-xs font-semibold text-[#141413]">
-                  1. Quick 3-Min Screen Share (Required to Launch Ads)
+                  1. Quick 3-Min Screen Share (Required to Launch)
                 </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  Link @thescottleese Instagram (227K) so ads run under your real profile, add your card directly to Meta (zero markup), and paste 1 booking link into your Cal.com settings so booked calls auto-cancel remaining follow-ups.
+                  Link @thescottleese Instagram (227K) so ads run under your real profile, add your card directly to Meta (we’ll pick a comfortable starting test budget together), and paste 1 booking link into your Cal.com settings so booked calls auto-cancel remaining follow-ups.
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
@@ -1325,7 +1277,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   2. Optional 90-Sec Pre-Call Video (Not Required Day 1)
                 </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  We can launch Day 1 using the 8 static ads and 5 client clips above. Whenever you have 2 minutes on your phone, a quick raw “here’s how our 20-minute call works” clip drops right onto /audit/confirmed to lift show-up rates even higher.
+                  We can start with the 8 static ads and 5 client clips above. Whenever you have 2 minutes on your phone, a quick raw “here’s how our 20-minute call works” clip drops right onto /audit/confirmed to help show-up rates.
                 </p>
               </div>
             </div>
