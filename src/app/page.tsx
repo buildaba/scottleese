@@ -3,6 +3,7 @@ import Link from 'next/link';
 import LogoTicker from '@/components/LogoTicker';
 import NewsletterForm from '@/components/NewsletterForm';
 import HomeOutcomesStrip from '@/components/HomeOutcomesStrip';
+import { ALL_ARTICLES } from '@/data/articles';
 
 export const metadata: Metadata = {
   alternates: {
@@ -14,7 +15,7 @@ const WORLDS = [
   {
     href: '/advisory',
     title: 'Advisory & RevOps',
-    desc: 'Fractional CRO, sales playbooks, coaching, and hands-on CRM execution for startups scaling to $25M.',
+    desc: 'GTM strategy, sales playbooks, coaching, and hands-on CRM execution for startups scaling to $25M.',
   },
   {
     href: '/talent',
@@ -172,7 +173,7 @@ export default function Home() {
               href="/case-studies#endorsements"
               className="text-sm font-medium text-[#111111]/70 hover:text-[#111111] transition-colors shrink-0"
             >
-              Read 103 LinkedIn recommendations &rarr;
+              Read more client stories &rarr;
             </Link>
           </div>
 
@@ -224,7 +225,7 @@ export default function Home() {
                   href="/blog"
                   className="text-[#141413] font-medium underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413]"
                 >
-                  browse 153 past essays
+                  browse {ALL_ARTICLES.length} past essays
                 </Link>
                 .
               </p>

@@ -219,9 +219,18 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(unlockUrl);
   }
 
+  // Prevent search engines from ever indexing Railway's *.up.railway.app preview domain
+  const reqHost = (request.headers.get('host') || request.nextUrl.host || '')
+    .toLowerCase()
+    .split(':')[0];
+  const response = NextResponse.next();
+  if (reqHost.endsWith('.railway.app')) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  }
+
   // All public site pages load without password friction while preserving 180-day HttpOnly
   // First-Touch/Last-Touch UTM, fbclid, gclid, and external AI/SEO Referer attribution cookies.
-  return attachServerAttributionCookies(request, NextResponse.next());
+  return attachServerAttributionCookies(request, response);
 }
 
 export const config = {

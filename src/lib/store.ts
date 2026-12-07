@@ -129,6 +129,7 @@ export interface CustomArticle {
   title: string;
   category: string;
   date: string;
+  updatedDate?: string;
   readTime: string;
   wordCount: number;
   excerpt: string;

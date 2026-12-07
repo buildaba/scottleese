@@ -21,7 +21,7 @@ export default function CaseStudiesIndexPage() {
         name: 'Scott Leese Consulting Client Case Studies ($1M to $25M+ ARR)',
         url: 'https://www.scottleese.com/case-studies',
         description:
-          'Verified B2B client outcomes across Complete ($10K/mo) and Executive Advisory engagements, backed by a 4.8/5 G2 rating.',
+          'Verified B2B client outcomes across Complete ($10K/mo) and Executive Advisory engagements across 200+ founders advised.',
         mainEntity: {
           '@type': 'ItemList',
           itemListElement: CASE_STUDIES.map((study, idx) => ({
@@ -51,7 +51,7 @@ export default function CaseStudiesIndexPage() {
       <div className="max-w-5xl mx-auto">
         <header className="mb-14">
           <p className="text-sm text-[#6b665e] mb-3">
-            Client outcomes &middot; 103 LinkedIn recommendations &middot; 4.8/5 on G2
+            Client outcomes &middot; 200+ founders advised &middot; 100% inbound for 6+ years
           </p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif tracking-tight leading-[1.06] mb-5 text-[#141413]">
             Real numbers from $1M to $25M+ teams.

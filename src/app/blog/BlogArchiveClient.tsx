@@ -15,10 +15,20 @@ const CATEGORIES = [
   'News',
 ];
 
-export default function BlogArchiveClient({ articles }: { articles: Article[] }) {
+export default function BlogArchiveClient({
+  articles,
+  currentPage = 1,
+  pageSize = 24,
+}: {
+  articles: Article[];
+  currentPage?: number;
+  pageSize?: number;
+}) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [visibleCount, setVisibleCount] = useState<number>(24);
+  const [filteredVisibleCount, setFilteredVisibleCount] = useState<number>(pageSize);
+
+  const isFiltered = selectedCategory !== 'All' || Boolean(searchQuery.trim());
 
   const filteredArticles = useMemo(() => {
     return articles.filter((article) => {
@@ -36,9 +46,19 @@ export default function BlogArchiveClient({ articles }: { articles: Article[] })
     });
   }, [articles, selectedCategory, searchQuery]);
 
-  const visibleArticles = filteredArticles.slice(0, visibleCount);
-  const featuredArticle = visibleArticles[0];
-  const gridArticles = visibleArticles.slice(1);
+  const totalPages = Math.max(1, Math.ceil(articles.length / pageSize));
+  const safePage = Math.min(totalPages, Math.max(1, currentPage));
+  const startIdx = (safePage - 1) * pageSize;
+
+  const visibleArticles = isFiltered
+    ? filteredArticles.slice(0, filteredVisibleCount)
+    : articles.slice(startIdx, startIdx + pageSize);
+
+  const showFeatured = !isFiltered && safePage === 1 && visibleArticles.length > 0;
+  const featuredArticle = showFeatured ? visibleArticles[0] : null;
+  const gridArticles = showFeatured ? visibleArticles.slice(1) : visibleArticles;
+
+  const pageHref = (p: number) => (p <= 1 ? '/blog' : `/blog?page=${p}`);
 
   return (
     <section className="py-12 px-6 max-w-6xl mx-auto border-t border-[#141413]/[0.09]">
@@ -59,7 +79,7 @@ export default function BlogArchiveClient({ articles }: { articles: Article[] })
                   type="button"
                   onClick={() => {
                     setSelectedCategory(cat);
-                    setVisibleCount(24);
+                    setFilteredVisibleCount(pageSize);
                   }}
                   className={`px-3.5 py-2 rounded-md text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
                     isActive
@@ -80,9 +100,9 @@ export default function BlogArchiveClient({ articles }: { articles: Article[] })
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
-                setVisibleCount(24);
+                setFilteredVisibleCount(pageSize);
               }}
-              placeholder="Search 153 articles..."
+              placeholder={`Search ${articles.length} articles...`}
               className="w-full px-4 py-2.5 rounded-lg text-sm bg-white border border-[#141413]/15 text-[#141413] placeholder:text-[#141413]/35 focus:outline-none focus:border-[#141413]"
             />
             {searchQuery && (
@@ -98,14 +118,21 @@ export default function BlogArchiveClient({ articles }: { articles: Article[] })
         </div>
 
         <div className="flex items-center justify-between text-xs text-[#6b665e]">
-          <span>
-            Showing {visibleArticles.length} of {filteredArticles.length} essays
-          </span>
+          {isFiltered ? (
+            <span>
+              Showing {visibleArticles.length} of {filteredArticles.length} matching essays
+            </span>
+          ) : (
+            <span>
+              Showing {startIdx + 1}&ndash;{Math.min(startIdx + pageSize, articles.length)} of{' '}
+              {articles.length} essays (Page {safePage} of {totalPages})
+            </span>
+          )}
           <span>From The Leese Effect archive</span>
         </div>
       </div>
 
-      {filteredArticles.length === 0 ? (
+      {visibleArticles.length === 0 ? (
         <div className="rounded-lg border border-[#141413]/[0.09] bg-white p-14 text-center shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <p className="text-2xl font-serif text-[#141413] mb-3">
             No articles matched &ldquo;{searchQuery}&rdquo;
@@ -126,8 +153,8 @@ export default function BlogArchiveClient({ articles }: { articles: Article[] })
         </div>
       ) : (
         <>
-          {/* Featured Latest Article Banner */}
-          {featuredArticle && selectedCategory === 'All' && !searchQuery && (
+          {/* Featured Latest Article Banner (Page 1 only) */}
+          {featuredArticle && (
             <Link
               href={`/blog/${featuredArticle.slug}`}
               className="block mb-8 rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-8 md:p-10 group hover:border-[#141413]/20 transition-colors"
@@ -166,51 +193,94 @@ export default function BlogArchiveClient({ articles }: { articles: Article[] })
 
           {/* Clean Spaced Grid of Articles */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {(selectedCategory === 'All' && !searchQuery ? gridArticles : visibleArticles).map(
-              (post) => (
-                <Link
-                  href={`/blog/${post.slug}`}
-                  key={post.slug}
-                  className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 sm:p-7 flex flex-col justify-between group hover:border-[#141413]/25 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-5">
-                      <span className="text-xs font-medium rounded-md bg-[#f0eee6] px-2.5 py-1 text-[#3d3a34]">
-                        {post.category}
-                      </span>
-                      <span className="text-xs text-[#6b665e]">{post.date}</span>
-                    </div>
-                    <h3 className="text-2xl font-serif text-[#141413] mb-3 leading-snug group-hover:underline underline-offset-4 decoration-[#141413]/25">
-                      {post.title}
-                    </h3>
-                    <p className="text-sm text-[#3d3a34] leading-relaxed mb-7 line-clamp-3">
-                      {post.excerpt}
-                    </p>
-                  </div>
-                  <div className="pt-4 border-t border-[#141413]/[0.07] flex items-center justify-between">
-                    <span className="text-xs text-[#6b665e]">
-                      {post.readTime}
+            {gridArticles.map((post) => (
+              <Link
+                href={`/blog/${post.slug}`}
+                key={post.slug}
+                className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 sm:p-7 flex flex-col justify-between group hover:border-[#141413]/25 transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="text-xs font-medium rounded-md bg-[#f0eee6] px-2.5 py-1 text-[#3d3a34]">
+                      {post.category}
                     </span>
-                    <span className="text-xs font-medium text-[#3d3a34] group-hover:text-[#141413] transition-colors">
-                      Read &rarr;
-                    </span>
+                    <span className="text-xs text-[#6b665e]">{post.date}</span>
                   </div>
-                </Link>
-              )
-            )}
+                  <h3 className="text-2xl font-serif text-[#141413] mb-3 leading-snug group-hover:underline underline-offset-4 decoration-[#141413]/25">
+                    {post.title}
+                  </h3>
+                  <p className="text-sm text-[#3d3a34] leading-relaxed mb-7 line-clamp-3">
+                    {post.excerpt}
+                  </p>
+                </div>
+                <div className="pt-4 border-t border-[#141413]/[0.07] flex items-center justify-between">
+                  <span className="text-xs text-[#6b665e]">{post.readTime}</span>
+                  <span className="text-xs font-medium text-[#3d3a34] group-hover:text-[#141413] transition-colors">
+                    Read &rarr;
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
 
-          {/* Load More Button */}
-          {visibleCount < filteredArticles.length && (
-            <div className="mt-12 text-center">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((prev) => prev + 24)}
-                className="px-7 py-3 rounded-lg bg-[#141413] text-[#faf9f5] hover:bg-[#2c2b28] text-sm font-medium transition-colors cursor-pointer"
+          {/* Crawlable Server Pagination (when unfiltered) or Load More (when filtered) */}
+          {isFiltered ? (
+            filteredVisibleCount < filteredArticles.length && (
+              <div className="mt-12 text-center">
+                <button
+                  type="button"
+                  onClick={() => setFilteredVisibleCount((prev) => prev + pageSize)}
+                  className="px-7 py-3 rounded-lg bg-[#141413] text-[#faf9f5] hover:bg-[#2c2b28] text-sm font-medium transition-colors cursor-pointer"
+                >
+                  Load More Essays ({filteredArticles.length - filteredVisibleCount} remaining)
+                </button>
+              </div>
+            )
+          ) : (
+            totalPages > 1 && (
+              <nav
+                aria-label="Field Notes Archive Pagination"
+                className="mt-14 flex flex-wrap items-center justify-center gap-2"
               >
-                Load More Essays ({filteredArticles.length - visibleCount} remaining)
-              </button>
-            </div>
+                {safePage > 1 && (
+                  <Link
+                    href={pageHref(safePage - 1)}
+                    rel="prev"
+                    className="px-4 py-2 rounded-lg text-xs font-medium bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-[#141413] transition-colors"
+                  >
+                    &larr; Newer
+                  </Link>
+                )}
+
+                {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((p) => {
+                  const active = p === safePage;
+                  return (
+                    <Link
+                      key={p}
+                      href={pageHref(p)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`w-9 h-9 rounded-lg text-xs font-medium inline-flex items-center justify-center border transition-colors ${
+                        active
+                          ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
+                          : 'bg-white text-[#3d3a34] border-[#141413]/12 hover:border-[#141413]/35 hover:text-[#141413]'
+                      }`}
+                    >
+                      {p}
+                    </Link>
+                  );
+                })}
+
+                {safePage < totalPages && (
+                  <Link
+                    href={pageHref(safePage + 1)}
+                    rel="next"
+                    className="px-4 py-2 rounded-lg text-xs font-medium bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-[#141413] transition-colors"
+                  >
+                    Older &rarr;
+                  </Link>
+                )}
+              </nav>
+            )
           )}
         </>
       )}

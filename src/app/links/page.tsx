@@ -16,7 +16,7 @@ const CORE_LINKS = [
   },
   {
     title: 'GTM Advisory & RevOps ($0 → $25M)',
-    sub: '4.8/5 on G2 • Starter ($3K/mo) • RevOps ($5K/mo) • Complete ($10K/mo)',
+    sub: '200+ Startups • Starter ($3K/mo) • RevOps ($5K/mo) • Complete ($10K/mo)',
     url: '/advisory?utm_source=social_bio&utm_medium=bio_link&utm_campaign=links_router',
     type: 'internal',
   },
@@ -73,7 +73,7 @@ export default function LinksPage() {
             Scott Leese
           </h1>
           <p className="text-xs text-[#6b665e] font-medium mb-2">
-            @thescottleese &middot; 406.5K+ Followers &middot; 4.8/5 on G2
+            @thescottleese &middot; 406.5K+ Followers &middot; 12 Unicorns &amp; 15 Exits
           </p>
           <p className="text-sm text-[#3d3a34] max-w-md mx-auto">
             6x Sales Leader ($0→$25M). Strategic Advisor to 200+ Startups, 12 Unicorns &amp; 15 Exits. 3x Bestselling Author.

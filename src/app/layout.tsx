@@ -70,6 +70,28 @@ export const metadata: Metadata = {
   authors: [{ name: "Scott Leese", url: "https://www.scottleese.com" }],
   creator: "Scott Leese",
   publisher: "Scott Leese Consulting",
+  alternates: {
+    types: {
+      "application/rss+xml": [
+        {
+          url: "https://www.scottleese.com/rss.xml",
+          title: "Scott Leese — The Leese Effect & Field Notes",
+        },
+      ],
+    },
+  },
+  verification: {
+    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+      : {}),
+    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? {
+          other: {
+            "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+          },
+        }
+      : {}),
+  },
   other: {
     "facebook-domain-verification": "wa83pvixptlwg1yz0ho78pkbdos4f9",
   },
@@ -95,7 +117,7 @@ export default function RootLayout({
                   name: "Scott Leese",
                   url: "https://www.scottleese.com",
                   image: "https://www.scottleese.com/images/site/scottleese-e7dee9.jpg",
-                  jobTitle: "Founder & CEO, Strategic GTM Advisor & Fractional CRO",
+                  jobTitle: "Founder & CEO, Strategic GTM & Sales Advisor",
                   description:
                     "6x VP of Sales ($0 to $25M ARR) and Strategic GTM + RevOps Advisor to 200+ startups, including 12 unicorns and 15 exits. 3x bestselling author.",
                   email: "scott@scottleeseconsulting.com",
@@ -130,6 +152,13 @@ export default function RootLayout({
                     "https://www.linkedin.com/in/scottleese/",
                     "https://www.youtube.com/@thescottleese",
                   ],
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": "https://www.scottleese.com/#website",
+                  name: "Scott Leese",
+                  url: "https://www.scottleese.com",
+                  publisher: { "@id": "https://www.scottleese.com/#organization" },
                 },
               ],
             }),

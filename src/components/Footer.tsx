@@ -78,11 +78,12 @@ export default function Footer() {
           <div>
             <h3 className="font-medium text-[#111111]/45 mb-5 text-xs tracking-wide">Writing &amp; Media</h3>
             <ul className="flex flex-col gap-3.5">
-              <li><Link href="/blog" className="text-[#111111]/70 hover:text-[#111111] transition-colors text-sm">Field Notes (153 Essays)</Link></li>
+              <li><Link href="/blog" className="text-[#111111]/70 hover:text-[#111111] transition-colors text-sm">Field Notes (156 Essays)</Link></li>
               <li><Link href="/newsletter" className="text-[#111111]/70 hover:text-[#111111] transition-colors text-sm">The Leese Effect</Link></li>
               <li><Link href="/podcast" className="text-[#111111]/70 hover:text-[#111111] transition-colors text-sm">Podcasts</Link></li>
               <li><Link href="/books" className="text-[#111111]/70 hover:text-[#111111] transition-colors text-sm">Books</Link></li>
               <li><Link href="/media" className="text-[#111111]/70 hover:text-[#111111] transition-colors text-sm">Media &amp; Sponsorships</Link></li>
+              <li><a href="/rss.xml" className="text-[#111111]/70 hover:text-[#111111] transition-colors text-sm">RSS Feed</a></li>
             </ul>
           </div>
 

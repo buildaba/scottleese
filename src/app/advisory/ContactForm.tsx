@@ -9,7 +9,7 @@ import { getOrCreateSessionId, sendFirstPartyEngagement } from "@/lib/firstParty
 const INTEREST_OPTIONS = [
   { id: "starter", label: "Starter Advisory", sub: "$3,000/mo · 3-month term · Weekly w/ Scott" },
   { id: "revops", label: "Dedicated RevOps", sub: "$5,000/mo · 3-month term · CRM & Ops Execution" },
-  { id: "complete", label: "Complete Fractional GTM", sub: "$10,000/mo · 6-month term · Playbooks, RevOps & Hiring" },
+  { id: "complete", label: "Complete GTM & RevOps", sub: "$10,000/mo · 6-month term · Playbooks, RevOps & Hiring" },
   { id: "recruiting", label: "GTM Recruiting", sub: "Founding AEs, RevOps & First VPs of Sales" },
   { id: "surf_and_sales", label: "Surf & Sales Summit (2027)", sub: "Costa Rica executive retreat & sponsorship waitlist" },
 ];

@@ -174,3 +174,38 @@ body {
   border-radius: 8px;
   border: 1px solid rgba(20, 20, 19, 0.09);
 }
+
+.article-prose .table-wrap {
+  margin: 2rem 0;
+  overflow-x: auto;
+  border: 1px solid rgba(20, 20, 19, 0.1);
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.article-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.article-prose thead {
+  background-color: #f5f4ed;
+  border-bottom: 1px solid rgba(20, 20, 19, 0.1);
+}
+
+.article-prose th {
+  padding: 0.9rem 1rem;
+  font-weight: 600;
+  color: #141413;
+  white-space: nowrap;
+}
+
+.article-prose td {
+  padding: 0.9rem 1rem;
+  color: rgba(20, 20, 19, 0.84);
+  border-top: 1px solid rgba(20, 20, 19, 0.07);
+  vertical-align: top;
+}

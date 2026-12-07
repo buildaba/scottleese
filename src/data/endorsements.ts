@@ -16,6 +16,16 @@ export const LINKEDIN_RECOMMENDATIONS_URL =
 
 export const LINKEDIN_ENDORSEMENTS: LinkedInEndorsement[] = [
   {
+    id: 'mike-smalls',
+    name: 'Mike Smalls',
+    role: 'Founder, Hoopla (acq. Raydiant)',
+    category: 'founders',
+    categoryLabel: 'Founders & CEOs',
+    relationship: 'Advisory Client',
+    quote:
+      'Scott Leese was pivotal in transforming our approach to sales & marketing. His ability to pinpoint and attract the right customers accelerated our growth and solidified our market position. I can confidently recommend Scott for any company looking to thrive in competitive environments.',
+  },
+  {
     id: 'christie-wood',
     name: 'Christie Wood',
     role: 'CEO, handdii',

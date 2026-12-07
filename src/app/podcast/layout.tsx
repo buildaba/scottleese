@@ -1,14 +1,3 @@
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: "Podcasts — What's Your Story? & 100+ Guest Appearances",
-  description:
-    "Listen to Scott Leese on What's Your Story? and 100+ top B2B SaaS, startup sales, leadership, and founder podcasts.",
-  alternates: {
-    canonical: '/podcast',
-  },
-};
-
 export default function PodcastLayout({ children }: { children: React.ReactNode }) {
   const podcastJsonLd = {
     '@context': 'https://schema.org',

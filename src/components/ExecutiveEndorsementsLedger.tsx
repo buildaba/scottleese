@@ -35,9 +35,9 @@ export default function ExecutiveEndorsementsLedger() {
     <section id="endorsements" className="mb-20 scroll-mt-24">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <p className="text-sm text-[#111111]/45 mb-2">Verified on LinkedIn</p>
+          <p className="text-sm text-[#111111]/45 mb-2">From founders &amp; operators</p>
           <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#111111]">
-            12 verbatim recommendations, selected from 103 reviews.
+            What CEOs, CROs, and sales leaders say.
           </h2>
         </div>
         <a
@@ -46,7 +46,7 @@ export default function ExecutiveEndorsementsLedger() {
           rel="noopener noreferrer"
           className="text-sm font-medium text-[#111111]/70 hover:text-[#111111] transition-colors shrink-0"
         >
-          View all 103 on LinkedIn &rarr;
+          More recommendations on LinkedIn &rarr;
         </a>
       </div>
 

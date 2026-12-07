@@ -493,11 +493,11 @@ const AD_PREVIEWS: AdPreview[] = [
   {
     id: 'ad-10',
     lane: 'Follow-Up (Warm)',
-    title: '4.8/5 Verified G2 Proof',
+    title: 'Named Founder & CRO Proof',
     angle:
-      'Follows site visitors with independent third-party founder quotes on speed, repeatable sales process, and recruiting network.',
-    image: '/images/ads/ad-10-g2-verified-reviews-feed-1x1.png?v=2',
-    storyImage: '/images/ads/ad-10-g2-verified-reviews-story-9x16.png?v=2',
+      'Follows site visitors with named quotes from founders and CROs (handdii, Synopsis, Hoopla) paired with 6+ years of 100% inbound demand.',
+    image: '/images/ads/ad-10-founder-cro-proof-feed-1x1.png',
+    storyImage: '/images/ads/ad-10-founder-cro-proof-story-9x16.png',
     destination: '/audit',
   },
   {
@@ -1122,7 +1122,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               </div>
               <h3 className="text-xl font-serif text-[#141413]">Meta Follow-Up (Warm)</h3>
               <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Stays in front of website visitors, people who didn’t finish booking, and your 227K IG engagers (once linked) using G2 4.8/5 proof and 5 captioned client clips from your YouTube testimonials.
+                Stays in front of website visitors, people who didn’t finish booking, and your 227K IG engagers (once linked) using named founder &amp; CRO quotes and 5 captioned client clips from your YouTube testimonials.
               </p>
               <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
                 DataFlik, Highway, Constrafor, Qued &amp; RSI — zero filming needed

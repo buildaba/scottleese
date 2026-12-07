@@ -487,7 +487,7 @@ export default function AuditClient({
               {heroCopy.eyebrow}
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs text-[#3d3a34] bg-white rounded-md border border-[#141413]/12 px-3 py-1">
-              <span className="font-medium text-[#141413]">103 LinkedIn Recs</span>
+              <span className="font-medium text-[#141413]">100% Inbound for 6+ Years</span>
               <span className="text-[#141413]/25">&middot;</span>
               <span>6x VP of Sales</span>
             </span>
@@ -816,7 +816,7 @@ export default function AuditClient({
                   <span>
                     <strong className="font-medium text-[#141413]">Justin Jay Johnson</strong> &middot; Co-Founder &amp; CRO, Synopsis
                   </span>
-                  <span>103 LinkedIn Recommendations</span>
+                  <span>200+ Founders Advised</span>
                 </footer>
               </blockquote>
             </>
@@ -975,8 +975,8 @@ export default function AuditClient({
                 </div>
               </div>
               <div className="pt-3 border-t border-[#141413]/[0.07] text-xs text-[#3d3a34] font-serif">
-                &ldquo;He just got down to it. Always available to answer questions.&rdquo;{' '}
-                <span className="font-sans text-[11px] text-[#6b665e]">&middot; Verified G2 Client</span>
+                &ldquo;Pivotal in transforming our approach to sales and marketing. Accelerated our growth and market position.&rdquo;{' '}
+                <span className="font-sans text-[11px] text-[#6b665e]">&middot; Mike Smalls, Founder at Hoopla</span>
               </div>
             </div>
 
@@ -991,8 +991,8 @@ export default function AuditClient({
                 </p>
               </div>
               <div className="pt-3 border-t border-[#141413]/[0.07] text-xs text-[#3d3a34] font-serif">
-                &ldquo;We now have a systemised and scalable sales process.&rdquo;{' '}
-                <span className="font-sans text-[11px] text-[#6b665e]">&middot; Christie D., G2</span>
+                &ldquo;We now have a systemised sales framework and process set up to scale from $1M to $10M and beyond.&rdquo;{' '}
+                <span className="font-sans text-[11px] text-[#6b665e]">&middot; Christie Wood, CEO at handdii</span>
               </div>
             </div>
           </div>
@@ -1146,7 +1146,7 @@ export default function AuditClient({
             </div>
             <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
               <div>
-                <span className="font-medium text-[#141413]">Complete Fractional GTM</span>{' '}
+                <span className="font-medium text-[#141413]">Complete GTM &amp; RevOps</span>{' '}
                 <span className="text-xs text-[#6b665e]">
                   &middot; Up to 3 calls/wk across Playbooks, Coaching, CRM/RevOps &amp; Hiring
                 </span>

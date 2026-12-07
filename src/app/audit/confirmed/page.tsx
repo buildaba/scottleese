@@ -95,19 +95,9 @@ function ConfirmedInner() {
       <div className="container mx-auto px-6 max-w-3xl">
         {/* Confirmation Header */}
         <header className="mb-12 pb-10 border-b border-[#141413]/[0.09]">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div className="inline-flex items-center gap-2 text-xs text-emerald-800 font-medium">
-              <span className="w-2 h-2 rounded-full bg-emerald-700 inline-block" />
-              <span>Call Confirmed &middot; Check Your Calendar Invite</span>
-            </div>
-            <a
-              href="https://www.g2.com/products/scott-leese-consulting/reviews"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-[#3d3a34] bg-white rounded-md border border-[#141413]/12 px-3 py-1"
-            >
-              ★★★★★ 4.8/5 on G2
-            </a>
+          <div className="inline-flex items-center gap-2 text-xs text-emerald-800 font-medium mb-4">
+            <span className="w-2 h-2 rounded-full bg-emerald-700 inline-block" />
+            <span>Call Confirmed &middot; Check Your Calendar Invite</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-serif tracking-tight text-[#141413] leading-[1.08] mb-5">
             {firstName ? `You’re locked in, ${firstName}.` : 'You’re locked in.'}

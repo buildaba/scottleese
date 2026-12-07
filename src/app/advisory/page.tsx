@@ -253,7 +253,7 @@ export default function AdvisoryPage() {
             name: "How much does Scott Leese Consulting cost and what are the terms?",
             acceptedAnswer: {
               "@type": "Answer",
-              text: "Starter Advisory is $3,000/month (3-month term, 1 weekly call with Scott + unlimited async work hours). Dedicated RevOps is $5,000/month (3-month term, 2 weekly calls + unlimited async hours). Complete Fractional GTM + RevOps is $10,000/month (6-month term, up to 3 weekly calls across playbooks, coaching, CRM & hiring + unlimited async hours).",
+              text: "Starter Advisory is $3,000/month (3-month term, 1 weekly call with Scott + unlimited async work hours). Dedicated RevOps is $5,000/month (3-month term, 2 weekly calls + unlimited async hours). Complete GTM & RevOps is $10,000/month (6-month term, up to 3 weekly calls across playbooks, coaching, CRM & hiring + unlimited async hours).",
             },
           },
           {
@@ -289,7 +289,7 @@ export default function AdvisoryPage() {
       <section data-track-section="hero" className="pt-32 pb-16 md:pt-44 md:pb-20 px-6">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-sm text-[#6b665e] mb-5">
-            Scott Leese Consulting &middot; 6x VP of Sales &middot; 4.8/5 on G2
+            Scott Leese Consulting &middot; 6x VP of Sales &middot; 100% Inbound for 6+ Years
           </p>
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif tracking-tight mb-6 leading-[1.08] text-[#141413]">
             12 Unicorns &amp; 15 Exits.
@@ -681,7 +681,7 @@ export default function AdvisoryPage() {
                 <span className="text-lg font-light text-[#111111]/45 group-open:rotate-45 transition-transform shrink-0">+</span>
               </summary>
               <p className="mt-3 text-sm text-[#111111]/65 font-light leading-relaxed">
-                Starter Advisory is $3,000/month (3-month term, 1 weekly call with Scott + unlimited async hours). Dedicated RevOps is $5,000/month (3-month term, 2 weekly calls + unlimited async hours). Complete Fractional GTM + RevOps is $10,000/month (6-month term, up to 3 weekly calls across playbooks, coaching, CRM &amp; hiring + unlimited async hours).
+                Starter Advisory is $3,000/month (3-month term, 1 weekly call with Scott + unlimited async hours). Dedicated RevOps is $5,000/month (3-month term, 2 weekly calls + unlimited async hours). Complete GTM &amp; RevOps is $10,000/month (6-month term, up to 3 weekly calls across playbooks, coaching, CRM &amp; hiring + unlimited async hours).
               </p>
             </details>
             <details className="group py-5">

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import NewsletterForm from '@/components/NewsletterForm';
 import NewsletterIssues from './NewsletterIssues';
+import { ALL_ARTICLES } from '@/data/articles';
 
 export const metadata: Metadata = {
   title: {
@@ -68,7 +69,7 @@ export default function NewsletterPage() {
             <div className="text-xs text-[#6b665e] mt-1">Subscribers</div>
           </div>
           <div>
-            <div className="text-2xl sm:text-3xl font-serif text-[#141413]">153</div>
+            <div className="text-2xl sm:text-3xl font-serif text-[#141413]">{ALL_ARTICLES.length}</div>
             <div className="text-xs text-[#6b665e] mt-1">Published issues</div>
           </div>
           <div>

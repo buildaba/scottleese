@@ -14,7 +14,7 @@ const VENTURES_LEDGER = [
     name: "Scott Leese Consulting",
     role: "Founder & CEO",
     category: "GTM & RevOps Advisory",
-    desc: "Fractional CRO, GTM strategy, RevOps architecture, and recruiting for 200+ startups, 12 unicorns, and 15 exits.",
+    desc: "GTM strategy, sales playbooks, RevOps architecture, and recruiting for 200+ startups, 12 unicorns, and 15 exits.",
     href: "/advisory",
   },
   {
@@ -202,7 +202,7 @@ export default function AboutPage() {
                   <div className="font-medium text-[#141413]">
                     Verified credentials
                   </div>
-                  <p>103 Written LinkedIn Recommendations (136K+ Followers)</p>
+                  <p>100% Inbound &amp; Referral for 6.5+ Years (136K+ LinkedIn)</p>
                   <p>4x AA-ISP Top 25 Sales Influencer &bull; Sales Hacker Top 50</p>
                   <p>LP at GTMfund &bull; Venture Partner at TipTop VC</p>
                   <p>Exits include Spiff (Salesforce), Main Street Hub (GoDaddy), FiveStars (SumUp) &amp; Highway</p>
