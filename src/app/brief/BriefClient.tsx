@@ -1512,113 +1512,112 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           </div>
         </section>
 
-        {/* SECTION 05: OPTIONS FOR NEXT STEPS (MODEL-FIRST, NO HARD PRICES) */}
+        {/* SECTION 05: CLEAN PILOT & ONGOING SCOPE */}
         <section id="next-steps" className="scroll-mt-24 space-y-8 pb-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
-                05 · Options for Next Steps
+                05 · Next Steps
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413] text-balance">
-                Three simple ways we can run this together
+                Start with a simple pilot
               </h2>
             </div>
             <p className="text-sm text-[#6b665e] max-w-md">
-              Everything above is already built with zero upfront bill. Pick whichever model makes the most sense for you and we’ll dial in exact numbers live on a quick call.
+              A clear look at what’s already done, what I can handle going forward, and an easy way to test this together before committing long-term.
             </p>
           </div>
 
-          {/* 3 Clean Model Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Model 1 */}
-            <div className="bg-[#141413] text-[#faf9f5] rounded-2xl p-6 flex flex-col justify-between gap-5">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-[#faf9f5]/65">OPTION 01</span>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#faf9f5] text-[#141413]">
-                    Zero Fixed Overhead
+          {/* Already Built vs. Ongoing Management */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-[#f0eee6] rounded-xl border border-[#141413]/[0.08] p-6 sm:p-7 space-y-4">
+              <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
+                Already Built
+              </div>
+              <ul className="space-y-2.5 text-sm text-[#141413] leading-relaxed">
+                <li className="flex gap-2.5">
+                  <span className="text-emerald-700 font-semibold shrink-0">✓</span>
+                  <span>
+                    Complete scottleese.com website (16+ pages, 153 essays, 100 podcasts, 6 case studies, and /links bio hub)
                   </span>
-                </div>
-                <h3 className="text-2xl font-serif tracking-tight">Pure Performance</h3>
-                <p className="text-xs text-[#faf9f5]/80 leading-relaxed">
-                  No monthly retainer. You pay Meta directly for ad spend, and I manage the campaigns, fresh creatives, email follow-ups, site updates, and tracking in exchange for a straightforward revenue share on closed deals brought in by the ads and site.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#faf9f5]/15 text-xs text-[#faf9f5]/75">
-                Best if you want zero monthly agency burn and 100% alignment on closed cash.
-              </div>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-emerald-700 font-semibold shrink-0">✓</span>
+                  <span>
+                    Paid ads landing page (/audit), $500K+ calendar filter, and post-booking prep screen
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-emerald-700 font-semibold shrink-0">✓</span>
+                  <span>
+                    12 verified plain-text follow-up, call-prep, newsletter, and recruiting emails
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-emerald-700 font-semibold shrink-0">✓</span>
+                  <span>
+                    Live on-page Cal.com embed, instant email lead alerts, and private /admin hub
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-emerald-700 font-semibold shrink-0">✓</span>
+                  <span>
+                    Meta ad account, tracking, warm audiences, and 13 launch ad assets (8 static + 5 captioned client clips)
+                  </span>
+                </li>
+              </ul>
             </div>
 
-            {/* Model 2 */}
-            <div className="bg-white text-[#141413] rounded-2xl border border-[#141413]/[0.12] p-6 flex flex-col justify-between gap-5">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-[#6b665e]">OPTION 02</span>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#f0eee6] text-[#141413]">
-                    More Upside at Scale
+            <div className="bg-white rounded-xl border border-[#141413]/[0.12] p-6 sm:p-7 space-y-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+              <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                What I Can Manage Ongoing
+              </div>
+              <ul className="space-y-2.5 text-sm text-[#3d3a34] leading-relaxed">
+                <li className="flex gap-2.5">
+                  <span className="text-[#6b665e] shrink-0">·</span>
+                  <span>
+                    Hosting, site updates, new pages, and keeping scottleese.com maintained
                   </span>
-                </div>
-                <h3 className="text-2xl font-serif tracking-tight">Hybrid Partner</h3>
-                <p className="text-xs text-[#3d3a34] leading-relaxed">
-                  A light monthly operating base covering ongoing site updates, campaign management, fresh creatives, and funnel upkeep — paired with a smaller revenue share on closed deals brought in by the ads and site.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#141413]/[0.09] text-xs text-[#6b665e]">
-                Best if we expect steady volume and you want to keep a larger share of each close.
-              </div>
-            </div>
-
-            {/* Model 3 */}
-            <div className="bg-[#f0eee6] text-[#141413] rounded-2xl border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-5">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-[#6b665e]">OPTION 03</span>
-                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-[#6b665e]">
-                    Organic First
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-[#6b665e] shrink-0">·</span>
+                  <span>
+                    Running and adjusting Meta campaigns (plus LinkedIn later if we expand)
                   </span>
-                </div>
-                <h3 className="text-2xl font-serif tracking-tight">Run Organic, Hold Paid Ads</h3>
-                <p className="text-xs text-[#3d3a34] leading-relaxed">
-                  Keep scottleese.com live as your unified hub for Advisory, Recruiting, Speaking, Media Kit, and automated email capture across your 406.5K+ audience — and wait to turn on Meta ads whenever timing feels right.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-[#141413]/[0.09] text-xs text-[#6b665e]">
-                Zero pressure — everything is already staged and ready whenever you want to flip it on.
-              </div>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-[#6b665e] shrink-0">·</span>
+                  <span>
+                    Creating fresh ad variations and cutting/captioning new video clips
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-[#6b665e] shrink-0">·</span>
+                  <span>
+                    Updating landing page copy, email follow-ups, and tracking based on real calls and closes
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="text-[#6b665e] shrink-0">·</span>
+                  <span>
+                    Tracking lead sources, show-up rates, and keeping /admin organized
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
 
-          {/* 4 Simple Ground Rules */}
-          <div className="bg-white rounded-xl border border-[#141413]/[0.09] p-6 sm:p-7 space-y-4">
+          {/* Simple Pilot Note */}
+          <div className="bg-white rounded-xl border border-[#141413]/[0.12] p-6 sm:p-8 space-y-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-              Simple Ground Rules (Regardless of Model)
+              How to Start · 60–90 Day Pilot
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-[#3d3a34] leading-relaxed">
-              <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">1. You Own Your Brand &amp; Assets</div>
-                <p>
-                  Your domain (scottleese.com — transferred to your GoDaddy), Meta Ad Account, ad audience data, and lead list belong 100% to you. I keep the hosting, verified email setup, and site tech running cleanly so you never have to touch it.
-                </p>
-              </div>
-              <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">2. Zero Ad Spend Markup</div>
-                <p>
-                  If we run ads, your card pays Meta directly. Every dollar of media budget goes straight into reaching buyers.
-                </p>
-              </div>
-              <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">3. Clear, Shared Credit</div>
-                <p>
-                  Every lead, traffic source, and booked call is tracked openly inside /admin (sign in anytime with scott@scottleeseconsulting.com). Your personal referrals and existing relationships always stay 100% yours.
-                </p>
-              </div>
-              <div className="space-y-1">
-                <div className="font-semibold text-[#141413]">4. Quick 10-Min Call to Align</div>
-                <p>
-                  Pick whichever direction feels right, we’ll agree on simple numbers live in 10 minutes, and if we’re flipping ads on, we knock out the 3-minute IG, card, and Cal.com link check together.
-                </p>
-              </div>
-            </div>
+            <p className="text-sm sm:text-base text-[#141413] leading-relaxed max-w-3xl">
+              We can start with a 60–90 day pilot to test the ads and see real calls and closed deals before committing to anything long-term. You own the domain, ad account, and lead list, and your card pays Meta directly for whatever starting test budget feels comfortable.
+            </p>
+            <p className="text-sm sm:text-base text-[#3d3a34] leading-relaxed max-w-3xl">
+              Once you’ve had a few minutes to look over the site, emails, and ads above, let’s jump on a quick call to agree on a simple structure for the pilot (and if it works, roll it into a longer-term engagement).
+            </p>
           </div>
 
           <div className="pt-6 border-t border-[#141413]/[0.09] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6b665e]">
