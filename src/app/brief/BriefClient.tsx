@@ -663,8 +663,8 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
     <div className="min-h-screen bg-[#faf9f5] text-[#141413]">
       {/* Standalone Minimal Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#faf9f5]/95 backdrop-blur-md border-b border-[#141413]/[0.09] print:hidden">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-          <div className="inline-flex items-center gap-3 min-w-0">
+        <div className="max-w-5xl mx-auto px-4 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="inline-flex items-center gap-2.5 sm:gap-3 min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/scott-avatar.jpg"
@@ -673,7 +673,8 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             />
             <div className="min-w-0">
               <div className="text-sm font-serif font-medium tracking-tight text-[#141413] truncate">
-                Scott Leese · Platform &amp; Funnel Brief
+                <span className="sm:hidden">Scott Leese · Brief</span>
+                <span className="hidden sm:inline">Scott Leese · Platform &amp; Funnel Brief</span>
               </div>
               <div className="text-[11px] text-[#6b665e] hidden sm:block">
                 scottleese.com · Private Overview
@@ -702,17 +703,17 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               data-track-cta="brief_print_pdf"
               onClick={() => window.print()}
-              className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#141413]/15 bg-white hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer"
+              className="text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-md border border-[#141413]/15 bg-white hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer whitespace-nowrap"
             >
               Print / PDF
             </button>
             {unlockedViaAdmin ? (
-              <span className="text-[11px] font-medium px-2.5 py-1.5 rounded-md bg-[#f0eee6] text-[#6b665e]">
+              <span className="text-[11px] font-medium px-2.5 py-1.5 rounded-md bg-[#f0eee6] text-[#6b665e] whitespace-nowrap">
                 Admin Session
               </span>
             ) : (
@@ -720,7 +721,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 type="button"
                 onClick={handleLock}
                 disabled={locking}
-                className="text-xs text-[#6b665e] hover:text-[#141413] px-2.5 py-1.5 rounded-md hover:bg-[#f0eee6] transition-colors cursor-pointer"
+                className="text-xs text-[#6b665e] hover:text-[#141413] px-2 sm:px-2.5 py-1.5 rounded-md hover:bg-[#f0eee6] transition-colors cursor-pointer whitespace-nowrap"
               >
                 {locking ? 'Locking...' : 'Lock'}
               </button>
@@ -729,12 +730,12 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-20 sm:space-y-24">
+      <main className="max-w-5xl mx-auto px-4 sm:px-8 py-10 sm:py-16 space-y-16 sm:space-y-24">
         {/* HERO */}
-        <section data-track-section="brief_hero" className="space-y-8">
+        <section data-track-section="brief_hero" className="space-y-7 sm:space-y-8">
           <div className="space-y-4 max-w-3xl">
-            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-[#6b665e]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
+            <div className="flex items-start sm:items-center gap-2 text-[11px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#6b665e]">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-700 shrink-0 mt-[5px] sm:mt-0" />
               <span>Prepared for Scott Leese · By Ryan Walker</span>
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-[3.35rem] font-serif tracking-tight text-[#141413] leading-[1.08]">
@@ -1001,35 +1002,69 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="rounded-lg bg-[#141413] text-[#faf9f5] p-5 space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="rounded-lg bg-[#141413] text-[#faf9f5] p-5 space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                   <span className="text-xs font-semibold uppercase tracking-[0.08em] text-emerald-300">
                     Qualified · $500K+ Executives
                   </span>
-                  <span className="text-[11px] font-mono text-[#faf9f5]/60">Calendar Unlocked</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-400/15 text-emerald-200 whitespace-nowrap shrink-0">
+                    Calendar Unlocked
+                  </span>
                 </div>
                 <ul className="space-y-2 text-xs text-[#faf9f5]/85 leading-relaxed">
-                  <li>· Founders, CEOs, CROs &amp; VPs of Sales at $500K–$25M+ ARR</li>
-                  <li>· Unlocks your 20-minute Cal.com calendar right on the page</li>
-                  <li>· Tells Meta we found a real buyer so ads keep finding more like them</li>
-                  <li>· Instant email alert + 5 plain-text follow-ups over 14 days if they don’t book immediately</li>
-                  <li>· Once booked: sends 3 prep bullets + 3-hour day-of reminder and stops follow-ups</li>
+                  <li className="flex gap-2">
+                    <span className="text-[#faf9f5]/45 shrink-0">·</span>
+                    <span>Founders, CEOs, CROs &amp; VPs of Sales at $500K–$25M+ ARR</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#faf9f5]/45 shrink-0">·</span>
+                    <span>Unlocks your 20-minute Cal.com calendar right on the page</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#faf9f5]/45 shrink-0">·</span>
+                    <span>Tells Meta we found a real buyer so ads keep finding more like them</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#faf9f5]/45 shrink-0">·</span>
+                    <span>Instant email alert + 5 plain-text follow-ups over 14 days if they don’t book immediately</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#faf9f5]/45 shrink-0">·</span>
+                    <span>Once booked: sends 3 prep bullets + 3-hour day-of reminder and stops follow-ups</span>
+                  </li>
                 </ul>
               </div>
 
-              <div className="rounded-lg bg-[#f0eee6] text-[#141413] p-5 space-y-3 border border-[#141413]/[0.08]">
-                <div className="flex items-center justify-between">
+              <div className="rounded-lg bg-[#f0eee6] text-[#141413] p-5 space-y-3.5 border border-[#141413]/[0.08]">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
                   <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6b665e]">
                     Filtered · Under $500K &amp; Job Seekers
                   </span>
-                  <span className="text-[11px] font-mono text-[#6b665e]">Calendar Protected</span>
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/80 text-[#6b665e] border border-[#141413]/10 whitespace-nowrap shrink-0">
+                    Calendar Protected
+                  </span>
                 </div>
                 <ul className="space-y-2 text-xs text-[#3d3a34] leading-relaxed">
-                  <li>· Early-stage founders (&lt;$500K) and individual reps looking for roles</li>
-                  <li>· Calendar stays hidden; routed cleanly to books, essays, or /talent Recruiting</li>
-                  <li>· Never counted as a Meta ad win so your budget stays focused on real buyers</li>
-                  <li>· Gets your honest under-$500K advice (“hold onto your cash”) + newsletter notes</li>
-                  <li>· Still logged neatly inside /admin under the Filtered tab for full visibility</li>
+                  <li className="flex gap-2">
+                    <span className="text-[#6b665e] shrink-0">·</span>
+                    <span>Early-stage founders (&lt;$500K) and individual reps looking for roles</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#6b665e] shrink-0">·</span>
+                    <span>Calendar stays hidden; routed cleanly to books, essays, or /talent Recruiting</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#6b665e] shrink-0">·</span>
+                    <span>Never counted as a Meta ad win so your budget stays focused on real buyers</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#6b665e] shrink-0">·</span>
+                    <span>Gets your honest under-$500K advice (“hold onto your cash”) + newsletter notes</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#6b665e] shrink-0">·</span>
+                    <span>Still logged neatly inside /admin under the Filtered tab for full visibility</span>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -1078,19 +1113,26 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             ].map((item) => (
               <div
                 key={item.label}
-                className="bg-white rounded-xl border border-[#141413]/[0.09] p-4 space-y-1.5"
+                className="bg-white rounded-xl border border-[#141413]/[0.09] p-4 flex flex-col justify-between gap-2.5 min-w-0"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#141413]">{item.label}</span>
+                <div className="space-y-2 min-w-0">
                   <span
-                    className={`text-[10px] font-medium px-2 py-0.5 rounded shrink-0 ${
+                    className={`inline-flex items-center gap-1.5 text-[10px] font-medium px-2 py-0.5 rounded whitespace-nowrap ${
                       item.status === 'Live'
                         ? 'bg-emerald-950/[0.06] text-emerald-800'
                         : 'bg-amber-950/[0.08] text-amber-900'
                     }`}
                   >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        item.status === 'Live' ? 'bg-emerald-600' : 'bg-amber-600'
+                      }`}
+                    />
                     {item.status}
                   </span>
+                  <div className="text-xs sm:text-[13px] font-semibold text-[#141413] leading-snug">
+                    {item.label}
+                  </div>
                 </div>
                 <p className="text-xs text-[#6b665e] leading-snug">{item.detail}</p>
               </div>
@@ -1099,50 +1141,56 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
 
           {/* 3-Lane Campaign Blueprint */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-[#6b665e]">LANE 01</span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413]">
-                  Start Here
-                </span>
+            <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono text-[#6b665e]">LANE 01</span>
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413] whitespace-nowrap">
+                    Start Here
+                  </span>
+                </div>
+                <h3 className="text-xl font-serif text-[#141413]">Meta New Audience (Cold)</h3>
+                <p className="text-xs text-[#3d3a34] leading-relaxed">
+                  Direct ads in the US, Canada, UK, and Australia speaking to $1M–$25M founders, CEOs, and VPs of Sales. Trained only on qualified $500K+ leads.
+                </p>
               </div>
-              <h3 className="text-xl font-serif text-[#141413]">Meta New Audience (Cold)</h3>
-              <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Direct ads in the US, Canada, UK, and Australia speaking to $1M–$25M founders, CEOs, and VPs of Sales. Trained only on qualified $500K+ leads.
-              </p>
-              <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
+              <div className="pt-3 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
                 Sends clicks straight to <span className="font-mono text-[#141413]">/audit</span>
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-[#6b665e]">LANE 02</span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413]">
-                  Start Here
-                </span>
+            <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono text-[#6b665e]">LANE 02</span>
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413] whitespace-nowrap">
+                    Start Here
+                  </span>
+                </div>
+                <h3 className="text-xl font-serif text-[#141413]">Meta Follow-Up (Warm)</h3>
+                <p className="text-xs text-[#3d3a34] leading-relaxed">
+                  Stays in front of website visitors, people who didn’t finish booking, and your 227K IG engagers (once linked) using named founder &amp; CRO quotes and 5 captioned client clips from your YouTube testimonials.
+                </p>
               </div>
-              <h3 className="text-xl font-serif text-[#141413]">Meta Follow-Up (Warm)</h3>
-              <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Stays in front of website visitors, people who didn’t finish booking, and your 227K IG engagers (once linked) using named founder &amp; CRO quotes and 5 captioned client clips from your YouTube testimonials.
-              </p>
-              <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
+              <div className="pt-3 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
                 DataFlik, Highway, Constrafor, Qued &amp; RSI — zero filming needed
               </div>
             </div>
 
-            <div className="bg-[#f0eee6] rounded-xl border border-[#141413]/[0.09] p-6 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-mono text-[#6b665e]">LANE 03</span>
-                <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-white text-[#6b665e]">
-                  Optional Later
-                </span>
+            <div className="bg-[#f0eee6] rounded-xl border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-4">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-mono text-[#6b665e]">LANE 03</span>
+                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-white text-[#6b665e] whitespace-nowrap">
+                    Optional Later
+                  </span>
+                </div>
+                <h3 className="text-xl font-serif text-[#141413]">LinkedIn Thought Leader Ads</h3>
+                <p className="text-xs text-[#3d3a34] leading-relaxed">
+                  Optional next step once Meta is running: boost your strongest personal LinkedIn posts to 11–200 employee SaaS CEOs &amp; CROs, sending clicks to /audit and into Meta follow-up ads.
+                </p>
               </div>
-              <h3 className="text-xl font-serif text-[#141413]">LinkedIn Thought Leader Ads</h3>
-              <p className="text-xs text-[#3d3a34] leading-relaxed">
-                Optional next step once Meta is running: boost your strongest personal LinkedIn posts to 11–200 employee SaaS CEOs &amp; CROs, sending clicks to /audit and into Meta follow-up ads.
-              </p>
-              <div className="pt-2 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
+              <div className="pt-3 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
                 Uses your existing 136K LinkedIn presence
               </div>
             </div>
@@ -1188,16 +1236,16 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                       className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                     />
                   </div>
-                  <div className="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
+                  <div className="p-3 sm:p-3.5 space-y-1 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="text-[10px] font-medium uppercase tracking-[0.08em] text-[#6b665e]">
-                        {ad.lane}
+                      <div className="text-[10px] font-medium uppercase tracking-[0.07em] text-[#6b665e]">
+                        {ad.lane === 'New Audience (Cold)' ? 'Cold Audience' : 'Warm Follow-Up'}
                       </div>
                       <div className="text-xs font-semibold text-[#141413] mt-0.5 leading-snug">
                         {ad.title}
                       </div>
                     </div>
-                    <div className="text-[11px] text-[#6b665e] pt-1 group-hover:text-[#141413] transition-colors">
+                    <div className="text-[11px] text-[#6b665e] pt-1.5 group-hover:text-[#141413] transition-colors">
                       Inspect Feed &amp; Story →
                     </div>
                   </div>
@@ -1224,9 +1272,9 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   type="button"
                   data-track-cta={`brief_video_${clip.id}`}
                   onClick={() => setPreviewVideo(clip)}
-                  className="group text-left bg-white rounded-xl border border-[#141413]/[0.09] overflow-hidden hover:border-[#141413]/30 transition-colors cursor-pointer flex flex-col"
+                  className="group text-left bg-white rounded-xl border border-[#141413]/[0.09] overflow-hidden hover:border-[#141413]/30 transition-colors cursor-pointer flex flex-row sm:flex-col"
                 >
-                  <div className="aspect-video w-full bg-[#141413] overflow-hidden relative">
+                  <div className="w-32 sm:w-full aspect-video bg-[#141413] overflow-hidden relative shrink-0 self-stretch sm:self-auto">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={clip.thumbSrc}
@@ -1234,14 +1282,14 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                       className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
                     />
                     <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-colors flex items-center justify-center">
-                      <div className="w-9 h-9 rounded-full bg-white/95 text-[#141413] flex items-center justify-center shadow group-hover:scale-105 transition-transform">
-                        <span className="ml-0.5 text-xs">▶</span>
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/95 text-[#141413] flex items-center justify-center shadow group-hover:scale-105 transition-transform">
+                        <span className="ml-0.5 text-[11px] sm:text-xs">▶</span>
                       </div>
                     </div>
                   </div>
-                  <div className="p-3 space-y-1 flex-1 flex flex-col justify-between">
+                  <div className="p-3 space-y-1 flex-1 min-w-0 flex flex-col justify-between">
                     <div>
-                      <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#6b665e]">
+                      <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-[#6b665e] truncate">
                         {clip.client}
                       </div>
                       <div className="text-xs font-semibold text-[#141413] mt-0.5 leading-snug">
@@ -1332,14 +1380,15 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   </button>
                   <div className="space-y-1">
                     <div className="text-sm font-medium text-[#141413]">
-                      1. Website Voice, Bio &amp; Pricing ($3K / $5K / $10K)
+                      1. Website Voice, Bio &amp; Pricing{' '}
+                      <span className="whitespace-nowrap">($3K / $5K / $10K)</span>
                     </div>
                     <p className="text-xs text-[#6b665e] leading-relaxed">
                       Quick skim to make sure your offers, story, and tone feel 100% like you.
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5 pl-8 md:pl-0 shrink-0">
+                <div className="flex flex-wrap gap-1.5 pl-[34px] md:pl-0 shrink-0">
                   {[
                     { label: 'Home', href: '/' },
                     { label: 'Advisory', href: '/advisory' },
@@ -1384,7 +1433,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                     </p>
                   </div>
                 </div>
-                <div className="pl-8 md:pl-0 shrink-0">
+                <div className="pl-[34px] md:pl-0 shrink-0">
                   <button
                     type="button"
                     data-track-cta="brief_open_emails_signoff"
@@ -1420,7 +1469,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                     </p>
                   </div>
                 </div>
-                <div className="pl-8 md:pl-0 shrink-0">
+                <div className="pl-[34px] md:pl-0 shrink-0">
                   <a
                     href="#creatives"
                     className="inline-block text-xs font-medium px-3.5 py-2 rounded-md bg-[#faf9f5] hover:bg-[#f0eee6] border border-[#141413]/15 text-[#141413] transition-colors"
@@ -1454,7 +1503,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5 pl-8 md:pl-0 shrink-0">
+                <div className="flex flex-wrap gap-1.5 pl-[34px] md:pl-0 shrink-0">
                   <a
                     href="/audit"
                     target="_blank"
@@ -1498,7 +1547,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                     </p>
                   </div>
                 </div>
-                <div className="pl-8 md:pl-0 shrink-0">
+                <div className="pl-[34px] md:pl-0 shrink-0">
                   <a
                     href="/admin"
                     target="_blank"
@@ -1629,28 +1678,37 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
       {/* Lightbox Modal for Static Ad Creative Inspection */}
       {previewAd && (
         <div
-          className="fixed inset-0 z-50 bg-[#141413]/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 print:hidden"
+          className="fixed inset-0 z-50 bg-[#141413]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 print:hidden"
           onClick={() => setPreviewAd(null)}
         >
           <div
-            className="bg-[#faf9f5] rounded-2xl max-w-xl w-full overflow-hidden border border-[#141413]/15 shadow-2xl"
+            className="bg-[#faf9f5] rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-[#141413]/15 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-[#141413]/10 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="text-[10px] uppercase tracking-[0.1em] text-[#6b665e] truncate">
-                  {previewAd.lane} · Destination: {previewAd.destination}
+            <div className="px-4 sm:px-5 py-3.5 border-b border-[#141413]/10 bg-white space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-3 shrink-0">
+              <div className="flex items-start justify-between gap-3 min-w-0">
+                <div className="min-w-0">
+                  <div className="text-[10px] uppercase tracking-[0.08em] text-[#6b665e] leading-snug">
+                    {previewAd.lane} · {previewAd.destination}
+                  </div>
+                  <div className="text-sm font-serif font-medium text-[#141413] leading-snug mt-0.5">
+                    {previewAd.title}
+                  </div>
                 </div>
-                <div className="text-sm font-serif font-medium text-[#141413] truncate">
-                  {previewAd.title}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewAd(null)}
+                  className="sm:hidden text-xs px-2.5 py-1.5 rounded-md border border-[#141413]/15 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] cursor-pointer shrink-0"
+                >
+                  Close
+                </button>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <div className="inline-flex rounded-md border border-[#141413]/15 bg-white p-0.5 text-[11px]">
+                <div className="inline-flex rounded-md border border-[#141413]/15 bg-[#faf9f5] sm:bg-white p-0.5 text-[11px] w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setPreviewFormat('feed')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded transition-colors cursor-pointer whitespace-nowrap ${
                       previewFormat === 'feed'
                         ? 'bg-[#141413] text-[#faf9f5] font-medium'
                         : 'text-[#6b665e] hover:text-[#141413]'
@@ -1661,7 +1719,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   <button
                     type="button"
                     onClick={() => setPreviewFormat('story')}
-                    className={`px-2 py-1 rounded transition-colors cursor-pointer ${
+                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded transition-colors cursor-pointer whitespace-nowrap ${
                       previewFormat === 'story'
                         ? 'bg-[#141413] text-[#faf9f5] font-medium'
                         : 'text-[#6b665e] hover:text-[#141413]'
@@ -1673,21 +1731,21 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <button
                   type="button"
                   onClick={() => setPreviewAd(null)}
-                  className="text-xs px-2.5 py-1.5 rounded-md border border-[#141413]/15 bg-white hover:bg-[#f0eee6] text-[#141413] cursor-pointer"
+                  className="hidden sm:inline-block text-xs px-2.5 py-1.5 rounded-md border border-[#141413]/15 bg-white hover:bg-[#f0eee6] text-[#141413] cursor-pointer shrink-0"
                 >
                   Close
                 </button>
               </div>
             </div>
-            <div className="bg-[#f0eee6] p-4 flex items-center justify-center">
+            <div className="bg-[#f0eee6] p-3.5 sm:p-4 flex items-center justify-center overflow-y-auto flex-1 min-h-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={previewFormat === 'feed' ? previewAd.image : previewAd.storyImage}
                 alt={`${previewAd.title} (${previewFormat})`}
-                className="max-h-[65vh] w-auto rounded-lg shadow-sm"
+                className="max-h-[56vh] sm:max-h-[64vh] w-auto max-w-full rounded-lg shadow-sm object-contain"
               />
             </div>
-            <div className="px-5 py-4 text-xs text-[#3d3a34] leading-relaxed">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 text-xs text-[#3d3a34] leading-relaxed bg-[#faf9f5] border-t border-[#141413]/[0.07] shrink-0">
               {previewAd.angle}
             </div>
           </div>
@@ -1697,19 +1755,19 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
       {/* Video Player Modal for Captioned Client Clips */}
       {previewVideo && (
         <div
-          className="fixed inset-0 z-50 bg-[#141413]/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 print:hidden"
+          className="fixed inset-0 z-50 bg-[#141413]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 print:hidden"
           onClick={() => setPreviewVideo(null)}
         >
           <div
-            className="bg-[#faf9f5] rounded-2xl max-w-xl w-full overflow-hidden border border-[#141413]/15 shadow-2xl"
+            className="bg-[#faf9f5] rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden border border-[#141413]/15 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-3.5 border-b border-[#141413]/10 flex items-center justify-between gap-3 bg-white">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-[#141413]/10 flex items-start justify-between gap-3 bg-white shrink-0">
               <div className="min-w-0">
-                <div className="text-[10px] uppercase tracking-[0.1em] text-[#6b665e] truncate">
+                <div className="text-[10px] uppercase tracking-[0.08em] text-[#6b665e] leading-snug">
                   Warm Follow-Up Clip · {previewVideo.client} ({previewVideo.speaker})
                 </div>
-                <div className="text-sm font-serif font-medium text-[#141413] truncate">
+                <div className="text-sm font-serif font-medium text-[#141413] leading-snug mt-0.5">
                   {previewVideo.headline}
                 </div>
               </div>
@@ -1721,7 +1779,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 Close
               </button>
             </div>
-            <div className="bg-[#141413] flex items-center justify-center">
+            <div className="bg-[#141413] flex items-center justify-center overflow-hidden">
               <video
                 key={previewVideo.id}
                 src={previewVideo.videoSrc}
@@ -1729,10 +1787,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 controls
                 playsInline
                 autoPlay
-                className="max-h-[65vh] w-full"
+                className="max-h-[58vh] sm:max-h-[65vh] w-full"
               />
             </div>
-            <div className="px-5 py-4 text-xs text-[#3d3a34] leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 text-xs text-[#3d3a34] leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
               <span>{previewVideo.summary}</span>
               <span className="text-[11px] text-[#6b665e] shrink-0">
                 1:1 Feed &amp; 9:16 Story ready
@@ -1745,49 +1803,34 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
       {/* Email Copy Preview Modal */}
       {emailModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#141413]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 print:hidden"
+          className="fixed inset-0 z-50 bg-[#141413]/75 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-6 print:hidden"
           onClick={() => setEmailModalOpen(false)}
         >
           <div
-            className="bg-[#faf9f5] rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden border border-[#141413]/15 shadow-2xl"
+            className="bg-[#faf9f5] rounded-2xl max-w-3xl w-full max-h-[90vh] sm:max-h-[88vh] flex flex-col overflow-hidden border border-[#141413]/15 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="px-5 sm:px-6 py-4 border-b border-[#141413]/10 bg-white flex items-start justify-between gap-4 shrink-0">
-              <div className="min-w-0 space-y-1">
-                <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#6b665e]">
-                  Live Automated Emails · Verified on scottleese.com
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[#141413]/10 bg-white flex items-start justify-between gap-3 shrink-0">
+              <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                <div className="text-[10px] font-mono uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#6b665e]">
+                  Live Automated Emails · scottleese.com
                 </div>
-                <h3 className="text-xl font-serif text-[#141413] tracking-tight">
+                <h3 className="text-lg sm:text-xl font-serif text-[#141413] tracking-tight leading-snug">
                   Exact plain-text notes sent in your voice
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setEmailModalOpen(false)}
-                className="text-xs px-3 py-1.5 rounded-md border border-[#141413]/15 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer shrink-0"
+                className="text-xs px-2.5 sm:px-3 py-1.5 rounded-md border border-[#141413]/15 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer shrink-0"
               >
                 Close
               </button>
             </div>
 
-            {/* Sender Metadata & Track Tabs */}
-            <div className="px-5 sm:px-6 py-3 bg-[#f0eee6] border-b border-[#141413]/10 space-y-3 shrink-0">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#3d3a34]">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span>
-                    <strong className="font-semibold text-[#141413]">From:</strong> Scott Leese
-                    &lt;scott@scottleese.com&gt;
-                  </span>
-                  <span className="text-[#6b665e]">·</span>
-                  <span>
-                    <strong className="font-semibold text-[#141413]">Replies go to:</strong>{' '}
-                    scott@scottleeseconsulting.com
-                  </span>
-                </div>
-                <span className="text-[#6b665e]">Zero HTML fluff · Editable anytime</span>
-              </div>
-
+            {/* Track Tabs */}
+            <div className="px-4 sm:px-6 py-2.5 sm:py-3 bg-[#f0eee6] border-b border-[#141413]/10 shrink-0">
               <div className="flex flex-wrap gap-1.5">
                 {EMAIL_TRACKS.map((track) => {
                   const isActive = track.id === currentEmailTrack.id;
@@ -1796,7 +1839,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                       key={track.id}
                       type="button"
                       onClick={() => setActiveEmailTrack(track.id)}
-                      className={`text-xs px-3 py-1.5 rounded-md border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                      className={`text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-md border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                         isActive
                           ? 'bg-[#141413] text-[#faf9f5] border-[#141413] font-medium'
                           : 'bg-white text-[#3d3a34] border-[#141413]/12 hover:border-[#141413]/30 hover:text-[#141413]'
@@ -1819,7 +1862,23 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             </div>
 
             {/* Scrollable Email Stack */}
-            <div className="overflow-y-auto p-5 sm:p-6 space-y-4 flex-1">
+            <div className="overflow-y-auto p-4 sm:p-6 space-y-4 flex-1 min-h-0">
+              {/* Sender Metadata Strip */}
+              <div className="rounded-lg bg-[#f0eee6]/70 border border-[#141413]/[0.08] px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[11px] text-[#3d3a34]">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-2.5 gap-y-0.5">
+                  <span>
+                    <strong className="font-semibold text-[#141413]">From:</strong> Scott Leese
+                    &lt;scott@scottleese.com&gt;
+                  </span>
+                  <span className="text-[#6b665e] hidden sm:inline">·</span>
+                  <span>
+                    <strong className="font-semibold text-[#141413]">Replies:</strong>{' '}
+                    scott@scottleeseconsulting.com
+                  </span>
+                </div>
+                <span className="text-[#6b665e] shrink-0">100% plain text · Editable anytime</span>
+              </div>
+
               <p className="text-xs text-[#6b665e] leading-relaxed">
                 {currentEmailTrack.summary}
               </p>
@@ -1830,10 +1889,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                     key={email.id}
                     className="bg-white rounded-xl border border-[#141413]/[0.1] overflow-hidden"
                   >
-                    <div className="px-4 sm:px-5 py-3 bg-[#faf9f5] border-b border-[#141413]/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="px-4 sm:px-5 py-3 bg-[#faf9f5] border-b border-[#141413]/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`text-[10px] font-mono uppercase tracking-[0.06em] px-2 py-0.5 rounded ${
+                          className={`text-[10px] font-mono uppercase tracking-[0.06em] px-2 py-0.5 rounded whitespace-nowrap shrink-0 ${
                             email.timing === 'Immediate'
                               ? 'bg-[#141413] text-[#faf9f5]'
                               : 'bg-[#f0eee6] text-[#3d3a34]'
@@ -1857,16 +1916,16 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-5 sm:px-6 py-3 border-t border-[#141413]/10 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
-              <span className="text-[11px] text-[#6b665e]">
-                Want to adjust timing, cut a touch, or tweak any phrasing? Takes 2 minutes to update before or after launch.
+            <div className="px-4 sm:px-6 py-2.5 sm:py-3 border-t border-[#141413]/10 bg-white flex items-center justify-between gap-3 shrink-0">
+              <span className="text-[11px] text-[#6b665e] leading-snug">
+                Need any tweak to timing or phrasing? Takes 2 minutes to update anytime.
               </span>
               <button
                 type="button"
                 onClick={() => setEmailModalOpen(false)}
-                className="text-xs font-medium text-[#141413] hover:underline underline-offset-4 cursor-pointer self-end sm:self-auto"
+                className="text-xs font-medium text-[#141413] hover:underline underline-offset-4 cursor-pointer whitespace-nowrap shrink-0"
               >
-                Done reading
+                Done
               </button>
             </div>
           </div>
