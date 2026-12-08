@@ -137,7 +137,7 @@ export default function EventsPage() {
       />
 
       {/* Architectural Hero */}
-      <section className="pt-32 pb-16 md:pt-44 md:pb-24 px-6 max-w-4xl mx-auto text-center">
+      <section data-track-section="events_hero" className="pt-32 pb-16 md:pt-44 md:pb-24 px-6 max-w-4xl mx-auto text-center">
         <p className="text-sm text-[#6b665e] mb-5">
           Playa Grande, Costa Rica &middot; Capped at 20 leaders per cohort
         </p>
@@ -164,7 +164,7 @@ export default function EventsPage() {
       </section>
 
       {/* Individual All-Inclusive Packages + Talk Track */}
-      <section id="tickets" className="py-20 md:py-24 px-6 max-w-5xl mx-auto border-t border-[#141413]/[0.09] scroll-mt-20">
+      <section id="tickets" data-track-section="events_tickets" className="py-20 md:py-24 px-6 max-w-5xl mx-auto border-t border-[#141413]/[0.09] scroll-mt-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7">
             <p className="text-sm text-[#6b665e] mb-2">5 days / 4 nights all-inclusive</p>
@@ -279,7 +279,7 @@ export default function EventsPage() {
       </section>
 
       {/* Sponsorships */}
-      <section id="sponsorships" className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] bg-[#f5f4ed] scroll-mt-20">
+      <section id="sponsorships" data-track-section="events_sponsorships" className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] bg-[#f5f4ed] scroll-mt-20">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
             <div className="max-w-2xl">
@@ -389,7 +389,7 @@ export default function EventsPage() {
       </section>
 
       {/* Curriculum & Co-Hosts */}
-      <section className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09]">
+      <section data-track-section="events_curriculum" className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09]">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-6">

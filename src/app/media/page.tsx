@@ -58,7 +58,7 @@ export default function MediaPage() {
   return (
     <main className="min-h-screen bg-[#faf9f5] text-[#141413]">
       {/* Architectural Hero */}
-      <section className="pt-32 pb-16 md:pt-44 md:pb-24 px-6 max-w-4xl mx-auto text-center">
+      <section data-track-section="media_hero" className="pt-32 pb-16 md:pt-44 md:pb-24 px-6 max-w-4xl mx-auto text-center">
         <p className="text-sm text-[#6b665e] mb-5">
           Media Kit &middot; Creator &amp; Brand Partnerships
         </p>
@@ -71,6 +71,7 @@ export default function MediaPage() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <button
             type="button"
+            data-track-cta="media_view_packages"
             onClick={() => document.getElementById("packages")?.scrollIntoView({ behavior: "smooth" })}
             className="px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors cursor-pointer"
           >
@@ -89,7 +90,7 @@ export default function MediaPage() {
       </section>
 
       {/* Audience Breakdown */}
-      <section className="py-20 px-6 max-w-5xl mx-auto border-t border-[#141413]/[0.09]">
+      <section data-track-section="media_audience" className="py-20 px-6 max-w-5xl mx-auto border-t border-[#141413]/[0.09]">
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="text-sm text-[#6b665e] mb-2">Audience breakdown</p>
@@ -161,7 +162,7 @@ export default function MediaPage() {
       </div>
 
       {/* Sponsorship Packages */}
-      <section id="packages" className="py-20 md:py-24 px-6 max-w-5xl mx-auto border-t border-[#141413]/[0.09] scroll-mt-20">
+      <section id="packages" data-track-section="media_packages" className="py-20 md:py-24 px-6 max-w-5xl mx-auto border-t border-[#141413]/[0.09] scroll-mt-20">
         <div className="max-w-2xl mb-12">
           <p className="text-sm text-[#6b665e] mb-2">2026 rate card</p>
           <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413] mb-3">
@@ -296,7 +297,7 @@ export default function MediaPage() {
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-20 md:py-24 px-6 max-w-3xl mx-auto border-t border-[#141413]/[0.09] scroll-mt-20">
+      <section id="contact" data-track-section="media_contact_form" className="py-20 md:py-24 px-6 max-w-3xl mx-auto border-t border-[#141413]/[0.09] scroll-mt-20">
         <div className="text-center mb-10">
           <p className="text-sm text-[#6b665e] mb-2">Partnerships</p>
           <h2 className="text-3xl sm:text-4xl font-serif tracking-tight mb-3 text-[#141413]">

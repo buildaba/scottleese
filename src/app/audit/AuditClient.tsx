@@ -487,7 +487,7 @@ export default function AuditClient({
               {heroCopy.eyebrow}
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs text-[#3d3a34] bg-white rounded-md border border-[#141413]/12 px-3 py-1">
-              <span className="font-medium text-[#141413]">100% Inbound for 6+ Years</span>
+              <span className="font-medium text-[#141413]">12 Unicorns &amp; 15 Exits</span>
               <span className="text-[#141413]/25">&middot;</span>
               <span>6x VP of Sales</span>
             </span>

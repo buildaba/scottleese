@@ -72,7 +72,7 @@ export default function Home() {
   return (
     <div className="flex flex-col w-full bg-[#faf9f5] text-[#141413]">
       {/* Architectural Editorial Hero */}
-      <section className="pt-28 pb-16 md:pt-40 md:pb-24 px-6">
+      <section data-track-section="home_hero" className="pt-28 pb-16 md:pt-40 md:pb-24 px-6">
         <div className="container mx-auto max-w-5xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             <div className="lg:col-span-7">
@@ -92,12 +92,14 @@ export default function Home() {
               <div className="flex flex-wrap items-center gap-4">
                 <Link
                   href="/advisory"
+                  data-track-cta="home_hero_work_with_me"
                   className="px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors"
                 >
                   Work With Me
                 </Link>
                 <Link
                   href="/case-studies"
+                  data-track-cta="home_hero_case_studies"
                   className="px-6 py-3 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-sm font-medium text-[#141413] transition-colors"
                 >
                   Read client outcomes &rarr;
@@ -128,7 +130,7 @@ export default function Home() {
       <HomeOutcomesStrip />
 
       {/* What I Do — Unboxed Editorial Index */}
-      <section className="py-20 md:py-28 border-t border-black/[0.08]">
+      <section data-track-section="home_services" className="py-20 md:py-28 border-t border-black/[0.08]">
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="mb-10">
             <p className="text-sm text-[#111111]/45 mb-2">Where I spend my time</p>
@@ -160,7 +162,7 @@ export default function Home() {
       </section>
 
       {/* 3 Real Voices — Clean Unboxed Quotes */}
-      <section className="py-20 md:py-28 border-t border-black/[0.08]">
+      <section data-track-section="home_endorsements" className="py-20 md:py-28 border-t border-black/[0.08]">
         <div className="container mx-auto px-6 max-w-5xl">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
             <div>
@@ -211,7 +213,7 @@ export default function Home() {
       </section>
 
       {/* The Leese Effect — Tailored Surface Card */}
-      <section className="py-12 md:py-16 px-6">
+      <section data-track-section="home_newsletter" className="py-12 md:py-16 px-6">
         <div className="container mx-auto max-w-5xl">
           <div className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-8 sm:p-10 md:p-14 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
             <div className="max-w-md">
@@ -243,7 +245,7 @@ export default function Home() {
       </section>
 
       {/* Closing CTA */}
-      <section className="py-24 md:py-32 px-6">
+      <section data-track-section="home_closing_cta" className="py-24 md:py-32 px-6">
         <div className="container mx-auto max-w-3xl text-center">
           <h2 className="text-4xl sm:text-5xl md:text-6xl font-serif mb-6 tracking-tight text-[#141413]">
             Ready to build a repeatable sales engine?
@@ -253,6 +255,7 @@ export default function Home() {
           </p>
           <Link
             href="/advisory#contact"
+            data-track-cta="home_closing_work_with_me"
             className="inline-block px-7 py-3.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors"
           >
             Work With Me

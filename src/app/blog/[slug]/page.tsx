@@ -218,7 +218,7 @@ export default async function BlogPostPage({
       </div>
 
       {/* Article Header */}
-      <header className="py-14 md:py-20 px-6 border-b border-[#141413]/[0.09] bg-[#f5f4ed]">
+      <header data-track-section="article_header" className="py-14 md:py-20 px-6 border-b border-[#141413]/[0.09] bg-[#f5f4ed]">
         <div className="max-w-4xl mx-auto">
           <div className="flex flex-wrap items-center gap-3 mb-7">
             {topics.map((topic) => (
@@ -302,6 +302,7 @@ export default async function BlogPostPage({
           {/* Left Column: Full Original Article Replica */}
           <article className="lg:col-span-8">
             <div
+              data-track-section="article_body"
               className="article-prose"
               dangerouslySetInnerHTML={{ __html: article.contentHtml }}
             />
@@ -310,6 +311,7 @@ export default async function BlogPostPage({
             {articleFaqs.length > 0 && (
               <section
                 aria-labelledby="article-faq-heading"
+                data-track-section="article_faq"
                 className="mt-14 pt-10 border-t border-[#141413]/[0.09]"
               >
                 <p className="text-xs text-[#6b665e] mb-2">Common questions</p>
@@ -357,7 +359,7 @@ export default async function BlogPostPage({
             )}
 
             {/* Contextual Conversion Module */}
-            <div className="mt-8 rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-7 md:p-10">
+            <div data-track-section="article_cta" className="mt-8 rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-7 md:p-10">
               <div className="text-xs text-[#6b665e] mb-2">
                 {funnel.badge}
               </div>
@@ -520,7 +522,7 @@ export default async function BlogPostPage({
       </section>
 
       {/* Related Dispatches (6 Topic-Matched Essays) */}
-      <section className="py-20 px-6 border-t border-[#141413]/[0.09]">
+      <section data-track-section="article_related" className="py-20 px-6 border-t border-[#141413]/[0.09]">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
             <div>
@@ -579,7 +581,7 @@ export default async function BlogPostPage({
       </section>
 
       {/* Newsletter Bottom CTA */}
-      <section className="py-24 px-6 border-t border-[#141413]/[0.09]">
+      <section data-track-section="article_newsletter" className="py-24 px-6 border-t border-[#141413]/[0.09]">
         <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
           <h2 className="text-3xl md:text-5xl font-serif tracking-tight mb-5 text-[#141413]">
             Get The Leese Effect every Thursday.

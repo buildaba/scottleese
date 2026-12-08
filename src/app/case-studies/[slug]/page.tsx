@@ -113,7 +113,7 @@ export default async function CaseStudyDetailPage({
           </Link>
         </div>
 
-        <header className="mb-10">
+        <header data-track-section="case_study_hero" className="mb-10">
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#6b665e] mb-3">
             <span className="font-medium text-[#3d3a34]">{study.shortTag}</span>
             <span>&middot;</span>
@@ -131,7 +131,7 @@ export default async function CaseStudyDetailPage({
 
         {/* Embedded Client Video (if available) */}
         {study.videoId && (
-          <section className="mb-10">
+          <section data-track-section="case_study_video" className="mb-10">
             <div className="aspect-video w-full bg-[#141413] rounded-lg overflow-hidden border border-[#141413]/[0.09]">
               <iframe
                 src={`https://www.youtube.com/embed/${study.videoId}`}
@@ -145,7 +145,7 @@ export default async function CaseStudyDetailPage({
         )}
 
         {/* Client Quote */}
-        <blockquote className="rounded-lg border border-[#141413]/[0.08] p-7 sm:p-8 mb-12 bg-[#f0eee6]">
+        <blockquote data-track-section="case_study_quote" className="rounded-lg border border-[#141413]/[0.08] p-7 sm:p-8 mb-12 bg-[#f0eee6]">
           <p className="font-serif text-xl sm:text-2xl text-[#141413] leading-relaxed mb-5">
             &ldquo;{study.quote}&rdquo;
           </p>
@@ -164,7 +164,7 @@ export default async function CaseStudyDetailPage({
         </blockquote>
 
         {/* 3-Stage Breakdown */}
-        <div className="space-y-5 mb-12">
+        <div data-track-section="case_study_breakdown" className="space-y-5 mb-12">
           <section className="bg-white rounded-lg border border-[#141413]/[0.09] p-6 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <div className="text-xs text-[#6b665e] mb-3">01 &middot; Where they started</div>
             <ul className="space-y-2.5 text-sm text-[#3d3a34] leading-relaxed">
@@ -203,13 +203,13 @@ export default async function CaseStudyDetailPage({
         </div>
 
         {/* Scott Takeaway */}
-        <section className="border-t border-b border-[#141413]/[0.09] py-8 mb-12">
+        <section data-track-section="case_study_takeaway" className="border-t border-b border-[#141413]/[0.09] py-8 mb-12">
           <div className="text-xs text-[#6b665e] mb-2">Operator takeaway</div>
           <p className="font-serif text-xl text-[#141413] leading-relaxed">{study.takeaway}</p>
         </section>
 
         {/* Conversion CTA */}
-        <section className="bg-[#141413] text-[#faf9f5] rounded-xl p-8 sm:p-10 mb-14">
+        <section data-track-section="case_study_cta" className="bg-[#141413] text-[#faf9f5] rounded-xl p-8 sm:p-10 mb-14">
           <div className="text-xs text-white/60 mb-2">For $500K–$25M B2B teams</div>
           <h2 className="text-2xl sm:text-3xl font-serif text-white mb-2">
             Dealing with the same bottleneck right now?

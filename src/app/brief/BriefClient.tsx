@@ -466,8 +466,8 @@ const AD_PREVIEWS: AdPreview[] = [
     title: 'DataFlik $2M → $6.9M Photo Proof',
     angle:
       'Real executive room photo of Scott paired with verified client outcomes (DataFlik, Highway, FiveStars) leading straight to /audit.',
-    image: '/images/ads/ad-13-scott-portrait-dataflik-proof-feed-1x1.png?v=2',
-    storyImage: '/images/ads/ad-13-scott-portrait-dataflik-proof-story-9x16.png?v=2',
+    image: '/images/ads/ad-13-scott-portrait-dataflik-proof-feed-1x1.png?v=3',
+    storyImage: '/images/ads/ad-13-scott-portrait-dataflik-proof-story-9x16.png?v=3',
     destination: '/audit',
   },
   {
@@ -495,9 +495,9 @@ const AD_PREVIEWS: AdPreview[] = [
     lane: 'Follow-Up (Warm)',
     title: 'Named Founder & CRO Proof',
     angle:
-      'Follows site visitors with named quotes from founders and CROs (handdii, Synopsis, Hoopla) paired with 6+ years of 100% inbound demand.',
-    image: '/images/ads/ad-10-founder-cro-proof-feed-1x1.png',
-    storyImage: '/images/ads/ad-10-founder-cro-proof-story-9x16.png',
+      'Follows site visitors with named quotes from founders and CROs (handdii, Synopsis, Hoopla) paired with Scott’s 200+ startup track record.',
+    image: '/images/ads/ad-10-founder-cro-proof-feed-1x1.png?v=3',
+    storyImage: '/images/ads/ad-10-founder-cro-proof-story-9x16.png?v=3',
     destination: '/audit',
   },
   {
@@ -506,8 +506,8 @@ const AD_PREVIEWS: AdPreview[] = [
     title: 'For Newly Hired VPs & CROs',
     angle:
       'Speaks directly to VPs of Sales handed a 90-day board number with a messy CRM and zero documented process.',
-    image: '/images/ads/ad-12-vp-sales-building-plane-feed-1x1.png?v=2',
-    storyImage: '/images/ads/ad-12-vp-sales-building-plane-story-9x16.png?v=2',
+    image: '/images/ads/ad-12-vp-sales-building-plane-feed-1x1.png?v=3',
+    storyImage: '/images/ads/ad-12-vp-sales-building-plane-story-9x16.png?v=3',
     destination: '/audit?angle=vp-leader',
   },
   {
@@ -705,6 +705,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              data-track-cta="brief_print_pdf"
               onClick={() => window.print()}
               className="text-xs font-medium px-3 py-1.5 rounded-md border border-[#141413]/15 bg-white hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer"
             >
@@ -730,7 +731,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
 
       <main className="max-w-5xl mx-auto px-5 sm:px-8 py-12 sm:py-16 space-y-20 sm:space-y-24">
         {/* HERO */}
-        <section className="space-y-8">
+        <section data-track-section="brief_hero" className="space-y-8">
           <div className="space-y-4 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-[#6b665e]">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
@@ -788,7 +789,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
         </section>
 
         {/* SECTION 01: PLAIN-ENGLISH BREAKDOWN OF WHAT WE BUILT */}
-        <section id="built" className="scroll-mt-24 space-y-8">
+        <section id="built" data-track-section="brief_built" className="scroll-mt-24 space-y-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
@@ -908,6 +909,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#141413]/[0.07] print:hidden">
                     <button
                       type="button"
+                      data-track-cta="brief_open_emails_built"
                       onClick={() => openEmailPreview('unbooked')}
                       className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-[#141413] text-[#faf9f5] hover:bg-[#2c2a26] transition-colors cursor-pointer"
                     >
@@ -924,7 +926,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
         </section>
 
         {/* SECTION 02: VISUAL FUNNEL FLOW */}
-        <section id="funnel" className="scroll-mt-24 space-y-8">
+        <section id="funnel" data-track-section="brief_funnel" className="scroll-mt-24 space-y-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
@@ -1035,7 +1037,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
         </section>
 
         {/* SECTION 03: PAID ADS PLAN & ASSETS */}
-        <section id="ads" className="scroll-mt-24 space-y-8">
+        <section id="ads" data-track-section="brief_ads" className="scroll-mt-24 space-y-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
@@ -1171,6 +1173,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <button
                   key={ad.id}
                   type="button"
+                  data-track-cta={`brief_preview_${ad.id}`}
                   onClick={() => {
                     setPreviewFormat('feed');
                     setPreviewAd(ad);
@@ -1219,6 +1222,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <button
                   key={clip.id}
                   type="button"
+                  data-track-cta={`brief_video_${clip.id}`}
                   onClick={() => setPreviewVideo(clip)}
                   className="group text-left bg-white rounded-xl border border-[#141413]/[0.09] overflow-hidden hover:border-[#141413]/30 transition-colors cursor-pointer flex flex-col"
                 >
@@ -1285,7 +1289,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
         </section>
 
         {/* SECTION 04: REVIEW & SIGN-OFF (SCOPED TO SCOTT'S BRAND LANE) */}
-        <section id="sign-off" className="scroll-mt-24 space-y-8">
+        <section id="sign-off" data-track-section="brief_signoff" className="scroll-mt-24 space-y-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
@@ -1383,6 +1387,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <div className="pl-8 md:pl-0 shrink-0">
                   <button
                     type="button"
+                    data-track-cta="brief_open_emails_signoff"
                     onClick={() => openEmailPreview('unbooked')}
                     className="text-xs font-medium px-3.5 py-2 rounded-md bg-[#141413] hover:bg-[#2c2a26] text-[#faf9f5] transition-colors cursor-pointer"
                   >
@@ -1513,7 +1518,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
         </section>
 
         {/* SECTION 05: WHAT'S DONE & ONGOING SCOPE */}
-        <section id="next-steps" className="scroll-mt-24 space-y-8 pb-8">
+        <section id="next-steps" data-track-section="brief_scope" className="scroll-mt-24 space-y-8 pb-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">

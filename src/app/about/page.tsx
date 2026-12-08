@@ -105,7 +105,7 @@ export default function AboutPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutJsonLd) }}
       />
       {/* Hero Section */}
-      <section className="pt-36 pb-20 px-6 border-b border-[#141413]/[0.09]">
+      <section data-track-section="about_hero" className="pt-36 pb-20 px-6 border-b border-[#141413]/[0.09]">
         <div className="container mx-auto max-w-4xl">
           <p className="text-sm text-[#6b665e] mb-4">Who We Are &middot; Austin, TX</p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif tracking-tight mb-6 leading-[1.08] text-[#141413]">
@@ -139,7 +139,7 @@ export default function AboutPage() {
       </section>
 
       {/* Scott's Story */}
-      <section className="py-20 md:py-24 px-6 border-b border-[#141413]/[0.09]">
+      <section data-track-section="about_scott_story" className="py-20 md:py-24 px-6 border-b border-[#141413]/[0.09]">
         <div className="container mx-auto max-w-5xl">
           <div className="flex flex-col md:flex-row gap-14 items-start">
             <div className="w-full md:w-1/3 space-y-6">
@@ -202,7 +202,7 @@ export default function AboutPage() {
                   <div className="font-medium text-[#141413]">
                     Verified credentials
                   </div>
-                  <p>100% Inbound &amp; Referral for 6.5+ Years (136K+ LinkedIn)</p>
+                  <p>200+ Founders Advised &bull; 136K+ LinkedIn Followers</p>
                   <p>4x AA-ISP Top 25 Sales Influencer &bull; Sales Hacker Top 50</p>
                   <p>LP at GTMfund &bull; Venture Partner at TipTop VC</p>
                   <p>Exits include Spiff (Salesforce), Main Street Hub (GoDaddy), FiveStars (SumUp) &amp; Highway</p>
@@ -299,7 +299,7 @@ export default function AboutPage() {
       </section>
 
       {/* JM's Story */}
-      <section className="py-20 md:py-24 px-6 border-b border-[#141413]/[0.09]">
+      <section data-track-section="about_jm_story" className="py-20 md:py-24 px-6 border-b border-[#141413]/[0.09]">
         <div className="container mx-auto max-w-5xl">
           <div className="flex flex-col md:flex-row gap-14 items-start">
             <div className="w-full md:w-1/3">
@@ -358,7 +358,7 @@ export default function AboutPage() {
       </section>
 
       {/* Core Ventures Ledger */}
-      <section className="py-20 md:py-24 px-6 border-b border-[#141413]/[0.09] bg-[#faf9f5]">
+      <section data-track-section="about_ventures" className="py-20 md:py-24 px-6 border-b border-[#141413]/[0.09] bg-[#faf9f5]">
         <div className="container mx-auto max-w-5xl">
           <div className="mb-14">
             <div className="text-sm text-[#6b665e] mb-2">
@@ -428,7 +428,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24 bg-[#141413] text-[#faf9f5] text-center px-6">
+      <section data-track-section="about_cta" className="py-24 bg-[#141413] text-[#faf9f5] text-center px-6">
         <div className="container mx-auto max-w-3xl">
           <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-5">Ready to work together?</h2>
           <p className="text-lg text-white/70 mb-9">

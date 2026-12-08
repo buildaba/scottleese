@@ -112,7 +112,7 @@ export default function SpeakingPage() {
   return (
     <main className="min-h-screen bg-[#faf9f5] text-[#141413]">
       {/* Architectural Hero */}
-      <section className="pt-32 pb-16 md:pt-44 md:pb-20 px-6 max-w-4xl mx-auto text-center">
+      <section data-track-section="speaking_hero" className="pt-32 pb-16 md:pt-44 md:pb-20 px-6 max-w-4xl mx-auto text-center">
         <p className="text-sm text-[#6b665e] mb-5">
           Keynotes &middot; SKOs &middot; Executive Workshops
         </p>
@@ -125,6 +125,7 @@ export default function SpeakingPage() {
         <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
           <button
             type="button"
+            data-track-cta="speaking_request_booking"
             onClick={() => document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" })}
             className="px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors cursor-pointer"
           >
@@ -132,6 +133,7 @@ export default function SpeakingPage() {
           </button>
           <button
             type="button"
+            data-track-cta="speaking_explore_portfolio"
             onClick={() => document.getElementById("portfolio")?.scrollIntoView({ behavior: "smooth" })}
             className="px-6 py-3 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-sm font-medium text-[#141413] transition-colors cursor-pointer"
           >
@@ -160,7 +162,7 @@ export default function SpeakingPage() {
       </section>
 
       {/* Past Stages */}
-      <section className="py-20 px-6 max-w-5xl mx-auto">
+      <section data-track-section="speaking_stages" className="py-20 px-6 max-w-5xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center mb-14">
           <div className="lg:col-span-7">
             <p className="text-sm text-[#6b665e] mb-2">Past stages</p>
@@ -231,7 +233,7 @@ export default function SpeakingPage() {
       </section>
 
       {/* Keynote Topics */}
-      <section className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] max-w-5xl mx-auto">
+      <section data-track-section="speaking_topics" className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] max-w-5xl mx-auto">
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="text-sm text-[#6b665e] mb-2">Signature talks</p>
@@ -266,7 +268,7 @@ export default function SpeakingPage() {
       </section>
 
       {/* Interactive Speaker Portfolio Deck */}
-      <section id="portfolio" className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] bg-[#f5f4ed] scroll-mt-20">
+      <section id="portfolio" data-track-section="speaking_portfolio" className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] bg-[#f5f4ed] scroll-mt-20">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div>
@@ -278,6 +280,7 @@ export default function SpeakingPage() {
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
+                data-track-cta="speaking_watch_reels"
                 onClick={() => setActiveSlide(7)}
                 className="px-4 py-2.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium hover:bg-[#2c2b28] transition-colors cursor-pointer"
               >
@@ -358,7 +361,7 @@ export default function SpeakingPage() {
       </section>
 
       {/* Booking Form */}
-      <section id="booking" className="py-20 md:py-24 px-6 max-w-3xl mx-auto scroll-mt-20">
+      <section id="booking" data-track-section="speaking_booking_form" className="py-20 md:py-24 px-6 max-w-3xl mx-auto scroll-mt-20">
         <div className="text-center mb-10">
           <p className="text-sm text-[#6b665e] mb-2">Inquire</p>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif tracking-tight mb-3 text-[#141413]">

@@ -34,7 +34,7 @@ export default function RecruitingPage() {
   return (
     <div className="min-h-screen bg-[#faf9f5] text-[#141413]">
       {/* Architectural Hero */}
-      <section className="pt-32 pb-16 md:pt-44 md:pb-20 px-6">
+      <section data-track-section="talent_hero" className="pt-32 pb-16 md:pt-44 md:pb-20 px-6">
         <div className="max-w-5xl mx-auto">
           <p className="text-sm text-[#6b665e] mb-5">
             GTM Recruiting &middot; Curated Talent Network &amp; Search
@@ -51,12 +51,14 @@ export default function RecruitingPage() {
           <div className="flex flex-wrap items-center gap-4 mb-16">
             <a
               href="#portal"
+              data-track-cta="talent_hire_cta"
               className="px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-sm font-medium transition-colors"
             >
               Hire GTM Talent
             </a>
             <a
               href="#apply-bench"
+              data-track-cta="talent_candidate_cta"
               className="px-6 py-3 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-sm font-medium text-[#141413] transition-colors"
             >
               Candidate? Join the network &rarr;
@@ -86,7 +88,7 @@ export default function RecruitingPage() {
       </section>
 
       {/* Interactive Two-Door Portal */}
-      <section id="portal" className="py-16 md:py-24 px-6 border-t border-[#141413]/[0.09] scroll-mt-20">
+      <section id="portal" data-track-section="talent_portal" className="py-16 md:py-24 px-6 border-t border-[#141413]/[0.09] scroll-mt-20">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
             <p className="text-sm text-[#6b665e] mb-2">Recruiting portal</p>
@@ -103,7 +105,7 @@ export default function RecruitingPage() {
       </section>
 
       {/* Simple Unboxed 3-Step Process */}
-      <section className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] bg-[#f5f4ed]">
+      <section data-track-section="talent_process" className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09] bg-[#f5f4ed]">
         <div className="max-w-5xl mx-auto">
           <div className="max-w-2xl mb-14">
             <p className="text-sm text-[#6b665e] mb-2">How it works</p>

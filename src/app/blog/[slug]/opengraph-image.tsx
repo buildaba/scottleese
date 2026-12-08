@@ -105,7 +105,7 @@ export default async function Image({
               Scott Leese
             </span>
             <span style={{ fontSize: 16, color: '#666666', marginTop: 4 }}>
-              6x VP of Sales • 200+ Startups • 12 Unicorns • 15 Exits • 100% Inbound for 6+ Years
+              6x VP of Sales • 200+ Startups • 12 Unicorns • 15 Exits
             </span>
           </div>
           <div

@@ -26,7 +26,7 @@ export default function HomeOutcomesStrip() {
   ).filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   return (
-    <section className="py-20 md:py-28 border-t border-black/[0.08]">
+    <section data-track-section="home_outcomes" className="py-20 md:py-28 border-t border-black/[0.08]">
       <div className="container mx-auto px-6 max-w-5xl">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
@@ -72,6 +72,7 @@ export default function HomeOutcomesStrip() {
                 {study.videoId && (
                   <button
                     type="button"
+                    data-track-cta={`watch_video_${study.slug}`}
                     onClick={() =>
                       setActiveVideo({
                         videoId: study.videoId!,

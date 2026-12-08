@@ -1,6 +1,6 @@
 'use client';
 
-const RESTRICTED_PATH_RE = /^\/(admin|unlock|brief|api|_next)(\/|$)/i;
+const RESTRICTED_PATH_RE = /^\/(admin|unlock|api|_next)(\/|$)/i;
 const SESSION_ID_KEY = 'slc_fp_sid';
 const VISITOR_TOKEN_KEY = 'slc_vt_token';
 const UTM_SESSION_KEY = 'slc_fp_utm';

@@ -3,7 +3,6 @@ import ContactForm from "./ContactForm";
 import VideoTestimonials from "./VideoTestimonials";
 import PlanComparisonAccordion from "./PlanComparisonAccordion";
 import LogoTicker from "@/components/LogoTicker";
-import PageEngagementTracker from "@/components/PageEngagementTracker";
 
 export const metadata = {
   title: "Advisory, RevOps & GTM Recruiting",
@@ -279,7 +278,6 @@ export default function AdvisoryPage() {
 
   return (
     <div className="min-h-screen bg-[#faf9f5] text-[#141413] font-sans">
-      <PageEngagementTracker path="/advisory" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(advisoryJsonLd) }}
@@ -289,7 +287,7 @@ export default function AdvisoryPage() {
       <section data-track-section="hero" className="pt-32 pb-16 md:pt-44 md:pb-20 px-6">
         <div className="max-w-4xl mx-auto text-center">
           <p className="text-sm text-[#6b665e] mb-5">
-            Scott Leese Consulting &middot; 6x VP of Sales &middot; 100% Inbound for 6+ Years
+            Scott Leese Consulting &middot; 6x VP of Sales &middot; 200+ Founders Advised
           </p>
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif tracking-tight mb-6 leading-[1.08] text-[#141413]">
             12 Unicorns &amp; 15 Exits.
@@ -342,7 +340,7 @@ export default function AdvisoryPage() {
       </div>
 
       {/* 3. Who We Help + 5 Pillars */}
-      <section className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6">
+      <section data-track-section="advisory_who_we_help" className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6">
         <div className="max-w-5xl mx-auto">
           <div className="max-w-2xl mb-14">
             <p className="text-sm text-[#6b665e] mb-2">How we help</p>
@@ -447,6 +445,7 @@ export default function AdvisoryPage() {
               </ul>
               <Link
                 href="#contact"
+                data-track-cta="advisory_tier_starter"
                 className="block w-full py-3 px-4 rounded-lg border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-center text-sm font-medium text-[#141413] transition-colors"
               >
                 Get Started
@@ -482,6 +481,7 @@ export default function AdvisoryPage() {
               </ul>
               <Link
                 href="#contact"
+                data-track-cta="advisory_tier_revops"
                 className="block w-full py-3 px-4 rounded-lg border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-center text-sm font-medium text-[#141413] transition-colors"
               >
                 Get Started
@@ -522,6 +522,7 @@ export default function AdvisoryPage() {
               </ul>
               <Link
                 href="#contact"
+                data-track-cta="advisory_tier_complete"
                 className="block w-full py-3 px-4 rounded-lg bg-[#faf9f5] text-[#141413] hover:bg-white text-center text-sm font-medium transition-colors"
               >
                 Get Started
@@ -570,7 +571,7 @@ export default function AdvisoryPage() {
       </section>
 
       {/* 5. Client Proof (Videos + 3 Clean Quotes) */}
-      <section className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6">
+      <section data-track-section="advisory_client_proof" className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -614,7 +615,7 @@ export default function AdvisoryPage() {
       </section>
 
       {/* 6. Who You Work With */}
-      <section className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6 bg-[#f5f4ed]">
+      <section data-track-section="who_you_work_with" className="py-20 md:py-28 border-t border-[#141413]/[0.09] px-6 bg-[#f5f4ed]">
         <div className="max-w-5xl mx-auto">
           <div className="mb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -668,7 +669,7 @@ export default function AdvisoryPage() {
       </section>
 
       {/* 7. FAQ & Contact */}
-      <section className="py-20 border-t border-[#141413]/[0.09] px-6">
+      <section data-track-section="advisory_faq" className="py-20 border-t border-[#141413]/[0.09] px-6">
         <div className="max-w-3xl mx-auto">
           <p className="text-sm text-[#6b665e] mb-2">Common questions</p>
           <h2 className="text-3xl font-serif tracking-tight mb-8 text-[#141413]">

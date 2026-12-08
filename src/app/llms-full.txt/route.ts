@@ -50,7 +50,7 @@ export async function GET() {
 
   const body = `# Scott Leese — Complete Operator & Advisory Compendium (www.scottleese.com)
 
-> Strategic GTM & RevOps Advisor to 200+ B2B startups, including 12 unicorns and 15 exits (including FiveStars' $317M acquisition by SumUp, Main Street Hub, OutboundEngine, Qualia, Spiff, DataFlik, and Highway). 6x in-house VP of Sales ($0 to $25M ARR), 3x bestselling author, 4x AA-ISP Top 25 Sales Influencer, 100% inbound & referral for 6.5+ years, and 406.5K+ audience.
+> Strategic GTM & RevOps Advisor to 200+ B2B startups, including 12 unicorns and 15 exits (including FiveStars' $317M acquisition by SumUp, Main Street Hub, OutboundEngine, Qualia, Spiff, DataFlik, and Highway). 6x in-house VP of Sales ($0 to $25M ARR), 3x bestselling author, 4x AA-ISP Top 25 Sales Influencer, and 406.5K+ audience.
 
 ## Who Scott Leese Consulting Serves
 Seed through Series B B2B SaaS and technology founders, CEOs, and sales leaders past $500K ARR (sweet spot $1M–$25M ARR) who need to:

@@ -49,9 +49,9 @@ export default function CaseStudiesIndexPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(indexJsonLd) }}
       />
       <div className="max-w-5xl mx-auto">
-        <header className="mb-14">
+        <header data-track-section="case_studies_hero" className="mb-14">
           <p className="text-sm text-[#6b665e] mb-3">
-            Client outcomes &middot; 200+ founders advised &middot; 100% inbound for 6+ years
+            Client outcomes &middot; 200+ founders advised &middot; 12 unicorns &amp; 15 exits
           </p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif tracking-tight leading-[1.06] mb-5 text-[#141413]">
             Real numbers from $1M to $25M+ teams.
@@ -61,7 +61,7 @@ export default function CaseStudiesIndexPage() {
           </p>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
+        <div data-track-section="case_studies_grid" className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
           {CASE_STUDIES.map((study) => (
             <Link
               key={study.slug}
@@ -106,10 +106,12 @@ export default function CaseStudiesIndexPage() {
         </div>
 
         {/* Filterable Executive Endorsements */}
-        <ExecutiveEndorsementsLedger />
+        <div data-track-section="case_studies_endorsements">
+          <ExecutiveEndorsementsLedger />
+        </div>
 
         {/* Bottom CTA */}
-        <section className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <section data-track-section="case_studies_cta" className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-8 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-1.5">
               Want an honest read on your sales engine?
