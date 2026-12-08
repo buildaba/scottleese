@@ -698,7 +698,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
               href="#next-steps"
               className="hover:text-[#141413] transition-colors font-medium text-[#141413]"
             >
-              05 Next Steps
+              05 Scope
             </a>
           </nav>
 
@@ -742,8 +742,8 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             <p className="text-base sm:text-lg text-[#3d3a34] leading-relaxed font-normal max-w-2xl">
               A straightforward breakdown of everything now live on{' '}
               <strong className="font-medium text-[#141413]">scottleese.com</strong>, the
-              automated emails and ad assets ready for your sign-off, and how we can run a simple
-              next step together.
+              automated emails and ad assets ready for your sign-off, and what I can manage going
+              forward.
             </p>
           </div>
 
@@ -1266,10 +1266,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
                 <div className="text-xs font-semibold text-[#141413]">
-                  1. Quick 3-Min Screen Share (Required to Launch)
+                  1. Link @thescottleese Instagram &amp; Cal.com (Takes 3 Mins)
                 </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  Link @thescottleese Instagram (227K) so ads run under your real profile, add your card directly to Meta (we’ll pick a comfortable starting test budget together), and paste 1 booking link into your Cal.com settings so booked calls auto-cancel remaining follow-ups.
+                  Connect Instagram (227K) so ads run under your real profile, confirm our starting test budget, and paste 1 booking link into your Cal.com settings so booked calls auto-cancel remaining follow-ups.
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
@@ -1512,19 +1512,19 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           </div>
         </section>
 
-        {/* SECTION 05: CLEAN PILOT & ONGOING SCOPE */}
+        {/* SECTION 05: WHAT'S DONE & ONGOING SCOPE */}
         <section id="next-steps" className="scroll-mt-24 space-y-8 pb-8">
           <div className="border-t border-[#141413]/[0.12] pt-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <div className="text-xs uppercase tracking-[0.14em] text-[#6b665e] mb-2">
-                05 · Next Steps
+                05 · Scope &amp; Ongoing
               </div>
               <h2 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413] text-balance">
-                Start with a simple pilot
+                What’s done &amp; what I can manage ongoing
               </h2>
             </div>
             <p className="text-sm text-[#6b665e] max-w-md">
-              A clear look at what’s already done, what I can handle going forward, and an easy way to test this together before committing long-term.
+              Everything already built and live today alongside what I can keep running and improving going forward.
             </p>
           </div>
 
@@ -1605,19 +1605,6 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 </li>
               </ul>
             </div>
-          </div>
-
-          {/* Simple Pilot Note */}
-          <div className="bg-white rounded-xl border border-[#141413]/[0.12] p-6 sm:p-8 space-y-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-            <div className="text-xs font-semibold uppercase tracking-[0.1em] text-[#6b665e]">
-              How to Start · 60–90 Day Pilot
-            </div>
-            <p className="text-sm sm:text-base text-[#141413] leading-relaxed max-w-3xl">
-              We can start with a 60–90 day pilot to test the ads and see real calls and closed deals before committing to anything long-term. You own the domain, ad account, and lead list, and your card pays Meta directly for whatever starting test budget feels comfortable.
-            </p>
-            <p className="text-sm sm:text-base text-[#3d3a34] leading-relaxed max-w-3xl">
-              Once you’ve had a few minutes to look over the site, emails, and ads above, let’s jump on a quick call to agree on a simple structure for the pilot (and if it works, roll it into a longer-term engagement).
-            </p>
           </div>
 
           <div className="pt-6 border-t border-[#141413]/[0.09] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6b665e]">
