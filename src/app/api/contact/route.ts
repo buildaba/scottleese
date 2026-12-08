@@ -6,6 +6,8 @@ import { attachSessionToLead } from '@/lib/analyticsDb';
 import {
   sendAndScheduleQualifiedSequence,
   sendRecruitingEmployerAck,
+  sendMilosLpAck,
+  sendMilosFounderAck,
 } from '@/lib/email';
 
 function parseAttrCookie(raw?: string): Record<string, string | undefined> {
@@ -232,6 +234,129 @@ export async function POST(request: NextRequest) {
       });
 
       return NextResponse.json({ success: true, id: entry.id });
+    }
+
+    // 3b. Milos Ventures — Accredited Investor (LP) or Founder Pitch Inbound Funnel
+    if (body.type === 'milos_lp' || body.type === 'milos_founder') {
+      const track = body.type === 'milos_lp' ? ('lp' as const) : ('founder' as const);
+      const invName = String(body.name || '').trim();
+      const invEmail = String(body.email || '').trim();
+      if (!invName || !invEmail || !invEmail.includes('@')) {
+        return NextResponse.json(
+          { error: 'Name and valid email are required.' },
+          { status: 400 }
+        );
+      }
+
+      if (track === 'lp' && !body.accreditedConfirmed) {
+        return NextResponse.json(
+          { error: 'Please confirm accredited investor status to request syndicate access.' },
+          { status: 400 }
+        );
+      }
+
+      const invId = generateId(track === 'lp' ? 'mlp' : 'mfnd');
+      const company = String(body.company || '').trim() || undefined;
+      const checkSize = String(body.checkSize || '').trim() || undefined;
+      const investorType = String(body.investorType || '').trim() || undefined;
+      const sector = String(body.sector || '').trim() || undefined;
+      const stage = String(body.stage || '').trim() || undefined;
+      const arr = String(body.arr || '').trim() || undefined;
+      const deckUrl = String(body.deckUrl || '').trim() || undefined;
+      const alsoOpenToGtm = Boolean(body.alsoOpenToGtm);
+      const notes = String(body.notes || '').trim() || undefined;
+      const linkedin = String(body.linkedin || '').trim() || undefined;
+
+      let ackEmailSent = false;
+      try {
+        ackEmailSent =
+          track === 'lp'
+            ? await sendMilosLpAck({
+                toEmail: invEmail,
+                name: invName,
+                checkSize,
+                investorType,
+              })
+            : await sendMilosFounderAck({
+                toEmail: invEmail,
+                name: invName,
+                company,
+                alsoOpenToGtm,
+              });
+      } catch {
+        ackEmailSent = false;
+      }
+
+      const entry = {
+        id: invId,
+        track,
+        name: invName,
+        email: invEmail,
+        linkedin,
+        investorType,
+        checkSize,
+        accreditedConfirmed: track === 'lp' ? Boolean(body.accreditedConfirmed) : undefined,
+        company,
+        sector,
+        stage,
+        arr,
+        deckUrl,
+        alsoOpenToGtm: track === 'founder' ? alsoOpenToGtm : undefined,
+        notes,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        referrerHost,
+        sessionId,
+        ackEmailSent,
+        status: 'new' as const,
+        createdAt: now,
+      };
+
+      store.investLeads = store.investLeads || [];
+      store.investLeads.unshift(entry);
+      writeStore(store);
+      if (sessionId) attachSessionToLead(sessionId, invId);
+
+      const isPriorityLp =
+        track === 'lp' &&
+        Boolean(
+          checkSize?.includes('50K') ||
+            checkSize?.includes('100K') ||
+            investorType?.toLowerCase().includes('family') ||
+            investorType?.toLowerCase().includes('fund')
+        );
+
+      await sendInstantLeadAlert({
+        event: track === 'lp' ? 'milos_lp_inquiry' : 'milos_founder_pitch',
+        headline:
+          track === 'lp'
+            ? `${isPriorityLp ? 'HIGH-CHECK ' : ''}MILOS LP INQUIRY: ${invName}${checkSize ? ` (${checkSize})` : ''}`
+            : `MILOS FOUNDER DECK: ${company || invName}${alsoOpenToGtm ? ' [+ GTM Advisory Interest]' : ''}`,
+        fields:
+          track === 'lp'
+            ? {
+                Email: invEmail,
+                Profile: investorType || 'Accredited Investor',
+                'Typical Check': checkSize || 'N/A',
+                LinkedIn: linkedin || 'N/A',
+                Attribution: `${utmSource}${utmMedium ? ` (${utmMedium})` : ''} / ${utmCampaign}${referrerHost ? ` • ref: ${referrerHost}` : ''}`,
+                'Auto-Ack Email': ackEmailSent ? 'Sent with AngelList link' : 'Not sent',
+                Notes: (notes || 'None').slice(0, 260),
+              }
+            : {
+                Email: invEmail,
+                Company: company || 'N/A',
+                Sector: sector || 'N/A',
+                'Stage / ARR': `${stage || 'N/A'}${arr ? ` • ${arr}` : ''}`,
+                'Deck URL': deckUrl || 'N/A',
+                'Also Open to GTM Advisory': alsoOpenToGtm ? 'YES — Follow up on Advisory/Recruiting' : 'No',
+                Attribution: `${utmSource}${utmMedium ? ` (${utmMedium})` : ''} / ${utmCampaign}${referrerHost ? ` • ref: ${referrerHost}` : ''}`,
+                Notes: (notes || 'None').slice(0, 260),
+              },
+      });
+
+      return NextResponse.json({ success: true, id: entry.id, ackEmailSent });
     }
 
     // 4. Default: Advisory / Consulting / Retainer Inquiry (full paid/AI/SEO attribution + deduplicated Meta CAPI + cancellable Resend sequence)

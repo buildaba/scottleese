@@ -284,15 +284,15 @@ P.S. Reply "unsubscribe" anytime to opt out.`,
   },
   {
     id: 'recruiting',
-    tabLabel: 'Recruiting Reply',
-    count: 1,
+    tabLabel: 'Recruiting & Milos',
+    count: 3,
     summary:
-      'Instant acknowledgement when a hiring company submits a recruiting request on /talent.',
+      'Instant plain-text replies when a hiring company submits on /talent, or when an Accredited Investor (LP) or Founder submits on /invest (Milos Ventures).',
     emails: [
       {
         id: '4.1',
         timing: 'Immediate',
-        label: 'Employer Inquiry Confirmation',
+        label: 'Recruiting · Employer Inquiry Confirmation',
         subject: 'Re: [Company] recruiting / Scott Leese',
         body: `Hey [First Name],
 
@@ -303,6 +303,40 @@ My team is reviewing our active operator bench against your stage and ACV now.
 If you want to spend 20 minutes calibrating the scorecard and comp band before we start making intros, grab a slot here: https://cal.com/scottleese/20min
 
 Otherwise expect a direct note back within one business day.
+
+- Scott`,
+      },
+      {
+        id: '4.2',
+        timing: 'Immediate',
+        label: 'Milos Ventures · Accredited Investor (LP) Reply',
+        subject: 'Milos Ventures syndicate access / Scott & Taylor Leese',
+        body: `Hey [First Name],
+
+Thanks for reaching out about Milos Ventures ([Check Size]).
+
+Taylor and I run our syndicate allocations through AngelList so accreditation verification and SPV administration stay clean in one place. You can request access to the syndicate directly here:
+
+https://venture.angellist.com/v/milosventures/syndicate
+
+If you're deploying larger checks or representing a family office or fund and want to connect directly before joining, just hit reply and we'll coordinate a quick call.
+
+- Scott
+
+(Note: This message is informational only and is not an offer to sell or a solicitation of an offer to buy any security.)`,
+      },
+      {
+        id: '4.3',
+        timing: 'Immediate',
+        label: 'Milos Ventures · Founder Deck Reply',
+        subject: 'Re: [Company] / Milos Ventures',
+        body: `Hey [First Name],
+
+Got your Milos Ventures note for [Company].
+
+Taylor and I review every AI, robotics, defense, energy, and deep-tech submission directly. If there's a strong thesis fit, one of us will follow up within a few days.
+
+Since you also mentioned GTM or hiring support, you can see how our advisory and RevOps retainers work here in the meantime: https://www.scottleese.com/advisory
 
 - Scott`,
       },
@@ -328,8 +362,8 @@ const SYSTEMS_BUILT: SystemBlock[] = [
       'Replaces five scattered sites and Linktree with one fast home covering every way you make money.',
     bullets: [
       'Advisory & RevOps pricing ($3K / $5K / $10K) plus 6 full client case studies (DataFlik, Highway, FiveStars, Constrafor, Qued, RSI)',
-      'Working pages & inquiry forms for Recruiting (/talent — both hiring teams and job seekers), 12-slide Speaking Deck (/speaking), 2026 Sponsor Media Kit (/media), Surf & Sales (/events), Milos Ventures (/invest), and About (/about)',
-      '153 searchable essays (/blog), 100 playable podcast appearances (/podcast), your 3 books (/books), branded /links bio hub, clean Google/AI search setup, and 30+ old-link redirects ready whenever you forward scottleeseconsulting.com',
+      'Working portals & inquiry forms for Milos Ventures (/invest — separate tracks for Accredited LPs unlocking AngelList and Founders submitting decks with GTM cross-sell), Recruiting (/talent), 12-slide Speaking Deck (/speaking), 2026 Sponsor Media Kit (/media), Surf & Sales (/events), and About (/about)',
+      '156 searchable essays across 6 topic hubs (/blog — including 3 flagship playbooks), searchable podcast hub with 2 shows & 100 guest episodes (/podcast), your 3 books (/books), branded /links bio hub, Google & AI search feeds (ChatGPT / Perplexity / RSS + instant indexing), and 30+ old-link redirects ready whenever you forward scottleeseconsulting.com',
     ],
     routes: [
       { label: '/', href: '/' },
@@ -369,7 +403,7 @@ const SYSTEMS_BUILT: SystemBlock[] = [
     bullets: [
       'Qualified leads who leave without booking get 5 short plain-text follow-ups over 14 days, ending cleanly on a no-pressure pause note',
       'Booked prospects get an instant confirmation with 3 prep bullets plus a 3-hour day-of reminder (and auto-cancel of remaining follow-ups once the 60-second Cal.com link is connected)',
-      'Under-$500K signups and newsletter readers automatically get 4 straight-talk notes from The Leese Effect, and /talent hiring requests get an instant reply',
+      'Under-$500K signups and newsletter readers automatically get 4 straight-talk notes from The Leese Effect, while /talent hiring requests and /invest Milos Ventures LP & founder submissions get instant plain-text replies',
     ],
   },
   {
@@ -381,7 +415,7 @@ const SYSTEMS_BUILT: SystemBlock[] = [
     bullets: [
       'Live calendar (cal.com/scottleese/20min) pre-fills their name, email, company, and main bottleneck automatically',
       'After booking, prospects land on a clean prep page with 3 short prep bullets, DataFlik & Highway client clips, and a ready slot for an optional 90-second pre-call video from you',
-      'Every new lead, call booking, speaking request, sponsor inquiry, or recruiting submission emails both of us immediately so nothing sits unseen',
+      'Every new Advisory lead, call booking, Milos Ventures LP or founder deck submission, speaking request, sponsor inquiry, or recruiting submission emails both of us immediately so nothing sits unseen',
     ],
   },
   {
@@ -403,8 +437,8 @@ const SYSTEMS_BUILT: SystemBlock[] = [
     plainSummary:
       'One private workspace you can open anytime with a 1-click email link (no password to remember) to see every inquiry across your business.',
     bullets: [
-      'Every Advisory lead, Recruiting match, Speaking request, Brand Sponsor inquiry, and Newsletter subscriber organized in one view, with spam-bot protection on every form',
-      'Live Traffic Radar showing which companies and pages are getting attention and which link brought each lead in',
+      'Every Advisory lead, Milos Ventures LP & founder deck (with GTM cross-sell tags), Recruiting match, Speaking request, Brand Sponsor inquiry, and Newsletter subscriber organized in one view, with spam-bot protection and CSV export',
+      'Live Site-Wide Traffic & Engagement Radar showing which companies visit, which exact pages and sections each prospect reads, how long they stay, and which link brought every lead in',
       'Simple Settings tab to drop in a pre-call video, update your booking link, or inspect campaign data anytime without touching code',
     ],
     routes: [{ label: '/admin', href: '/admin' }],
@@ -753,9 +787,9 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
               {
-                stat: '16+',
+                stat: '20+',
                 label: 'Live Pages',
-                sub: 'Plus 153 essays, 100 podcasts & 6 case studies',
+                sub: 'Plus 156 essays, 6 topic hubs, 100 podcasts & 6 case studies',
               },
               {
                 stat: '6',
@@ -768,9 +802,9 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 sub: '8 static image ads + 5 captioned client video clips',
               },
               {
-                stat: '12',
+                stat: '14',
                 label: 'Plain-Text Emails',
-                sub: 'Follow-ups, call prep, newsletter & recruiting replies',
+                sub: 'Follow-ups, call prep, newsletter, recruiting & Milos',
               },
             ].map((item) => (
               <div
@@ -914,7 +948,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                       onClick={() => openEmailPreview('unbooked')}
                       className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-md bg-[#141413] text-[#faf9f5] hover:bg-[#2c2a26] transition-colors cursor-pointer"
                     >
-                      Read all 12 emails →
+                      Read all 14 emails →
                     </button>
                     <span className="text-[11px] text-[#6b665e]">
                       100% plain text · edit any line anytime
@@ -1392,8 +1426,9 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   {[
                     { label: 'Home', href: '/' },
                     { label: 'Advisory', href: '/advisory' },
-                    { label: 'About', href: '/about' },
+                    { label: 'Invest', href: '/invest' },
                     { label: 'Recruiting', href: '/talent' },
+                    { label: 'About', href: '/about' },
                     { label: 'Links', href: '/links' },
                   ].map((l) => (
                     <a
@@ -1426,10 +1461,10 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   </button>
                   <div className="space-y-1">
                     <div className="text-sm font-medium text-[#141413]">
-                      2. All 12 Automated Plain-Text Emails
+                      2. All 14 Automated Plain-Text Emails
                     </div>
                     <p className="text-xs text-[#6b665e] leading-relaxed">
-                      Confirm you’re good with the tone, the 5-email / 14-day cadence, and replies going to scott@scottleeseconsulting.com.
+                      Confirm you’re good with the tone, the 5-email / 14-day cadence, Milos &amp; Recruiting replies, and replies going to scott@scottleeseconsulting.com.
                     </p>
                   </div>
                 </div>
@@ -1440,7 +1475,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                     onClick={() => openEmailPreview('unbooked')}
                     className="text-xs font-medium px-3.5 py-2 rounded-md bg-[#141413] hover:bg-[#2c2a26] text-[#faf9f5] transition-colors cursor-pointer"
                   >
-                    Read all 12 emails →
+                    Read all 14 emails →
                   </button>
                 </div>
               </div>
@@ -1592,7 +1627,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold shrink-0">✓</span>
                   <span>
-                    Complete scottleese.com website (16+ pages, 153 essays, 100 podcasts, 6 case studies, and /links bio hub)
+                    Complete scottleese.com website (20+ pages, 156 essays across 6 topic hubs, 100 podcasts, 6 case studies, Milos Ventures LP/founder portal, and /links bio hub)
                   </span>
                 </li>
                 <li className="flex gap-2.5">
@@ -1604,13 +1639,13 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold shrink-0">✓</span>
                   <span>
-                    12 verified plain-text follow-up, call-prep, newsletter, and recruiting emails
+                    14 verified plain-text follow-up, call-prep, newsletter, recruiting, and Milos Ventures emails
                   </span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold shrink-0">✓</span>
                   <span>
-                    Live on-page Cal.com embed, instant email lead alerts, and private /admin hub
+                    Live on-page Cal.com embed, instant email lead alerts, and private /admin hub with site-wide engagement radar
                   </span>
                 </li>
                 <li className="flex gap-2.5">

@@ -81,6 +81,10 @@ export async function PATCH(request: NextRequest) {
       store.podcastLeads = store.podcastLeads.map((item) =>
         item.id === id ? { ...item, status } : item
       );
+    } else if (collection === 'investLeads') {
+      store.investLeads = (store.investLeads || []).map((item) =>
+        item.id === id ? { ...item, status } : item
+      );
     } else if (collection === 'auditLeads') {
       store.auditLeads = (store.auditLeads || []).map((item) =>
         item.id === id ? { ...item, status } : item
@@ -208,6 +212,8 @@ export async function DELETE(request: NextRequest) {
       store.mediaLeads = store.mediaLeads.filter((a) => a.id !== id);
     } else if (collection === 'podcastLeads') {
       store.podcastLeads = store.podcastLeads.filter((a) => a.id !== id);
+    } else if (collection === 'investLeads') {
+      store.investLeads = (store.investLeads || []).filter((a) => a.id !== id);
     } else if (collection === 'subscribers') {
       store.subscribers = store.subscribers.filter((a) => a.id !== id);
     } else if (collection === 'auditLeads') {

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import InvestPortalForms from "./InvestPortalForms";
 
 export const metadata = {
   title: "Milos Ventures — AI & Deep Tech Syndicate",
@@ -21,40 +21,83 @@ const PUBLIC_PORTFOLIO = [
 ];
 
 export default function InvestPage() {
+  const investJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        name: "Milos Ventures",
+        url: "https://www.scottleese.com/invest",
+        description:
+          "AI, robotics, defense, energy, and cleantech venture syndicate co-founded by Scott Leese and Taylor Leese.",
+        founder: [
+          { "@id": "https://www.scottleese.com/#scott-leese" },
+          { "@type": "Person", name: "Taylor Leese" },
+        ],
+        sameAs: [
+          "https://venture.angellist.com/v/milosventures/syndicate",
+          "https://www.linkedin.com/company/milosventures/",
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: "https://www.scottleese.com" },
+          { "@type": "ListItem", position: 2, name: "Milos Ventures", item: "https://www.scottleese.com/invest" },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-[#faf9f5] text-[#141413]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(investJsonLd) }}
+      />
+
       {/* Architectural Hero */}
       <section className="pt-32 pb-16 md:pt-44 md:pb-24 px-6 max-w-4xl mx-auto text-center">
         <p className="text-sm text-[#6b665e] mb-5">
-          AngelList Syndicate &middot; Austin &amp; San Francisco
+          AI &amp; Deep Tech Syndicate &middot; Austin &amp; San Francisco
         </p>
         <h1 className="text-4xl sm:text-5xl md:text-7xl font-serif tracking-tight mb-6 leading-[1.08] text-[#141413]">
           Milos Ventures
         </h1>
         <p className="text-lg sm:text-xl text-[#3d3a34] mb-10 max-w-2xl mx-auto leading-relaxed">
-          Backing founders building the future of{' '}
+          Backing founders building the future of{" "}
           <span className="text-[#141413] font-medium">
             AI, robotics, defense, energy, and cleantech
           </span>
           —pairing deep technical diligence with $0&ndash;$25M GTM execution.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
+        <div className="flex flex-wrap items-center justify-center gap-4 mb-5">
+          <a
+            href="#lp"
+            className="px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors"
+          >
+            Request Syndicate Access &rarr;
+          </a>
+          <a
+            href="#founder"
+            className="px-6 py-3 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-sm font-medium text-[#141413] transition-colors"
+          >
+            Submit a Founder Deck &rarr;
+          </a>
+        </div>
+
+        <p className="text-xs text-[#6b665e] mb-14">
+          Already backed us?{" "}
           <a
             href="https://venture.angellist.com/v/milosventures/syndicate"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-6 py-3 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium text-sm transition-colors"
+            className="text-[#141413] underline underline-offset-4 decoration-[#141413]/25 hover:decoration-[#141413] transition-colors"
           >
-            Back Our Syndicate on AngelList
+            Open AngelList Syndicate ↗
           </a>
-          <a
-            href="mailto:scott@scottleeseconsulting.com?subject=Milos%20Ventures%20Pitch%20Deck"
-            className="px-6 py-3 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 hover:bg-[#f0eee6] text-sm font-medium text-[#141413] transition-colors"
-          >
-            Send a founder deck &rarr;
-          </a>
-        </div>
+        </p>
 
         {/* Clean Hairline Metrics */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-10 border-y border-[#141413]/[0.09]">
@@ -142,66 +185,8 @@ export default function InvestPage() {
         </div>
       </section>
 
-      {/* Dual CTA for LPs and Founders */}
-      <section className="py-20 md:py-24 px-6 border-t border-[#141413]/[0.09]">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-8 flex flex-col justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-            <div>
-              <div className="text-xs text-[#6b665e] mb-2">For accredited investors</div>
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-3">
-                Invest alongside us
-              </h3>
-              <p className="text-sm sm:text-base text-[#3d3a34] leading-relaxed mb-8">
-                Deal-by-deal SPV access to oversubscribed AI, robotics, defense, and energy allocations through our AngelList syndicate.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="https://venture.angellist.com/v/milosventures/syndicate"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 rounded-lg bg-[#141413] text-[#faf9f5] hover:bg-[#2c2b28] font-medium text-sm transition-colors"
-              >
-                Join Syndicate &rarr;
-              </a>
-              <Link
-                href="/advisory#contact"
-                className="text-sm font-medium text-[#3d3a34] hover:text-[#141413] transition-colors"
-              >
-                LP inquiry &rarr;
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-8 flex flex-col justify-between">
-            <div>
-              <div className="text-xs text-[#6b665e] mb-2">For founders</div>
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#141413] mb-3">
-                Raising capital?
-              </h3>
-              <p className="text-sm sm:text-base text-[#3d3a34] leading-relaxed mb-8">
-                Building category-defining tech and want investors who can actually help you scale distribution and close customers? Send us your deck.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href="mailto:scott@scottleeseconsulting.com?subject=Milos%20Ventures%20Pitch%20Deck"
-                className="px-6 py-3 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413]/35 text-[#141413] font-medium text-sm transition-colors"
-              >
-                Send Your Deck &rarr;
-              </a>
-              <a
-                href="https://www.linkedin.com/company/milosventures/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm font-medium text-[#3d3a34] hover:text-[#141413] transition-colors"
-              >
-                LinkedIn ↗
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Dual Inbound Funnel: Accredited Investors (unlocks AngelList) + Founders */}
+      <InvestPortalForms />
     </div>
   );
 }

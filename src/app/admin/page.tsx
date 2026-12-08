@@ -8,7 +8,7 @@ import TrafficRadarTab from '@/components/admin/TrafficRadarTab';
 
 type AdminTab = 'pipeline' | 'recruiting' | 'inquiries' | 'traffic' | 'settings';
 type PipelineFilter = 'all' | 'action_needed' | 'booked' | 'showed' | 'closed' | 'filtered';
-type InquiryFilter = 'speaking' | 'media' | 'podcast' | 'subscribers';
+type InquiryFilter = 'invest' | 'speaking' | 'media' | 'podcast' | 'subscribers';
 
 interface SystemHealth {
   sqliteActive: boolean;
@@ -554,7 +554,9 @@ export default function AdminDashboardPage() {
     den > 0 ? `${Math.round((num / den) * 100)}%` : '—';
 
   const recruitingCount = store.talentEmployers.length + store.talentCandidates.length;
+  const investLeads = store.investLeads || [];
   const inquiriesCount =
+    investLeads.length +
     store.speakingLeads.length +
     store.mediaLeads.length +
     store.podcastLeads.length +
@@ -1490,6 +1492,7 @@ export default function AdminDashboardPage() {
               <div className="flex flex-wrap items-center gap-2">
                 {(
                   [
+                    { id: 'invest', label: `Milos Ventures (${investLeads.length})` },
                     { id: 'speaking', label: `Speaking (${store.speakingLeads.length})` },
                     { id: 'media', label: `Media & Sponsors (${store.mediaLeads.length})` },
                     { id: 'podcast', label: `Podcasts (${store.podcastLeads.length})` },
@@ -1514,7 +1517,12 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => {
-                  if (inquirySubTab === 'speaking') {
+                  if (inquirySubTab === 'invest') {
+                    exportCsv(
+                      'milos-ventures-leads.csv',
+                      investLeads as unknown as Record<string, unknown>[]
+                    );
+                  } else if (inquirySubTab === 'speaking') {
                     exportCsv(
                       'slc-speaking-leads.csv',
                       store.speakingLeads as unknown as Record<string, unknown>[]
@@ -1541,6 +1549,142 @@ export default function AdminDashboardPage() {
                 Export CSV ↓
               </button>
             </div>
+
+            {inquirySubTab === 'invest' &&
+              (investLeads.length === 0 ? (
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-white p-10 text-center text-sm text-[#6b665e]">
+                  No Milos Ventures LP or founder inquiries yet.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {investLeads.map((inv) => (
+                    <div
+                      key={inv.id}
+                      className="rounded-xl border border-[#141413]/[0.09] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span
+                              className={`text-[11px] font-medium px-2 py-0.5 rounded-md ${
+                                inv.track === 'lp'
+                                  ? 'bg-[#141413] text-[#faf9f5]'
+                                  : 'bg-[#f0eee6] text-[#141413] border border-[#141413]/12'
+                              }`}
+                            >
+                              {inv.track === 'lp' ? 'Accredited LP' : 'Founder Deck'}
+                            </span>
+                            {inv.alsoOpenToGtm && (
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#eef6ee] text-[#1f5132] border border-[#1f5132]/20">
+                                GTM Advisory Interest
+                              </span>
+                            )}
+                            {inv.ackEmailSent && (
+                              <span className="text-[11px] text-[#6b665e]">Ack emailed</span>
+                            )}
+                          </div>
+                          <div className="text-lg font-serif text-[#141413]">
+                            {inv.track === 'founder' && inv.company
+                              ? `${inv.company} — ${inv.name}`
+                              : `${inv.name}${inv.checkSize ? ` (${inv.checkSize})` : ''}`}
+                          </div>
+                          <div className="text-xs text-[#6b665e] mt-1">
+                            {inv.email}
+                            {inv.track === 'lp' ? (
+                              <>
+                                {' '}&middot; Profile: {inv.investorType || 'Accredited'}
+                                {inv.checkSize ? ` · Check: ${inv.checkSize}` : ''}
+                              </>
+                            ) : (
+                              <>
+                                {' '}&middot; Sector: {inv.sector || 'N/A'}
+                                {' '}&middot; Stage: {inv.stage || 'N/A'}
+                                {inv.arr ? ` · Traction: ${inv.arr}` : ''}
+                              </>
+                            )}
+                            {' '}&middot; {new Date(inv.createdAt).toLocaleString()}
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <select
+                            value={inv.status}
+                            onChange={(e) =>
+                              updateStatus('investLeads', inv.id, e.target.value)
+                            }
+                            className="px-3 py-1.5 rounded-lg text-xs border border-[#141413]/15 bg-[#faf9f5]"
+                          >
+                            <option value="new">New</option>
+                            <option value="reviewed">Reviewed</option>
+                            <option value="invited">Invited / On AngelList</option>
+                            <option value="meeting">Call Scheduled</option>
+                            <option value="archived">Archived</option>
+                          </select>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInspectLeadId(inv.id);
+                              setActiveTab('traffic');
+                            }}
+                            className="px-3 py-1.5 rounded-lg border border-[#141413]/14 bg-[#faf9f5] text-xs font-medium cursor-pointer"
+                          >
+                            Journey
+                          </button>
+                          {inv.deckUrl && (
+                            <a
+                              href={
+                                inv.deckUrl.startsWith('http')
+                                  ? inv.deckUrl
+                                  : `https://${inv.deckUrl}`
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-1.5 rounded-lg border border-[#141413]/14 bg-white text-xs font-medium text-[#141413]"
+                            >
+                              Deck ↗
+                            </a>
+                          )}
+                          {inv.linkedin && (
+                            <a
+                              href={
+                                inv.linkedin.startsWith('http')
+                                  ? inv.linkedin
+                                  : `https://${inv.linkedin}`
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-1.5 rounded-lg border border-[#141413]/14 bg-white text-xs font-medium text-[#141413]"
+                            >
+                              Profile ↗
+                            </a>
+                          )}
+                          <a
+                            href={`mailto:${inv.email}?subject=${encodeURIComponent(
+                              inv.track === 'lp'
+                                ? 'Milos Ventures Syndicate — Scott & Taylor Leese'
+                                : `Milos Ventures — ${inv.company || inv.name}`
+                            )}`}
+                            className="px-3.5 py-1.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium"
+                          >
+                            Reply ↗
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => deleteItem('investLeads', inv.id)}
+                            className="text-xs text-[#6b665e] hover:text-[#141413] px-2 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                      {inv.notes && (
+                        <p className="text-sm text-[#3d3a34] mt-3 leading-relaxed">
+                          {inv.notes}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
 
             {inquirySubTab === 'speaking' &&
               (store.speakingLeads.length === 0 ? (

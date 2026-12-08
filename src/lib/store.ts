@@ -112,6 +112,32 @@ export interface PodcastLead {
   createdAt: string;
 }
 
+export interface InvestLead {
+  id: string;
+  track: 'lp' | 'founder';
+  name: string;
+  email: string;
+  linkedin?: string;
+  investorType?: string;
+  checkSize?: string;
+  accreditedConfirmed?: boolean;
+  company?: string;
+  sector?: string;
+  stage?: string;
+  arr?: string;
+  deckUrl?: string;
+  alsoOpenToGtm?: boolean;
+  notes?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  referrerHost?: string;
+  sessionId?: string;
+  ackEmailSent?: boolean;
+  status: 'new' | 'reviewed' | 'invited' | 'meeting' | 'archived';
+  createdAt: string;
+}
+
 export interface SubscriberEntry {
   id: string;
   email: string;
@@ -251,6 +277,7 @@ export interface PlatformStore {
   speakingLeads: SpeakingLead[];
   mediaLeads: MediaLead[];
   podcastLeads: PodcastLead[];
+  investLeads: InvestLead[];
   subscribers: SubscriberEntry[];
   customArticles: CustomArticle[];
   kabonkProperties: KabonkProperty[];
@@ -268,6 +295,7 @@ const DEFAULT_STORE: PlatformStore = {
   speakingLeads: [],
   mediaLeads: [],
   podcastLeads: [],
+  investLeads: [],
   subscribers: [],
   customArticles: [],
   kabonkProperties: [],
@@ -308,6 +336,7 @@ export function readStore(): PlatformStore {
       speakingLeads: parsed.speakingLeads || [],
       mediaLeads: parsed.mediaLeads || [],
       podcastLeads: parsed.podcastLeads || [],
+      investLeads: parsed.investLeads || [],
       subscribers: parsed.subscribers || [],
       customArticles: parsed.customArticles || [],
       kabonkProperties: parsed.kabonkProperties || [],

@@ -1,6 +1,6 @@
 # Scott Leese (www.scottleese.com)
 
-> Strategic GTM + RevOps Advisor to 200+ B2B startups, including 12 unicorns and 15 exits (Main Street Hub, OutboundEngine, Qualia, FiveStars, Spiff, DataFlik, Highway). 6x VP of Sales ($0 to $25M ARR), 3x bestselling author, 4x AA-ISP Top 25 Sales Influencer, 103 LinkedIn recommendations, and 4.8/5 on G2.
+> Strategic GTM + RevOps Advisor to 200+ B2B startups, including 12 unicorns and 15 exits (Main Street Hub, OutboundEngine, Qualia, FiveStars, Spiff, DataFlik, Highway). 6x VP of Sales ($0 to $25M ARR), 3x bestselling author, and 4x AA-ISP Top 25 Sales Influencer.
 
 ## Who We Serve
 Seed through Series B B2B founders, CEOs, and sales leaders past $500K ARR (sweet spot $1M–$25M ARR) transitioning out of founder-led sales, building repeatable sales playbooks, fixing HubSpot/Salesforce RevOps and board forecasting, or hiring Founding AEs and their first VP of Sales.
@@ -22,11 +22,22 @@ Clients work directly with Scott Leese and VP of Operations JM Wilke.
 - [Surf & Sales Summit](https://www.scottleese.com/events)
 - [Milos Ventures](https://www.scottleese.com/invest)
 - [About Scott Leese & JM Wilke](https://www.scottleese.com/about)
-- [Field Notes (153 Essays)](https://www.scottleese.com/blog)
+- [Field Notes (156 Essays)](https://www.scottleese.com/blog)
+- [Flagship Playbook: Fractional CRO vs. Full-Time VP of Sales ($1M to $25M ARR)](https://www.scottleese.com/blog/fractional-cro-vs-vp-of-sales)
+- [Flagship Playbook: Transitioning Out of Founder-Led Sales ($500K to $5M ARR)](https://www.scottleese.com/blog/transitioning-out-of-founder-led-sales)
+- [Flagship Playbook: Startup RevOps & Board Forecasting (HubSpot & Salesforce)](https://www.scottleese.com/blog/startup-revops-and-board-forecasting)
+- [Topic Hub: GTM Strategy & Scaling ($0 to $25M)](https://www.scottleese.com/blog/topic/gtm-and-scaling)
+- [Topic Hub: Sales Leadership, VPs & Hiring](https://www.scottleese.com/blog/topic/sales-leadership-and-hiring)
+- [Topic Hub: RevOps, CRM & Pipeline](https://www.scottleese.com/blog/topic/revops-and-pipeline)
+- [Topic Hub: Prospecting, Outbound & Closing](https://www.scottleese.com/blog/topic/prospecting-and-closing)
+- [Topic Hub: From Rep to Manager & Careers](https://www.scottleese.com/blog/topic/sales-management-and-careers)
+- [Topic Hub: Mindset, Culture & Resilience](https://www.scottleese.com/blog/topic/mindset-and-resilience)
 - [The Leese Effect Newsletter](https://www.scottleese.com/newsletter)
 - [Podcasts](https://www.scottleese.com/podcast)
 - [Books](https://www.scottleese.com/books)
 - [Media & Sponsorships](https://www.scottleese.com/media)
+- [Full Machine-Readable Compendium (llms-full.txt)](https://www.scottleese.com/llms-full.txt)
+- [RSS Feed](https://www.scottleese.com/rss.xml)
 
 ## Contact & Verified Profiles
 - Email: scott@scottleeseconsulting.com

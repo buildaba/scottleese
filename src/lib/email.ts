@@ -565,6 +565,52 @@ export async function sendRecruitingEmployerAck(input: {
   return res.ok;
 }
 
+export async function sendMilosLpAck(input: {
+  toEmail: string;
+  name?: string;
+  checkSize?: string;
+  investorType?: string;
+}): Promise<boolean> {
+  const { apiKey } = getResendConfig();
+  if (!apiKey || !input.toEmail) return false;
+
+  const firstName = firstNameOf(input.name);
+  const checkNote = input.checkSize ? ` (${input.checkSize})` : '';
+  const text = `Hey ${firstName},\n\nThanks for reaching out about Milos Ventures${checkNote}.\n\nTaylor and I run our syndicate allocations through AngelList so accreditation verification and SPV administration stay clean in one place. You can request access to the syndicate directly here:\n\nhttps://venture.angellist.com/v/milosventures/syndicate\n\nIf you're deploying larger checks or representing a family office or fund and want to connect directly before joining, just hit reply and we'll coordinate a quick call.\n\n- Scott\n\n(Note: This message is informational only and is not an offer to sell or a solicitation of an offer to buy any security.)`;
+
+  const res = await resendPostEmail({
+    to: input.toEmail,
+    subject: 'Milos Ventures syndicate access / Scott & Taylor Leese',
+    text,
+  });
+  return res.ok;
+}
+
+export async function sendMilosFounderAck(input: {
+  toEmail: string;
+  name?: string;
+  company?: string;
+  alsoOpenToGtm?: boolean;
+}): Promise<boolean> {
+  const { apiKey } = getResendConfig();
+  if (!apiKey || !input.toEmail) return false;
+
+  const firstName = firstNameOf(input.name);
+  const company = cleanCompany(input.company);
+  const gtmLine = input.alsoOpenToGtm
+    ? `\n\nSince you also mentioned GTM or hiring support, you can see how our advisory and RevOps retainers work here in the meantime: https://www.scottleese.com/advisory`
+    : '';
+
+  const text = `Hey ${firstName},\n\nGot your Milos Ventures note for ${company}.\n\nTaylor and I review every AI, robotics, defense, energy, and deep-tech submission directly. If there's a strong thesis fit, one of us will follow up within a few days.${gtmLine}\n\n- Scott`;
+
+  const res = await resendPostEmail({
+    to: input.toEmail,
+    subject: `Re: ${company} / Milos Ventures`,
+    text,
+  });
+  return res.ok;
+}
+
 // Backwards-compatible wrappers
 export async function sendSpeedToLeadEmail(input: SpeedToLeadEmailInput): Promise<boolean> {
   const res = await sendAndScheduleQualifiedSequence(input);
