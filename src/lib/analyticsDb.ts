@@ -1113,7 +1113,12 @@ export function getPageEngagementDiagnostics(windowDays = 7): PageEngagementDiag
       interactions: interactionsByPath.get(p) || [],
     });
   }
-  pages.sort((a, b) => b.sessions - a.sessions);
+  pages.sort((a, b) => {
+    if (b.sessions !== a.sessions) return b.sessions - a.sessions;
+    const aClicks = a.interactions.reduce((sum, i) => sum + i.clicks, 0);
+    const bClicks = b.interactions.reduce((sum, i) => sum + i.clicks, 0);
+    return bClicks - aClicks;
+  });
 
   // 3. Funnel Step Drop-Off & Near-Misses for /diagnostic and /audit
   const diagLandedSessions = new Set<string>(
@@ -1304,7 +1309,7 @@ export function getPageEngagementDiagnostics(windowDays = 7): PageEngagementDiag
 
   return {
     windowDays: days,
-    pages,
+    pages: pages.slice(0, 30),
     diagnosticFunnel,
     auditFunnel,
     nearMisses: nearMisses.slice(0, 30),
@@ -1349,7 +1354,7 @@ export function getLeadActivityTimeline(
   const engRows = sessionId
     ? db
         .prepare(
-          `SELECT path, event_kind, event_name, target_id, dwell_sec, max_scroll_pct, meta_json, device_type, utm_source, created_at
+          `SELECT session_id, path, event_kind, event_name, target_id, dwell_sec, max_scroll_pct, meta_json, device_type, utm_source, created_at
            FROM site_page_engagement
            WHERE lead_ref_id = ? OR session_id = ?
            ORDER BY created_at DESC
@@ -1358,7 +1363,7 @@ export function getLeadActivityTimeline(
         .all(leadId, sessionId)
     : db
         .prepare(
-          `SELECT path, event_kind, event_name, target_id, dwell_sec, max_scroll_pct, meta_json, device_type, utm_source, created_at
+          `SELECT session_id, path, event_kind, event_name, target_id, dwell_sec, max_scroll_pct, meta_json, device_type, utm_source, created_at
            FROM site_page_engagement
            WHERE lead_ref_id = ?
            ORDER BY created_at DESC
@@ -1367,7 +1372,17 @@ export function getLeadActivityTimeline(
         .all(leadId);
 
   const events: LeadTimelineEvent[] = [];
-  let totalDwellSec = 0;
+  const bestSummaryByVisit = new Map<
+    string,
+    {
+      path: string;
+      dwell: number;
+      scroll: number;
+      deviceType: string | null;
+      source: string | null;
+      createdAt: string;
+    }
+  >();
 
   for (const r of pvRows) {
     const loc = [r.city, r.region].filter(Boolean).map(String).join(', ') || null;
@@ -1387,19 +1402,25 @@ export function getLeadActivityTimeline(
   for (const r of engRows) {
     const kind = String(r.event_kind);
     if (kind === 'summary') {
+      const visitKey = `${String(r.session_id)}:${String(r.path)}`;
       const dwell = Number(r.dwell_sec || 0);
-      totalDwellSec += dwell;
-      events.push({
-        type: 'engagement_summary',
-        path: String(r.path),
-        label: `Read ${String(r.path)} (${dwell}s, ${Number(r.max_scroll_pct || 0)}% scroll)`,
-        detail: null,
-        deviceType: (r.device_type as string | null) || null,
-        source: (r.utm_source as string | null) || null,
-        location: null,
-        orgName: null,
-        createdAt: String(r.created_at),
-      });
+      const scroll = Number(r.max_scroll_pct || 0);
+      const createdAt = String(r.created_at);
+      const existing = bestSummaryByVisit.get(visitKey);
+      if (!existing) {
+        bestSummaryByVisit.set(visitKey, {
+          path: String(r.path),
+          dwell,
+          scroll,
+          deviceType: (r.device_type as string | null) || null,
+          source: (r.utm_source as string | null) || null,
+          createdAt,
+        });
+      } else {
+        existing.dwell = Math.max(existing.dwell, dwell);
+        existing.scroll = Math.max(existing.scroll, scroll);
+        if (createdAt > existing.createdAt) existing.createdAt = createdAt;
+      }
     } else {
       const detailParts: string[] = [];
       if (r.target_id) detailParts.push(String(r.target_id));
@@ -1425,6 +1446,22 @@ export function getLeadActivityTimeline(
         createdAt: String(r.created_at),
       });
     }
+  }
+
+  let totalDwellSec = 0;
+  for (const visit of bestSummaryByVisit.values()) {
+    totalDwellSec += visit.dwell;
+    events.push({
+      type: 'engagement_summary',
+      path: visit.path,
+      label: `Read ${visit.path} (${visit.dwell}s, ${visit.scroll}% scroll)`,
+      detail: null,
+      deviceType: visit.deviceType,
+      source: visit.source,
+      location: null,
+      orgName: null,
+      createdAt: visit.createdAt,
+    });
   }
 
   events.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));

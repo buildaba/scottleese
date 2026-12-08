@@ -115,10 +115,11 @@ function classifyClickTarget(
 
   // Same-origin internal link
   const destPath = parsed.pathname.replace(/\/+$/, '') || '/';
+  const normalizedCurrent = currentPath.replace(/\/+$/, '') || '/';
   const destHash = parsed.hash || '';
 
   // Same-page hash jump to a conversion section
-  if (destPath === currentPath && destHash && CONVERSION_HASH_RE.test(destHash)) {
+  if (destPath === normalizedCurrent && destHash && CONVERSION_HASH_RE.test(destHash)) {
     const targetId = sanitizeSymbolic(`jump:${destHash.slice(1)}`);
     if (!targetId) return null;
     return { eventName: 'cta_click', targetId, sectionId };

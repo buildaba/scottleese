@@ -4,6 +4,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["node:sqlite"],
   async redirects() {
     return [
+      // Eliminate browser /favicon.ico 404s by redirecting to App Router icon.png
+      {
+        source: "/favicon.ico",
+        destination: "/icon.png",
+        permanent: true,
+      },
       // Old Linktree users hitting the lander redirect
       {
         source: "/lander",

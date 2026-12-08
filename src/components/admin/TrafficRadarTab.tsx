@@ -43,13 +43,73 @@ const DESTINATION_OPTIONS = [
 ];
 
 const SECTION_LABELS: Record<string, string> = {
+  // Audit & Advisory
   hero: 'Hero & Value Proposition',
-  who_you_work_with: 'Who You Work With (Scott + RevOps)',
+  who_you_work_with: 'Who You Work With (Scott + JM)',
   client_proof_videos: 'Client Video Proof & $317M Receipt',
   scope_and_pricing: '30/60/90 Scope & Pricing Anchor',
   booking_form: '2-Step Briefing Form / Calendar',
+  advisory_who_we_help: 'Founders vs Revenue Leaders & 5 Pillars',
   pricing_tiers: 'Advisory & RevOps Pricing Tiers',
+  advisory_client_proof: 'Client Videos & Written Testimonials',
+  advisory_faq: 'Advisory FAQ',
   advisory_contact_form: 'Advisory Get Started Form',
+  // Homepage
+  home_hero: 'Home Hero & Positioning',
+  home_outcomes: 'Selected Client Outcomes Strip',
+  home_services: 'What I Do (Service Index)',
+  home_endorsements: 'Founder & Operator Quotes',
+  home_newsletter: 'The Leese Effect Capture Card',
+  home_closing_cta: 'Closing Work With Me CTA',
+  // Case Studies
+  case_studies_hero: 'Case Studies Hero',
+  case_studies_grid: 'Case Study Cards Grid',
+  case_studies_endorsements: 'Executive Endorsements Ledger',
+  case_studies_cta: 'Case Studies Bottom CTA',
+  case_study_hero: 'Case Study Header & Metric',
+  case_study_video: 'Client Video Testimonial',
+  case_study_quote: 'Featured Executive Quote',
+  case_study_breakdown: 'Before / Built / Verified Result',
+  case_study_takeaway: 'Operator Takeaway',
+  case_study_cta: 'Case Study Conversion CTA',
+  // Talent / Recruiting
+  talent_hero: 'Recruiting Hero & Network Reach',
+  talent_portal: 'Employer / Candidate Two-Door Portal',
+  talent_process: '3-Step Matchmaking Process',
+  // Speaking
+  speaking_hero: 'Speaking Hero & Reach Strip',
+  speaking_stages: 'Past Stages & Proof',
+  speaking_topics: 'Signature Keynote Topics',
+  speaking_portfolio: 'Interactive 12-Slide Speaker Deck',
+  speaking_booking_form: 'Speaking Booking Inquiry Form',
+  // Blog Articles
+  article_header: 'Article Title & Quick Action Bar',
+  article_body: 'Essay Body Copy',
+  article_faq: 'Article FAQ Block',
+  article_cta: 'Contextual Conversion Module',
+  article_related: 'Related Essays Grid',
+  article_newsletter: 'Article Bottom Newsletter CTA',
+  // Events, Media, About
+  events_hero: 'Surf & Sales Hero',
+  events_tickets: 'Costa Rica Ticket Packages',
+  events_sponsorships: 'Summit Sponsorship Tiers',
+  events_curriculum: 'Curriculum & Co-Hosts',
+  media_hero: 'Media Kit Hero & PDF Download',
+  media_audience: '406.5K+ Audience Breakdown',
+  media_packages: '2026 Sponsorship Rate Card',
+  media_contact_form: 'Brand Partnership Inquiry Form',
+  about_hero: 'About Hero & Citations',
+  about_scott_story: 'Scott Leese Story & Framework',
+  about_jm_story: 'JM Wilke Story',
+  about_ventures: 'Core Ventures Ledger',
+  about_cta: 'About Closing CTA',
+  // Private Partner Brief (/brief)
+  brief_hero: 'Brief Overview & 4-Metric Strip',
+  brief_built: '01 · What We Built (6 Systems)',
+  brief_funnel: '02 · How It Works & Fit Filter',
+  brief_ads: '03 · Paid Ads Plan, Creatives & Clips',
+  brief_signoff: '04 · 5-Minute Brand Sign-Off',
+  brief_scope: '05 · Done & Ongoing Scope',
 };
 
 function formatRelative(iso: string): string {
@@ -514,7 +574,7 @@ export default function TrafficRadarTab({
           { id: 'leads', label: `Returning Leads (${summary?.returningLeads.length || 0})` },
           {
             id: 'engagement',
-            label: `Funnel Drop-Off (${engagement?.nearMisses.length || 0} near-misses)`,
+            label: `Page Engagement & Funnel (${engagement?.pages.length || 0} pages)`,
           },
           { id: 'links', label: 'Signed Outbound Links (?vt=)' },
         ].map((t) => (
@@ -938,38 +998,94 @@ export default function TrafficRadarTab({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#141413]/[0.08] mb-5">
               <div>
                 <h3 className="text-xl font-serif text-[#141413]">
-                  Page Engagement &amp; Section Attention
+                  Site-Wide Page Engagement &amp; Section Attention
                 </h3>
                 <p className="text-xs text-[#6b665e]">
-                  Active visible dwell time, scroll depth, section reading seconds, and CTA clicks.
+                  Active visible dwell time, scroll depth, section reading seconds, and CTA/outbound clicks across every page. Click any row to inspect.
                 </p>
               </div>
               {engagement.pages.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
+                <select
+                  aria-label="Inspect page engagement"
+                  value={activeEngPage?.path || ''}
+                  onChange={(e) => setSelectedEngPath(e.target.value)}
+                  className="bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3 py-1.5 text-xs font-mono text-[#141413]"
+                >
                   {engagement.pages.map((p) => (
-                    <button
-                      key={p.path}
-                      type="button"
-                      onClick={() => setSelectedEngPath(p.path)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer ${
-                        activeEngPage?.path === p.path
-                          ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
-                          : 'bg-[#faf9f5] text-[#3d3a34] border-[#141413]/14'
-                      }`}
-                    >
-                      {p.path} ({p.sessions})
-                    </button>
+                    <option key={p.path} value={p.path}>
+                      {p.path} ({p.sessions}s)
+                    </option>
                   ))}
-                </div>
+                </select>
               )}
             </div>
 
             {!activeEngPage ? (
               <p className="text-xs text-[#6b665e]">
-                No behavioral engagement summaries recorded yet. Visit <code className="font-mono">/advisory</code> or <code className="font-mono">/audit</code> to see dwell time and section attention here.
+                No behavioral engagement summaries recorded yet in this window. Visit any public page on scottleese.com to see active dwell time, scroll depth, section attention, and CTA clicks here.
               </p>
             ) : (
               <div className="space-y-6">
+                {engagement.pages.length > 1 && (
+                  <div className="overflow-x-auto rounded-lg border border-[#141413]/[0.08]">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="bg-[#faf9f5] border-b border-[#141413]/[0.08] text-[#6b665e]">
+                          <th className="py-2 px-3 font-medium">Page</th>
+                          <th className="py-2 px-3 font-medium text-right">Sessions</th>
+                          <th className="py-2 px-3 font-medium text-right">Med. Dwell</th>
+                          <th className="py-2 px-3 font-medium text-right">Med. Scroll</th>
+                          <th className="py-2 px-3 font-medium text-right">Engaged</th>
+                          <th className="py-2 px-3 font-medium text-right">Clicks</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#141413]/[0.06]">
+                        {engagement.pages.map((p) => {
+                          const totalClicks = p.interactions.reduce((sum, i) => sum + i.clicks, 0);
+                          const isSelected = activeEngPage.path === p.path;
+                          return (
+                            <tr
+                              key={p.path}
+                              onClick={() => setSelectedEngPath(p.path)}
+                              className={`cursor-pointer transition-colors ${
+                                isSelected ? 'bg-[#141413] text-[#faf9f5]' : 'hover:bg-[#faf9f5]'
+                              }`}
+                            >
+                              <td className="py-2 px-3 font-mono text-[11px] truncate max-w-[240px]">
+                                {p.path}
+                              </td>
+                              <td className="py-2 px-3 font-mono text-[11px] text-right">
+                                {p.sessions}
+                              </td>
+                              <td className="py-2 px-3 font-mono text-[11px] text-right">
+                                {formatDuration(p.medianDwellSec)}
+                              </td>
+                              <td className="py-2 px-3 font-mono text-[11px] text-right">
+                                {p.medianScrollPct}%
+                              </td>
+                              <td className="py-2 px-3 font-mono text-[11px] text-right">
+                                {p.engagedSessionsPct}%
+                              </td>
+                              <td className="py-2 px-3 font-mono text-[11px] text-right">
+                                {totalClicks}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-mono font-medium text-[#141413]">
+                    Inspecting: {activeEngPage.path}
+                  </span>
+                  <span className="text-[#6b665e]">
+                    {activeEngPage.uniqueVisitors} unique visitor(s)
+                  </span>
+                </div>
+
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   <div className="rounded-lg p-4 bg-[#faf9f5] border border-[#141413]/[0.08]">
                     <div className="text-xs text-[#6b665e]">Median Active Dwell</div>
