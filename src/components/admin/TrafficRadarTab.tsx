@@ -191,6 +191,7 @@ export default function TrafficRadarTab({
   });
   const [purgingSelf, setPurgingSelf] = useState(false);
   const [purgeNotice, setPurgeNotice] = useState<string | null>(null);
+  const [showTrackingControls, setShowTrackingControls] = useState(false);
 
   // Lead Timeline Drawer State (manual selection overrides initialInspectLeadId)
   const [manualDrawerLeadId, setManualDrawerLeadId] = useState<string | null>(null);
@@ -529,158 +530,169 @@ export default function TrafficRadarTab({
         </div>
       </div>
 
-      {/* Readiness & Config Status Strip */}
+      {/* Compact Executive Status Bar + Collapsible Tracking Controls */}
       {cfg && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span
-              className={`px-2.5 py-1 rounded-md border ${
-                cfg.sqliteActive
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-amber-50 border-amber-300 text-amber-900'
-              }`}
-            >
-              SQLite Store: {cfg.sqliteActive ? 'Active (/data)' : 'Unavailable'}
-            </span>
-            <span
-              className={`px-2.5 py-1 rounded-md border ${
-                cfg.ipinfoConfigured || cfg.rdapFallbackActive
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-[#f0eee6] border-[#141413]/10 text-[#3d3a34]'
-              }`}
-            >
-              Company IP Radar:{' '}
-              {cfg.ipinfoConfigured ? 'IPinfo + RDAP Live' : 'Free RDAP Active'}
-            </span>
-            <span
-              className={`px-2.5 py-1 rounded-md border ${
-                cfg.webhookConfigured
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-[#f0eee6] border-[#141413]/10 text-[#3d3a34]'
-              }`}
-            >
-              Slack Radar Pings: {cfg.webhookConfigured ? 'Live' : 'Off'}
-            </span>
-            <span
-              className={`px-2.5 py-1 rounded-md border ${
-                cfg.clarityConfigured
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-[#f0eee6] border-[#141413]/10 text-[#6b665e]'
-              }`}
-            >
-              Clarity Replay: {cfg.clarityConfigured ? 'Live' : 'Off'}
-            </span>
-            <span
-              className={`px-2.5 py-1 rounded-md border ${
-                cfg.rb2bConfigured || cfg.warmlyConfigured
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                  : 'bg-[#f0eee6] border-[#141413]/10 text-[#6b665e]'
-              }`}
-            >
-              Visitor ID Pixel:{' '}
-              {cfg.rb2bConfigured && cfg.warmlyConfigured
-                ? 'RB2B + Warmly Live'
-                : cfg.rb2bConfigured
-                  ? 'RB2B Live'
-                  : cfg.warmlyConfigured
-                    ? 'Warmly Live'
-                    : 'Off'}
-            </span>
-            {summary && summary.filteredBotHits > 0 && (
-              <span className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/10 text-[#6b665e]">
-                {summary.filteredBotHits.toLocaleString()} bots &amp; ad crawlers filtered
-              </span>
-            )}
-          </div>
-
-          {/* Internal Team Self-Exclusion & Past Visit Purge */}
-          <div className="rounded-xl p-4 border border-[#141413]/[0.09] bg-[#f0eee6] text-xs text-[#3d3a34] space-y-2.5">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+        <div className="rounded-xl border border-[#141413]/[0.09] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
+          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[#3d3a34]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#141413]">
                 <span
-                  className={`px-2 py-0.5 rounded font-medium border ${
-                    selfExcluded
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                      : 'bg-amber-50 border-amber-300 text-amber-900'
+                  className={`w-2 h-2 rounded-full ${
+                    !cfg.sqliteActive
+                      ? 'bg-amber-500'
+                      : selfExcluded
+                        ? 'bg-emerald-600'
+                        : 'bg-amber-500'
                   }`}
-                >
-                  {selfExcluded ? 'Your Browser: Excluded ✓' : 'Test Mode: Counting Your Visits'}
+                />
+                {!cfg.sqliteActive
+                  ? 'Storage unavailable'
+                  : selfExcluded
+                    ? 'Tracking live'
+                    : 'Test mode on (counting your visits)'}
+              </span>
+              <span className="text-[#141413]/20">&middot;</span>
+              {selfExcluded ? (
+                <span className="text-emerald-900">
+                  {cfg.currentIpExcluded
+                    ? 'Your visits are excluded'
+                    : 'This browser is excluded'}
                 </span>
-                {cfg.currentIpExcluded ? (
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium">
-                    Current Network IP: Excluded ({cfg.excludedNetworksCount || 1})
-                  </span>
-                ) : (
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleToggleSelfExclude}
+                  className="underline font-medium text-[#141413] cursor-pointer"
+                >
+                  Stop counting me
+                </button>
+              )}
+              {summary && summary.filteredBotHits > 0 && (
+                <>
+                  <span className="text-[#141413]/20">&middot;</span>
                   <span className="text-[#6b665e]">
-                    Admin sessions are excluded automatically. Click right to also exclude Incognito/Wi-Fi devices &amp; wipe your past test visits.
+                    {summary.filteredBotHits.toLocaleString()} bots blocked
                   </span>
-                )}
-              </div>
+                </>
+              )}
+            </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
+              {selfExcluded && !cfg.currentIpExcluded && (
                 <button
                   type="button"
                   disabled={purgingSelf}
                   onClick={handleExcludeAndPurgeSelf}
-                  className="px-3 py-1.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1 rounded-md bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer disabled:opacity-50"
                 >
-                  {purgingSelf ? 'Purging...' : 'Exclude My Network & Purge Past Visits'}
+                  {purgingSelf ? 'Updating...' : 'Also exclude my Wi-Fi'}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleToggleSelfExclude}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413] text-[#141413] text-xs font-medium cursor-pointer"
-                >
-                  {selfExcluded ? 'Test Mode (Count Me)' : 'Exclude This Browser'}
-                </button>
-                {(summary?.topSources || []).some(
-                  (s) =>
-                    s.source === 'meta' ||
-                    (s.medium === 'paid' && ['meta', 'facebook', 'fb', 'instagram', 'ig'].includes(s.source))
-                ) && (
-                  <button
-                    type="button"
-                    disabled={purgingSelf}
-                    onClick={handlePurgePrelaunchMeta}
-                    className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:border-amber-500 text-amber-900 text-xs font-medium cursor-pointer disabled:opacity-50"
-                  >
-                    Clear Pre-Launch Meta Bot Rows
-                  </button>
-                )}
-                {(cfg.excludedNetworksCount || 0) > 0 && (
-                  <button
-                    type="button"
-                    disabled={purgingSelf}
-                    onClick={handleClearExcludedNetworks}
-                    className="px-2.5 py-1.5 rounded-lg text-[11px] text-[#6b665e] hover:text-[#141413] underline cursor-pointer"
-                  >
-                    Reset IPs
-                  </button>
-                )}
-              </div>
-            </div>
-            {purgeNotice && (
-              <div className="text-[11px] font-medium text-emerald-900 bg-white/80 border border-emerald-200 rounded-lg px-3 py-2">
-                {purgeNotice}
-              </div>
-            )}
-          </div>
-
-          {(!cfg.ipinfoConfigured || !cfg.webhookConfigured) && onJumpToSettings && (
-            <div className="rounded-xl p-4 border border-[#141413]/[0.09] bg-white text-xs text-[#3d3a34] flex flex-wrap items-center justify-between gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-              <span>
-                {!cfg.ipinfoConfigured &&
-                  'Free RDAP company lookup is active — add an optional free IPinfo token (50K/mo) for city/state geo, or paste a Warmly / RB2B ID in Funnel Settings. '}
-                {!cfg.webhookConfigured &&
-                  'Add a Slack webhook URL to get instant pings when returning leads or target companies hit BOFU pages.'}
-              </span>
+              )}
               <button
                 type="button"
-                onClick={onJumpToSettings}
-                className="px-3.5 py-1.5 rounded-lg bg-[#141413] text-[#faf9f5] text-xs font-medium cursor-pointer"
+                onClick={() => setShowTrackingControls((v) => !v)}
+                className="px-2.5 py-1 rounded-md border border-[#141413]/14 hover:border-[#141413] bg-[#faf9f5] text-xs font-medium text-[#3d3a34] cursor-pointer"
               >
-                Open Funnel Settings →
+                {showTrackingControls ? 'Hide controls ▴' : 'Controls ▾'}
               </button>
+            </div>
+          </div>
+
+          {purgeNotice && (
+            <div className="px-4 py-2.5 border-t border-[#141413]/[0.07] bg-emerald-50/70 text-[11px] font-medium text-emerald-900">
+              {purgeNotice}
+            </div>
+          )}
+
+          {showTrackingControls && (
+            <div className="px-4 py-3.5 border-t border-[#141413]/[0.08] bg-[#faf9f5] space-y-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={purgingSelf}
+                    onClick={handleExcludeAndPurgeSelf}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-[#141413]/16 hover:border-[#141413] text-[#141413] font-medium cursor-pointer disabled:opacity-50"
+                  >
+                    {purgingSelf ? 'Clearing...' : 'Clear My Past Visits & Exclude Current IP'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleToggleSelfExclude}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-[#141413]/16 hover:border-[#141413] text-[#3d3a34] cursor-pointer"
+                  >
+                    {selfExcluded ? 'Enable Test Mode (Count Me)' : 'Exclude This Browser'}
+                  </button>
+                  {(summary?.topSources || []).some(
+                    (s) =>
+                      s.source === 'meta' ||
+                      (s.medium === 'paid' &&
+                        ['meta', 'facebook', 'fb', 'instagram', 'ig'].includes(s.source))
+                  ) && (
+                    <button
+                      type="button"
+                      disabled={purgingSelf}
+                      onClick={handlePurgePrelaunchMeta}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:border-amber-500 text-amber-900 font-medium cursor-pointer disabled:opacity-50"
+                    >
+                      Clear Pre-Launch Meta Rows
+                    </button>
+                  )}
+                  {(cfg.excludedNetworksCount || 0) > 0 && (
+                    <button
+                      type="button"
+                      disabled={purgingSelf}
+                      onClick={handleClearExcludedNetworks}
+                      className="px-2 py-1.5 text-[11px] text-[#6b665e] hover:text-[#141413] underline cursor-pointer"
+                    >
+                      Reset excluded IPs ({cfg.excludedNetworksCount})
+                    </button>
+                  )}
+                </div>
+
+                {onJumpToSettings && (
+                  <button
+                    type="button"
+                    onClick={onJumpToSettings}
+                    className="px-3 py-1.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] font-medium cursor-pointer shrink-0"
+                  >
+                    Funnel Settings &rarr;
+                  </button>
+                )}
+              </div>
+
+              <div className="pt-2.5 border-t border-[#141413]/[0.07] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#6b665e]">
+                <span>
+                  Company Lookup:{' '}
+                  <strong className="text-[#141413]">
+                    {cfg.ipinfoConfigured ? 'IPinfo + RDAP' : 'Built-in RDAP'}
+                  </strong>
+                </span>
+                <span>
+                  Slack Alerts:{' '}
+                  <strong className="text-[#141413]">
+                    {cfg.webhookConfigured ? 'On' : 'Optional'}
+                  </strong>
+                </span>
+                <span>
+                  Clarity:{' '}
+                  <strong className="text-[#141413]">
+                    {cfg.clarityConfigured ? 'On' : 'Optional'}
+                  </strong>
+                </span>
+                <span>
+                  RB2B / Warmly:{' '}
+                  <strong className="text-[#141413]">
+                    {cfg.rb2bConfigured && cfg.warmlyConfigured
+                      ? 'Both On'
+                      : cfg.rb2bConfigured
+                        ? 'RB2B On'
+                        : cfg.warmlyConfigured
+                          ? 'Warmly On'
+                          : 'Optional'}
+                  </strong>
+                </span>
+              </div>
             </div>
           )}
         </div>
