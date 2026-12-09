@@ -4,6 +4,7 @@ import {
   getTrafficIntelligenceSummary,
   isSqliteAnalyticsActive,
   purgeInternalVisitorData,
+  purgePreLaunchMetaRows,
 } from '@/lib/analyticsDb';
 import {
   buildRecentVisitorHashesForIp,
@@ -111,13 +112,31 @@ export async function POST(request: NextRequest) {
       const visitorHashes = ip ? buildRecentVisitorHashesForIp(ip, userAgent, 90) : [];
       const purged = purgeInternalVisitorData({ ipHash, visitorHashes, sessionId });
 
-      return NextResponse.json({
+      const res = NextResponse.json({
         ok: true,
         deletedPageviews: purged.deletedPageviews,
         deletedEngagement: purged.deletedEngagement,
         excludedNetworksCount: nextExcluded.length,
         currentIpExcluded: Boolean(ipHash),
       });
+      // Clear any stale test UTM attribution cookies on this internal browser
+      for (const name of ['slc_attr_first', 'slc_attr_last', 'slc_fbc']) {
+        res.cookies.set(name, '', { path: '/', maxAge: 0 });
+      }
+      return res;
+    }
+
+    if (action === 'purge_prelaunch_meta') {
+      const purged = purgePreLaunchMetaRows();
+      const res = NextResponse.json({
+        ok: true,
+        deletedPageviews: purged.deletedPageviews,
+        deletedEngagement: purged.deletedEngagement,
+      });
+      for (const name of ['slc_attr_first', 'slc_attr_last', 'slc_fbc']) {
+        res.cookies.set(name, '', { path: '/', maxAge: 0 });
+      }
+      return res;
     }
 
     if (action === 'clear_excluded_ips') {

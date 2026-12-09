@@ -630,6 +630,38 @@ export function purgeInternalVisitorData(opts: {
  * to a newly created lead/subscriber ID so the Admin Lead Timeline shows every page
  * the visitor read BEFORE filling out the form.
  */
+export function purgePreLaunchMetaRows(): {
+  deletedPageviews: number;
+  deletedEngagement: number;
+} {
+  const db = getDb();
+  if (!db) return { deletedPageviews: 0, deletedEngagement: 0 };
+  try {
+    const pvRes = db
+      .prepare(
+        `DELETE FROM site_pageviews
+         WHERE LOWER(TRIM(COALESCE(utm_source, ''))) = 'meta'
+            OR (
+              LOWER(TRIM(COALESCE(utm_source, ''))) IN ('meta', 'facebook', 'fb', 'ig', 'instagram')
+              AND LOWER(TRIM(COALESCE(utm_medium, ''))) IN ('paid', 'paid_social', 'cpc', 'ppc', 'ads')
+            )`
+      )
+      .run() as { changes?: number | bigint } | undefined;
+    const engRes = db
+      .prepare(
+        `DELETE FROM site_page_engagement
+         WHERE LOWER(TRIM(COALESCE(utm_source, ''))) = 'meta'`
+      )
+      .run() as { changes?: number | bigint } | undefined;
+    return {
+      deletedPageviews: Number(pvRes?.changes || 0),
+      deletedEngagement: Number(engRes?.changes || 0),
+    };
+  } catch {
+    return { deletedPageviews: 0, deletedEngagement: 0 };
+  }
+}
+
 export function attachSessionToLead(sessionId: string | null | undefined, leadId: string): void {
   if (!sessionId || typeof sessionId !== 'string' || sessionId.trim().length < 6) return;
   const db = getDb();
@@ -776,7 +808,7 @@ export function getTrafficIntelligenceSummary(windowDays = 7): TrafficIntelligen
          COALESCE(
            NULLIF(LOWER(TRIM(utm_medium)), ''),
            NULLIF(LOWER(TRIM(referrer_medium)), ''),
-           CASE WHEN click_id_type IS NOT NULL THEN 'paid' WHEN referrer_host IS NOT NULL THEN 'referral' ELSE 'direct' END
+           CASE WHEN click_id_type = 'gclid' THEN 'paid' WHEN referrer_host IS NOT NULL THEN 'referral' WHEN click_id_type = 'fbclid' THEN 'social' ELSE 'direct' END
          ) AS med,
          COUNT(*) AS pv,
          COUNT(DISTINCT visitor_hash) AS uv
@@ -979,7 +1011,13 @@ export function getTrafficIntelligenceSummary(windowDays = 7): TrafficIntelligen
     const medium =
       (r.utm_medium as string | null) ||
       (r.referrer_medium as string | null) ||
-      (r.click_id_type ? 'paid' : r.referrer_host ? 'referral' : 'direct');
+      (r.click_id_type === 'gclid'
+        ? 'paid'
+        : r.referrer_host
+          ? 'referral'
+          : r.click_id_type === 'fbclid'
+            ? 'social'
+            : 'direct');
 
     return {
       id: Number(r.id),

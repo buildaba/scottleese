@@ -152,9 +152,10 @@ function attachServerAttributionCookies(request: NextRequest, response: NextResp
     params.get('utm_source')?.trim() ||
     externalRef?.source ||
     (fbclid ? 'facebook' : gclid ? 'google' : undefined);
+  // Only classify as paid when explicit utm_medium or gclid is present; Meta adds fbclid to organic IG/FB links too
   const resolvedMedium =
     params.get('utm_medium')?.trim() ||
-    (fbclid || gclid ? 'paid' : externalRef?.medium);
+    (gclid ? 'paid' : externalRef?.medium || (fbclid ? 'social' : undefined));
   const resolvedCampaign =
     params.get('utm_campaign')?.trim() ||
     (externalRef ? `${externalRef.medium}_referral` : undefined);
@@ -234,5 +235,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: [
+    '/((?!_next/static|_next/image|favicon\\.ico|favicon-[0-9]+\\.png|icon\\.png|apple-touch-icon\\.png|robots\\.txt|sitemap\\.xml).*)',
+  ],
 };

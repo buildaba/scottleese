@@ -83,6 +83,8 @@ const GENERIC_RDAP_NETNAME_RE =
 // Always-automated ad-review & hyperscaler crawler ASNs (dropped even with UTMs/fbclid)
 const ALWAYS_AUTOMATED_CRAWLER_ASNS = new Set([
   'AS32934', // Meta Platforms / Facebook ad-review & link crawlers
+  'AS63293', // Meta Platforms / Facebook edge & Ireland crawlers
+  'AS54115', // Facebook / Meta infrastructure
   'AS16509', // Amazon AWS
   'AS14618', // Amazon AWS
   'AS15169', // Google LLC / Cloud
@@ -91,7 +93,7 @@ const ALWAYS_AUTOMATED_CRAWLER_ASNS = new Set([
 ]);
 
 const ALWAYS_AUTOMATED_CRAWLER_ORG_RE =
-  /\b(meta platforms|facebook|amazon\.com|amazon data services|amazon technologies|google cloud|microsoft corporation|microsoft azure)\b/i;
+  /\b(meta platforms|facebook|instagram|amazon\.com|amazon data services|amazon technologies|google cloud|microsoft corporation|microsoft azure)\b/i;
 
 const AUTOMATED_DATACENTER_ASNS = new Set([
   'AS14061', // DigitalOcean

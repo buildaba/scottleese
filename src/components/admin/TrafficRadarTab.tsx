@@ -404,14 +404,51 @@ export default function TrafficRadarTab({
         setPurgeNotice(json.error || 'Could not purge past visits.');
         return;
       }
+      try {
+        sessionStorage.removeItem('slc_fp_utm');
+      } catch {
+        // ignore storage errors
+      }
       const pv = Number(json.deletedPageviews || 0);
       const eng = Number(json.deletedEngagement || 0);
       setPurgeNotice(
-        `Done — purged ${pv} past pageview(s) and ${eng} engagement event(s) from this browser/network, and added your current IP to the permanent server-side exclusion list (covers Incognito & Wi-Fi devices too).`
+        `Done — purged ${pv} past pageview(s) and ${eng} engagement event(s) from this browser/network, cleared stale test UTM cookies, and added your current IP to the permanent server-side exclusion list.`
       );
       await loadTraffic(days);
     } catch {
       setPurgeNotice('Network error while purging visits.');
+    } finally {
+      setPurgingSelf(false);
+    }
+  };
+
+  const handlePurgePrelaunchMeta = async () => {
+    setPurgingSelf(true);
+    setPurgeNotice(null);
+    try {
+      const res = await fetch('/api/admin/traffic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'purge_prelaunch_meta' }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setPurgeNotice(json.error || 'Could not clear pre-launch Meta rows.');
+        return;
+      }
+      try {
+        sessionStorage.removeItem('slc_fp_utm');
+      } catch {
+        // ignore storage errors
+      }
+      const pv = Number(json.deletedPageviews || 0);
+      const eng = Number(json.deletedEngagement || 0);
+      setPurgeNotice(
+        `Cleared ${pv} pre-launch Meta bot/test pageview(s) and ${eng} engagement event(s).`
+      );
+      await loadTraffic(days);
+    } catch {
+      setPurgeNotice('Network error clearing pre-launch Meta rows.');
     } finally {
       setPurgingSelf(false);
     }
@@ -596,6 +633,20 @@ export default function TrafficRadarTab({
                 >
                   {selfExcluded ? 'Test Mode (Count Me)' : 'Exclude This Browser'}
                 </button>
+                {(summary?.topSources || []).some(
+                  (s) =>
+                    s.source === 'meta' ||
+                    (s.medium === 'paid' && ['meta', 'facebook', 'fb', 'instagram', 'ig'].includes(s.source))
+                ) && (
+                  <button
+                    type="button"
+                    disabled={purgingSelf}
+                    onClick={handlePurgePrelaunchMeta}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:border-amber-500 text-amber-900 text-xs font-medium cursor-pointer disabled:opacity-50"
+                  >
+                    Clear Pre-Launch Meta Bot Rows
+                  </button>
+                )}
                 {(cfg.excludedNetworksCount || 0) > 0 && (
                   <button
                     type="button"
@@ -837,7 +888,10 @@ export default function TrafficRadarTab({
                             className={`px-2 py-0.5 rounded border text-[11px] ${
                               v.medium === 'llm'
                                 ? 'bg-indigo-50 border-indigo-200 text-indigo-900'
-                                : v.medium === 'paid'
+                                : v.medium === 'paid' ||
+                                    v.medium === 'paid_social' ||
+                                    v.medium === 'cpc' ||
+                                    v.medium === 'ppc'
                                 ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                                 : 'bg-[#f0eee6] border-[#141413]/10 text-[#3d3a34]'
                             }`}

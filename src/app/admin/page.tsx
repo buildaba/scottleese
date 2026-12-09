@@ -617,7 +617,7 @@ export default function AdminDashboardPage() {
               Refresh ↻
             </button>
             <Link
-              href="/audit?utm_source=meta"
+              href="/audit"
               className="px-3.5 py-2 rounded-lg border border-[#141413]/15 hover:border-[#141413]/40 bg-white text-xs font-medium text-[#141413] transition-colors"
             >
               Open /audit ↗
