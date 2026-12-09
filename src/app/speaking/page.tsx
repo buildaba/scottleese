@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { getOrCreateSessionId } from "@/lib/firstPartyAnalytics";
+import { useLiveSocialReach } from "@/hooks/useLiveSocialReach";
 
 const PORTFOLIO_CHAPTERS = [
   { slide: 1, label: "Cover" },
@@ -55,6 +56,7 @@ const KEYNOTE_TOPICS = [
 ];
 
 export default function SpeakingPage() {
+  const social = useLiveSocialReach();
   const [activeSlide, setActiveSlide] = useState<number>(1);
   const [formData, setFormData] = useState({
     name: "",
@@ -155,7 +157,7 @@ export default function SpeakingPage() {
             <div className="text-xs text-[#6b665e] mt-1">Bestselling books</div>
           </div>
           <div>
-            <div className="text-3xl md:text-4xl font-serif text-[#141413]">406.5K+</div>
+            <div className="text-3xl md:text-4xl font-serif text-[#141413]">{social.totalPlus}</div>
             <div className="text-xs text-[#6b665e] mt-1">Social reach</div>
           </div>
         </div>

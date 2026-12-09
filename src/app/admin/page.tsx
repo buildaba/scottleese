@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { PlatformStore, AuditLead, AdvisoryLead } from '@/lib/store';
 import TrafficRadarTab from '@/components/admin/TrafficRadarTab';
+import SocialTrackerTab from '@/components/admin/SocialTrackerTab';
 
-type AdminTab = 'pipeline' | 'recruiting' | 'inquiries' | 'traffic' | 'settings';
+type AdminTab = 'pipeline' | 'recruiting' | 'inquiries' | 'traffic' | 'social' | 'settings';
 type PipelineFilter = 'all' | 'action_needed' | 'booked' | 'showed' | 'closed' | 'filtered';
 type InquiryFilter = 'invest' | 'speaking' | 'media' | 'podcast' | 'subscribers';
 
@@ -631,6 +632,7 @@ export default function AdminDashboardPage() {
             { id: 'recruiting', label: `Recruiting (${recruitingCount})` },
             { id: 'inquiries', label: `Inquiries & List (${inquiriesCount})` },
             { id: 'traffic', label: 'Traffic Radar' },
+            { id: 'social', label: 'Social Reach' },
             {
               id: 'settings',
               label: setupWarnings.length > 0 ? `Funnel Settings (${setupWarnings.length})` : 'Funnel Settings',
@@ -1924,6 +1926,11 @@ export default function AdminDashboardPage() {
             onJumpToSettings={() => setActiveTab('settings')}
           />
         )}
+
+        {/* ============================================================ */}
+        {/* TAB 5: LIVE SOCIAL REACH & VIDEO TRACKER                     */}
+        {/* ============================================================ */}
+        {activeTab === 'social' && <SocialTrackerTab />}
 
         {/* ============================================================ */}
         {/* TAB 5: FUNNEL SETTINGS & SYSTEM HEALTH                       */}

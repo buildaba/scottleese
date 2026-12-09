@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import type { SocialTrackerState } from '@/lib/socialFormat';
 
 export interface AdvisoryLead {
   id: string;
@@ -285,6 +286,7 @@ export interface PlatformStore {
   auditLeads: AuditLead[];
   outboundProspects?: OutboundProspect[];
   funnelSettings?: FunnelSettings;
+  socialTracker?: SocialTrackerState;
   processedWebhookIds?: string[];
 }
 
@@ -352,6 +354,7 @@ export function readStore(): PlatformStore {
         ipinfoToken: parsed.funnelSettings?.ipinfoToken || '',
         monthlyAdSpend: Number(parsed.funnelSettings?.monthlyAdSpend || 0),
       },
+      socialTracker: parsed.socialTracker,
       processedWebhookIds: parsed.processedWebhookIds || [],
     };
   } catch {

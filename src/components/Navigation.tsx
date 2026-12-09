@@ -3,9 +3,11 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useLiveSocialReach } from '@/hooks/useLiveSocialReach';
 
 export default function Navigation() {
   const pathname = usePathname();
+  const social = useLiveSocialReach();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
@@ -36,10 +38,10 @@ export default function Navigation() {
     { name: 'Recruiting', href: '/talent', sub: 'Curated GTM talent network & search' },
     { name: 'Speaking & SKOs', href: '/speaking', sub: 'Keynotes on sales, grit & modern GTM' },
     { name: 'Milos Ventures', href: '/invest', sub: 'AI, robotics, defense & energy syndicate' },
-    { name: 'The Leese Effect', href: '/newsletter', sub: 'Weekly Thursday newsletter (4.5K+)' },
+    { name: 'The Leese Effect', href: '/newsletter', sub: `Weekly Thursday newsletter (${social.newsletter}+)` },
     { name: 'Podcasts', href: '/podcast', sub: "What's Your Story? & 100+ guest shows" },
     { name: 'Books', href: '/books', sub: '3x Amazon bestselling sales books' },
-    { name: 'Media & Sponsorships', href: '/media', sub: '406.5K+ B2B creator partnerships' },
+    { name: 'Media & Sponsorships', href: '/media', sub: `${social.totalPlus} B2B creator partnerships` },
   ];
 
   if (isPaidFunnel) {

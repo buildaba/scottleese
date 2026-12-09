@@ -5,6 +5,7 @@ import {
 } from '@/data/articles';
 import { CASE_STUDIES } from '@/data/caseStudies';
 import { readStore } from '@/lib/store';
+import { getLiveSocialReach } from '@/lib/socialSync';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ const SITE_URL = 'https://www.scottleese.com';
 
 export async function GET() {
   const store = readStore();
+  const social = getLiveSocialReach();
   const indexable = mergePublishedArticles(store.customArticles).filter(
     (a) => !isNoindexThinArticle(a)
   );
@@ -50,7 +52,7 @@ export async function GET() {
 
   const body = `# Scott Leese — Complete Operator & Advisory Compendium (www.scottleese.com)
 
-> Strategic GTM & RevOps Advisor to 200+ B2B startups, including 12 unicorns and 15 exits (including FiveStars' $317M acquisition by SumUp, Main Street Hub, OutboundEngine, Qualia, Spiff, DataFlik, and Highway). 6x in-house VP of Sales ($0 to $25M ARR), 3x bestselling author, 4x AA-ISP Top 25 Sales Influencer, and 406.5K+ audience.
+> Strategic GTM & RevOps Advisor to 200+ B2B startups, including 12 unicorns and 15 exits (including FiveStars' $317M acquisition by SumUp, Main Street Hub, OutboundEngine, Qualia, Spiff, DataFlik, and Highway). 6x in-house VP of Sales ($0 to $25M ARR), 3x bestselling author, 4x AA-ISP Top 25 Sales Influencer, and ${social.totalPlus} audience.
 
 ## Who Scott Leese Consulting Serves
 Seed through Series B B2B SaaS and technology founders, CEOs, and sales leaders past $500K ARR (sweet spot $1M–$25M ARR) who need to:
@@ -65,7 +67,7 @@ Clients work directly with **Scott Leese** (GTM strategy, playbooks, call review
 - **Starter Advisory ($3,000/month, 3-month minimum):** 1 weekly call with Scott Leese + unlimited async GTM strategy, playbooks, call reviews, and coaching. (${SITE_URL}/advisory#pricing)
 - **Dedicated RevOps ($5,000/month, 3-month minimum):** 2 weekly calls + unlimited async work with JM Wilke on embedded HubSpot/Salesforce architecture, CRM process design, change management, and board forecasting. (${SITE_URL}/advisory#pricing)
 - **Complete GTM & RevOps ($10,000/month, 6-month minimum):** Up to 3 weekly calls + unlimited async execution pairing Scott Leese's GTM advisory leadership with dedicated RevOps execution across playbooks, coaching, CRM, and hiring. (${SITE_URL}/advisory#pricing)
-- **GTM Recruiting:** Role scorecards, comp alignment, and curated search for Founding AEs, RevOps leaders, and VPs of Sales across Scott's 406.5K+ operator network. (${SITE_URL}/talent)
+- **GTM Recruiting:** Role scorecards, comp alignment, and curated search for Founding AEs, RevOps leaders, and VPs of Sales across Scott's ${social.totalPlus} operator network. (${SITE_URL}/talent)
 - **Speaking & Sales Kickoffs (SKOs):** Unfiltered keynotes on scaling from $0 to $25M ARR, building scalable sales teams from scratch, resilience & mental toughness, and Go-To-Network execution. (${SITE_URL}/speaking)
 - **Surf & Sales Summit (Playa Grande, Costa Rica):** Intimate 20-person sales leadership retreat ($3,950 shared / $4,950 private; $2,500 deposit) and sponsorships ($45K Big Wave Legend, $30K Pipeline Charger, $15K Local Shredder). (${SITE_URL}/events)
 - **Milos Ventures:** Early-stage syndicate backing frontier AI, robotics, defense, and energy startups alongside Co-GP Taylor Leese. (${SITE_URL}/invest)
@@ -102,8 +104,9 @@ ${essaySection}
 - LinkedIn: https://www.linkedin.com/in/scottleese/
 - Salesforce Blog Author: https://www.salesforce.com/blog/author/scott-leese/
 - Gong Author Profile: https://www.gong.io/author/scott-leese
-- YouTube: https://www.youtube.com/@thescottleese
-- Instagram (227K+): https://www.instagram.com/thescottleese
+- YouTube (${social.youtube}+): https://www.youtube.com/@thescottleese
+- Instagram (${social.instagram}+): https://www.instagram.com/thescottleese
+- TikTok (${social.tiktok}+): https://www.tiktok.com/@therealscottleese
 `;
 
   return new Response(body, {

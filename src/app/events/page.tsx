@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { getLiveSocialReach } from "@/lib/socialSync";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "The Surf & Sales Summit — Playa Grande, Costa Rica",
@@ -24,7 +27,7 @@ const SPONSORSHIP_TIERS = [
       "Two 1-on-1 coaching sessions with all 3 founders",
       "Sponsor 1 month of The Surf & Sales Podcast + Stack Spotlight",
       "Host the Welcome Happy Hour & co-host the Beach Bonfire",
-      "Dedicated LinkedIn & Instagram campaign across 406.5K+ reach",
+      "Dedicated LinkedIn & Instagram campaign across __SOCIAL_REACH__ reach",
     ],
   },
   {
@@ -95,6 +98,11 @@ const WORKSHOP_TOPICS = [
 ];
 
 export default function EventsPage() {
+  const social = getLiveSocialReach();
+  const sponsorshipTiers = SPONSORSHIP_TIERS.map((tier) => ({
+    ...tier,
+    perks: tier.perks.map((p) => p.replace("__SOCIAL_REACH__", social.totalPlus)),
+  }));
   const eventJsonLd = {
     "@context": "https://schema.org",
     "@type": "Event",
@@ -288,7 +296,7 @@ export default function EventsPage() {
                 Partner with the Surf &amp; Sales community.
               </h2>
               <p className="text-base text-[#3d3a34] leading-relaxed">
-                60% of attendees are senior sales leaders (VPs, CROs, Founders) who make GTM buying decisions; 40% are top performers. Embed your team directly in the cohort alongside podcast and social reach across 406.5K+ followers.
+                60% of attendees are senior sales leaders (VPs, CROs, Founders) who make GTM buying decisions; 40% are top performers. Embed your team directly in the cohort alongside podcast and social reach across {social.totalPlus} followers.
               </p>
             </div>
             <a
@@ -302,7 +310,7 @@ export default function EventsPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
-            {SPONSORSHIP_TIERS.map((pkg) => (
+            {sponsorshipTiers.map((pkg) => (
               <div
                 key={pkg.tier}
                 className={

@@ -27,9 +27,11 @@ const NOTABLE_GUESTS = [
 export default function PodcastClient({
   currentPage = 1,
   pageSize = 24,
+  totalReachPlus = "417.9K+",
 }: {
   currentPage?: number;
   pageSize?: number;
+  totalReachPlus?: string;
 }) {
   const [formData, setFormData] = useState({ name: "", email: "", story: "", fax_number: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -373,7 +375,7 @@ export default function PodcastClient({
             <ul className="space-y-3 text-sm text-[#3d3a34] mb-8">
               <li>✓ Host-read pre-roll &amp; mid-roll integrations</li>
               <li>✓ Logo placement &amp; show-note links</li>
-              <li>✓ Short-form video clips across 406.5K+ reach</li>
+              <li>✓ Short-form video clips across {totalReachPlus} reach</li>
               <li>✓ Executive interview or roundtable slot</li>
             </ul>
             <a

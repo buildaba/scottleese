@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DEFAULT_SOCIAL_SUMMARY, type SocialReachSummary } from '@/lib/socialFormat';
 
 interface BriefClientProps {
   unlockedViaAdmin?: boolean;
+  social?: SocialReachSummary;
 }
 
 type EmailTrackId = 'unbooked' | 'booked' | 'nurture' | 'recruiting';
@@ -433,13 +435,13 @@ const SYSTEMS_BUILT: SystemBlock[] = [
   {
     num: '06',
     tag: 'Your Control Center',
-    title: 'Private /admin Hub & Traffic Radar',
+    title: 'Private /admin Hub, Radar & Social Tracker',
     plainSummary:
-      'One private workspace you can open anytime with a 1-click email link (no password to remember) to see every inquiry across your business.',
+      'One private workspace you can open anytime with a 1-click email link (no password to remember) to see every inquiry, visitor trail, and live social count.',
     bullets: [
       'Every Advisory lead, Milos Ventures LP & founder deck (with GTM cross-sell tags), Recruiting match, Speaking request, Brand Sponsor inquiry, and Newsletter subscriber organized in one view, with spam-bot protection and CSV export',
       'Live Site-Wide Traffic & Engagement Radar showing which companies visit, which exact pages and sections each prospect reads, how long they stay, and which link brought every lead in',
-      'Simple Settings tab to drop in a pre-call video, update your booking link, or inspect campaign data anytime without touching code',
+      'Live Social Reach & Video Tracker that auto-syncs YouTube and TikTok every 6 hours (plus Instagram once linked to Meta), surfaces breakout videos with 1-click UTM funnel links, and updates your /media Media Kit and site counts automatically',
     ],
     routes: [{ label: '/admin', href: '/admin' }],
   },
@@ -449,7 +451,7 @@ const FUNNEL_STEPS = [
   {
     step: '01',
     title: 'Click & Remember',
-    sub: 'Ads, LinkedIn & 406.5K Organic',
+    sub: 'Ads, YouTube & __SOCIAL_REACH__ Organic',
     detail:
       'When someone clicks an ad, LinkedIn post, or IG bio link, the site remembers where they came from for 180 days, even across repeat visits.',
   },
@@ -639,7 +641,10 @@ const VIDEO_CLIPS: VideoClipPreview[] = [
   },
 ];
 
-export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
+export default function BriefClient({
+  unlockedViaAdmin,
+  social = DEFAULT_SOCIAL_SUMMARY,
+}: BriefClientProps) {
   const [locking, setLocking] = useState(false);
   const [previewAd, setPreviewAd] = useState<AdPreview | null>(null);
   const [previewFormat, setPreviewFormat] = useState<'feed' | 'story'>('feed');
@@ -852,7 +857,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-[#9f1239] font-semibold">×</span>
-                  <span>Basic Linktree sending 227K IG followers off-site with zero lead capture.</span>
+                  <span>Basic Linktree sending {social.instagram} IG followers off-site with zero lead capture.</span>
                 </li>
                 <li className="flex gap-2.5">
                   <span className="text-[#9f1239] font-semibold">×</span>
@@ -994,7 +999,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                       {item.title}
                     </h3>
                     <div className="text-[11px] font-medium text-[#6b665e] pb-1 border-b border-[#141413]/[0.07]">
-                      {item.sub}
+                      {item.sub.replace('__SOCIAL_REACH__', social.totalPlus)}
                     </div>
                   </div>
                   <div className="space-y-2.5">
@@ -1173,14 +1178,14 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
             ))}
           </div>
 
-          {/* 3-Lane Campaign Blueprint */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* 2-Lane Meta Campaign Blueprint */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white rounded-xl border border-[#141413]/[0.1] p-6 flex flex-col justify-between gap-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-mono text-[#6b665e]">LANE 01</span>
                   <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413] whitespace-nowrap">
-                    Start Here
+                    Cold Traffic
                   </span>
                 </div>
                 <h3 className="text-xl font-serif text-[#141413]">Meta New Audience (Cold)</h3>
@@ -1198,34 +1203,16 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-mono text-[#6b665e]">LANE 02</span>
                   <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413] whitespace-nowrap">
-                    Start Here
+                    Warm Retargeting
                   </span>
                 </div>
                 <h3 className="text-xl font-serif text-[#141413]">Meta Follow-Up (Warm)</h3>
                 <p className="text-xs text-[#3d3a34] leading-relaxed">
-                  Stays in front of website visitors, people who didn’t finish booking, and your 227K IG engagers (once linked) using named founder &amp; CRO quotes and 5 captioned client clips from your YouTube testimonials.
+                  Stays in front of website visitors, people who didn’t finish booking, and your {social.instagram} IG engagers (once linked) using named founder &amp; CRO quotes and 5 captioned client clips from your YouTube testimonials.
                 </p>
               </div>
               <div className="pt-3 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
                 DataFlik, Highway, Constrafor, Qued &amp; RSI — zero filming needed
-              </div>
-            </div>
-
-            <div className="bg-[#f0eee6] rounded-xl border border-[#141413]/[0.09] p-6 flex flex-col justify-between gap-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-mono text-[#6b665e]">LANE 03</span>
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-white text-[#6b665e] whitespace-nowrap">
-                    Optional Later
-                  </span>
-                </div>
-                <h3 className="text-xl font-serif text-[#141413]">LinkedIn Thought Leader Ads</h3>
-                <p className="text-xs text-[#3d3a34] leading-relaxed">
-                  Optional next step once Meta is running: boost your strongest personal LinkedIn posts to 11–200 employee SaaS CEOs &amp; CROs, sending clicks to /audit and into Meta follow-up ads.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e]">
-                Uses your existing 136K LinkedIn presence
               </div>
             </div>
           </div>
@@ -1355,7 +1342,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                   1. Link @thescottleese Instagram &amp; Cal.com (Takes 3 Mins)
                 </div>
                 <p className="text-xs text-[#6b665e] leading-relaxed">
-                  Connect Instagram (227K) so ads run under your real profile, confirm our starting test budget, and paste 1 booking link into your Cal.com settings so booked calls auto-cancel remaining follow-ups.
+                  Connect Instagram ({social.instagram}) so ads run under your real profile (and live IG follower sync turns on automatically), confirm our starting test budget, and paste 1 booking link into your Cal.com settings so booked calls auto-cancel remaining follow-ups.
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] space-y-1.5">
@@ -1645,7 +1632,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <li className="flex gap-2.5">
                   <span className="text-emerald-700 font-semibold shrink-0">✓</span>
                   <span>
-                    Live on-page Cal.com embed, instant email lead alerts, and private /admin hub with site-wide engagement radar
+                    Live on-page Cal.com embed, instant email lead alerts, private /admin hub with site-wide engagement radar, and live social reach tracker
                   </span>
                 </li>
                 <li className="flex gap-2.5">
@@ -1671,7 +1658,7 @@ export default function BriefClient({ unlockedViaAdmin }: BriefClientProps) {
                 <li className="flex gap-2.5">
                   <span className="text-[#6b665e] shrink-0">·</span>
                   <span>
-                    Running and adjusting Meta campaigns (plus LinkedIn later if we expand)
+                    Running and adjusting Meta Cold &amp; Warm campaigns
                   </span>
                 </li>
                 <li className="flex gap-2.5">

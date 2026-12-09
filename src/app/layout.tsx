@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | Scott Leese",
   },
   description:
-    "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits. 406.5K+ followers. 3x bestselling author.",
+    "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits. 417K+ followers. 3x bestselling author.",
   metadataBase: new URL("https://www.scottleese.com"),
   openGraph: {
     type: "website",
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     siteName: "Scott Leese",
     title: "Scott Leese — I take startups from zero to $25M.",
     description:
-      "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits. 406.5K+ followers. 3x bestselling author.",
+      "Strategic GTM + RevOps Advisor to 200+ companies, including 12 unicorns and 15 exits. 417K+ followers. 3x bestselling author.",
     images: [
       {
         url: "/images/og-preview.png",

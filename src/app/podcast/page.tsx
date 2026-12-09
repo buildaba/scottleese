@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PodcastClient from "./PodcastClient";
 import appearancesData from "@/data/podcast_appearances.json";
+import { getLiveSocialReach } from "@/lib/socialSync";
 
 export const dynamic = "force-dynamic";
 
@@ -39,5 +40,13 @@ export default async function PodcastPage({
     Math.max(1, Number.parseInt(rawPage || "1", 10) || 1)
   );
 
-  return <PodcastClient currentPage={currentPage} pageSize={PAGE_SIZE} />;
+  const social = getLiveSocialReach();
+
+  return (
+    <PodcastClient
+      currentPage={currentPage}
+      pageSize={PAGE_SIZE}
+      totalReachPlus={social.totalPlus}
+    />
+  );
 }

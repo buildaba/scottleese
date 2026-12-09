@@ -4,6 +4,9 @@ import LogoTicker from '@/components/LogoTicker';
 import NewsletterForm from '@/components/NewsletterForm';
 import HomeOutcomesStrip from '@/components/HomeOutcomesStrip';
 import { ALL_ARTICLES } from '@/data/articles';
+import { getLiveSocialReach } from '@/lib/socialSync';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   alternates: {
@@ -40,7 +43,7 @@ const WORLDS = [
   {
     href: '/media',
     title: 'Media & Podcasts',
-    desc: "406.5K+ audience, What's Your Story?, three bestselling books, and B2B brand partnerships.",
+    desc: "__SOCIAL_REACH__ audience, What's Your Story?, three bestselling books, and B2B brand partnerships.",
   },
 ];
 
@@ -69,6 +72,7 @@ const HOME_QUOTES = [
 ];
 
 export default function Home() {
+  const social = getLiveSocialReach();
   return (
     <div className="flex flex-col w-full bg-[#faf9f5] text-[#141413]">
       {/* Architectural Editorial Hero */}
@@ -150,7 +154,7 @@ export default function Home() {
                   {item.title}
                 </h3>
                 <p className="text-base text-[#111111]/60 font-light leading-relaxed flex-1">
-                  {item.desc}
+                  {item.desc.replace('__SOCIAL_REACH__', social.totalPlus)}
                 </p>
                 <span className="hidden md:inline-block text-lg text-[#111111]/35 group-hover:text-[#111111] group-hover:translate-x-1 transition-all shrink-0">
                   &rarr;

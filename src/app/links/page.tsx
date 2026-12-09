@@ -1,44 +1,14 @@
 import Link from 'next/link';
 import NewsletterForm from '@/components/NewsletterForm';
+import { getLiveSocialReach } from '@/lib/socialSync';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
   title: 'Links | Scott Leese (@thescottleese)',
   description:
-    'Official links for Scott Leese: GTM Recruiting, GTM Advisory & RevOps, Surf & Sales Costa Rica, 2026 Media Kit (406.5K+ reach), and The Leese Effect.',
+    'Official links for Scott Leese: GTM Recruiting, GTM Advisory & RevOps, Surf & Sales Costa Rica, 2026 Media Kit, and The Leese Effect.',
 };
-
-const CORE_LINKS = [
-  {
-    title: 'Client Case Studies ($2M → $6.9M ARR, $317M Exit)',
-    sub: 'DataFlik, FiveStars, Highway, Constrafor & Qued — video breakdowns',
-    url: '/case-studies?utm_source=social_bio&utm_medium=bio_link&utm_campaign=links_router',
-    type: 'internal',
-  },
-  {
-    title: 'GTM Advisory & RevOps ($0 → $25M)',
-    sub: '200+ Startups • Starter ($3K/mo) • RevOps ($5K/mo) • Complete ($10K/mo)',
-    url: '/advisory?utm_source=social_bio&utm_medium=bio_link&utm_campaign=links_router',
-    type: 'internal',
-  },
-  {
-    title: 'The Surf & Sales Summit (Playa Grande, Costa Rica)',
-    sub: '2027 Cohort Priority Waitlist • All-Inclusive ($3,950+) & Sponsorships',
-    url: '/events',
-    type: 'internal',
-  },
-  {
-    title: 'Speaking, Keynotes & 2026 Brand Sponsorships',
-    sub: 'SKOs & Conferences • 406.5K+ Reach • Media Kit',
-    url: '/media',
-    type: 'internal',
-  },
-  {
-    title: 'Field Notes (153 Essays) & Podcasts',
-    sub: 'The Leese Effect Archive • What’s Your Story? • 100+ Guest Shows',
-    url: '/blog',
-    type: 'internal',
-  },
-];
 
 const BOOKS = [
   {
@@ -56,6 +26,41 @@ const BOOKS = [
 ];
 
 export default function LinksPage() {
+  const social = getLiveSocialReach();
+
+  const coreLinks = [
+    {
+      title: 'Client Case Studies ($2M → $6.9M ARR, $317M Exit)',
+      sub: 'DataFlik, FiveStars, Highway, Constrafor & Qued — video breakdowns',
+      url: '/case-studies?utm_source=social_bio&utm_medium=bio_link&utm_campaign=links_router',
+      type: 'internal',
+    },
+    {
+      title: 'GTM Advisory & RevOps ($0 → $25M)',
+      sub: '200+ Startups • Starter ($3K/mo) • RevOps ($5K/mo) • Complete ($10K/mo)',
+      url: '/advisory?utm_source=social_bio&utm_medium=bio_link&utm_campaign=links_router',
+      type: 'internal',
+    },
+    {
+      title: 'The Surf & Sales Summit (Playa Grande, Costa Rica)',
+      sub: '2027 Cohort Priority Waitlist • All-Inclusive ($3,950+) & Sponsorships',
+      url: '/events',
+      type: 'internal',
+    },
+    {
+      title: 'Speaking, Keynotes & 2026 Brand Sponsorships',
+      sub: `SKOs & Conferences • ${social.totalPlus} Reach • Media Kit`,
+      url: '/media',
+      type: 'internal',
+    },
+    {
+      title: 'Field Notes (156 Essays) & Podcasts',
+      sub: 'The Leese Effect Archive • What’s Your Story? • 100+ Guest Shows',
+      url: '/blog',
+      type: 'internal',
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-[#faf9f5] text-[#141413] pt-28 pb-20 px-5">
       <div className="max-w-xl mx-auto">
@@ -73,7 +78,7 @@ export default function LinksPage() {
             Scott Leese
           </h1>
           <p className="text-xs text-[#6b665e] font-medium mb-2">
-            @thescottleese &middot; 406.5K+ Followers &middot; 12 Unicorns &amp; 15 Exits
+            @thescottleese &middot; {social.totalPlus} Followers &middot; 12 Unicorns &amp; 15 Exits
           </p>
           <p className="text-sm text-[#3d3a34] max-w-md mx-auto">
             6x Sales Leader ($0→$25M). Strategic Advisor to 200+ Startups, 12 Unicorns &amp; 15 Exits. 3x Bestselling Author.
@@ -116,7 +121,7 @@ export default function LinksPage() {
             Hiring Sales Talent or Looking for Your Next Seat?
           </h2>
           <p className="text-xs text-[#3d3a34] text-center mb-4 leading-relaxed">
-            Stage-matched Founding AEs, RevOps leaders, and VPs of Sales from my 406.5K+ network.
+            Stage-matched Founding AEs, RevOps leaders, and VPs of Sales from my {social.totalPlus} network.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <Link
@@ -136,7 +141,7 @@ export default function LinksPage() {
 
         {/* Core Links */}
         <div className="space-y-3 mb-10">
-          {CORE_LINKS.map((link) => (
+          {coreLinks.map((link) => (
             <Link
               key={link.title}
               href={link.url}
@@ -204,7 +209,7 @@ export default function LinksPage() {
             rel="noopener noreferrer"
             className="text-[#3d3a34] hover:text-[#141413]"
           >
-            Instagram (227K)
+            Instagram ({social.instagram})
           </a>
           <a
             href="https://www.linkedin.com/in/scottleese/"
@@ -212,7 +217,7 @@ export default function LinksPage() {
             rel="noopener noreferrer"
             className="text-[#3d3a34] hover:text-[#141413]"
           >
-            LinkedIn (136K)
+            LinkedIn ({social.linkedin})
           </a>
           <a
             href="https://www.tiktok.com/@therealscottleese"
@@ -220,7 +225,7 @@ export default function LinksPage() {
             rel="noopener noreferrer"
             className="text-[#3d3a34] hover:text-[#141413]"
           >
-            TikTok (31K)
+            TikTok ({social.tiktok})
           </a>
           <a
             href="https://www.youtube.com/@thescottleese"
@@ -228,7 +233,7 @@ export default function LinksPage() {
             rel="noopener noreferrer"
             className="text-[#3d3a34] hover:text-[#141413]"
           >
-            YouTube
+            YouTube ({social.youtube})
           </a>
           <a
             href="https://x.com/thescottleese"

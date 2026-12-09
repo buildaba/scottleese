@@ -95,7 +95,7 @@ const SECTION_LABELS: Record<string, string> = {
   events_sponsorships: 'Summit Sponsorship Tiers',
   events_curriculum: 'Curriculum & Co-Hosts',
   media_hero: 'Media Kit Hero & PDF Download',
-  media_audience: '406.5K+ Audience Breakdown',
+  media_audience: 'Live Audience Breakdown',
   media_packages: '2026 Sponsorship Rate Card',
   media_contact_form: 'Brand Partnership Inquiry Form',
   about_hero: 'About Hero & Citations',

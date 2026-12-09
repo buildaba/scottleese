@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { getLiveSocialReach } from "@/lib/socialSync";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "About Us — Scott Leese & JM Wilke",
@@ -34,6 +37,7 @@ const VENTURES_LEDGER = [
 ];
 
 export default function AboutPage() {
+  const social = getLiveSocialReach();
   const aboutJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -202,7 +206,7 @@ export default function AboutPage() {
                   <div className="font-medium text-[#141413]">
                     Verified credentials
                   </div>
-                  <p>200+ Founders Advised &bull; 136K+ LinkedIn Followers</p>
+                  <p>200+ Founders Advised &bull; {social.linkedin}+ LinkedIn Followers</p>
                   <p>4x AA-ISP Top 25 Sales Influencer &bull; Sales Hacker Top 50</p>
                   <p>LP at GTMfund &bull; Venture Partner at TipTop VC</p>
                   <p>Exits include Spiff (Salesforce), Main Street Hub (GoDaddy), FiveStars (SumUp) &amp; Highway</p>

@@ -3,6 +3,9 @@ import ContactForm from "./ContactForm";
 import VideoTestimonials from "./VideoTestimonials";
 import PlanComparisonAccordion from "./PlanComparisonAccordion";
 import LogoTicker from "@/components/LogoTicker";
+import { getLiveSocialReach } from "@/lib/socialSync";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Advisory, RevOps & GTM Recruiting",
@@ -159,7 +162,7 @@ const COMPARISON_SECTIONS = [
       },
       {
         title: "Get It Done (Recruiting)",
-        desc: "Curated GTM matchmaking and targeted search across Scott's 406.5K+ operator network for Founding AEs, RevOps, and VPs of Sales.",
+        desc: "Curated GTM matchmaking and targeted search across Scott's __SOCIAL_REACH__ operator network for Founding AEs, RevOps, and VPs of Sales.",
         starter: "Add-on",
         revops: "Add-on",
         complete: true,
@@ -222,6 +225,14 @@ const PILLARS = [
 ];
 
 export default function AdvisoryPage() {
+  const social = getLiveSocialReach();
+  const comparisonSections = COMPARISON_SECTIONS.map((sec) => ({
+    ...sec,
+    rows: sec.rows.map((row) => ({
+      ...row,
+      desc: row.desc.replace("__SOCIAL_REACH__", social.totalPlus),
+    })),
+  }));
   const advisoryJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -566,7 +577,7 @@ export default function AdvisoryPage() {
             </Link>
           </div>
 
-          <PlanComparisonAccordion sections={COMPARISON_SECTIONS} />
+          <PlanComparisonAccordion sections={comparisonSections} />
         </div>
       </section>
 

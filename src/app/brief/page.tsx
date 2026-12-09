@@ -3,6 +3,7 @@ import { BRIEF_COOKIE_NAME, verifyBriefSessionToken } from '@/lib/briefAuth';
 import { SESSION_COOKIE_NAME, verifyAdminSessionToken } from '@/lib/adminAuth';
 import BriefPasscodeGate from './BriefPasscodeGate';
 import BriefClient from './BriefClient';
+import { getLiveSocialReach } from '@/lib/socialSync';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,5 +21,7 @@ export default async function BriefPage() {
     return <BriefPasscodeGate />;
   }
 
-  return <BriefClient unlockedViaAdmin={hasAdminSession && !hasBriefSession} />;
+  const social = getLiveSocialReach();
+
+  return <BriefClient unlockedViaAdmin={hasAdminSession && !hasBriefSession} social={social} />;
 }
