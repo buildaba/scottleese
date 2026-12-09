@@ -21,7 +21,9 @@ export async function GET() {
   try {
     const pixelId = process.env.META_PIXEL_ID || process.env.NEXT_PUBLIC_META_PIXEL_ID || '';
     const adAccountId = process.env.META_AD_ACCOUNT_ID || '';
-    const accessToken = process.env.META_ACCESS_TOKEN || '';
+    // Prefer a dedicated read-only ads_read System User token so the live CAPI token (META_ACCESS_TOKEN) stays untouched
+    const accessToken =
+      process.env.META_ADS_ACCESS_TOKEN?.trim() || process.env.META_ACCESS_TOKEN?.trim() || '';
 
     const isConnected = Boolean(adAccountId && accessToken);
     let liveCampaigns: MetaCampaignRow[] = [];
