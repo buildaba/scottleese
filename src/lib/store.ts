@@ -259,6 +259,8 @@ export interface FunnelSettings {
   leadWebhookUrl: string;
   clarityProjectId?: string;
   ipinfoToken?: string;
+  rb2bKey?: string;
+  warmlyClientId?: string;
   monthlyAdSpend?: number;
 }
 
@@ -352,6 +354,8 @@ export function readStore(): PlatformStore {
         leadWebhookUrl: parsed.funnelSettings?.leadWebhookUrl || '',
         clarityProjectId: parsed.funnelSettings?.clarityProjectId || '',
         ipinfoToken: parsed.funnelSettings?.ipinfoToken || '',
+        rb2bKey: parsed.funnelSettings?.rb2bKey || '',
+        warmlyClientId: parsed.funnelSettings?.warmlyClientId || '',
         monthlyAdSpend: Number(parsed.funnelSettings?.monthlyAdSpend || 0),
       },
       socialTracker: parsed.socialTracker,
@@ -378,6 +382,8 @@ export function getCachedFunnelSettings(): FunnelSettings {
     leadWebhookUrl: store.funnelSettings?.leadWebhookUrl || '',
     clarityProjectId: store.funnelSettings?.clarityProjectId || '',
     ipinfoToken: store.funnelSettings?.ipinfoToken || '',
+    rb2bKey: store.funnelSettings?.rb2bKey || '',
+    warmlyClientId: store.funnelSettings?.warmlyClientId || '',
     monthlyAdSpend: Number(store.funnelSettings?.monthlyAdSpend || 0),
   };
   cachedFunnelSettings = { value, expiresAt: now + FUNNEL_CACHE_TTL_MS };

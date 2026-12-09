@@ -15,8 +15,11 @@ interface TrafficApiResponse {
   config: {
     sqliteActive: boolean;
     ipinfoConfigured: boolean;
+    rdapFallbackActive?: boolean;
     webhookConfigured: boolean;
     clarityConfigured: boolean;
+    rb2bConfigured?: boolean;
+    warmlyConfigured?: boolean;
     bookingUrlConfigured: boolean;
     pixelConfigured: boolean;
     metaTestEventCodeSet: boolean;
@@ -134,6 +137,23 @@ function humanizeSection(id: string): string {
     SECTION_LABELS[id] ||
     id.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
   );
+}
+
+function buildLinkedInDecisionMakerUrl(orgName: string): string {
+  const cleanedCompany = orgName
+    .replace(
+      /\b(inc\.?|llc\.?|l\.l\.c\.?|corp\.?|corporation|ltd\.?|limited|co\.?|company|holdings|group|technologies|solutions|incorporated)\b/gi,
+      ''
+    )
+    .replace(/[,.;]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const query = `${cleanedCompany || orgName} (Founder OR CEO OR CRO OR "VP of Sales" OR "Head of Sales")`;
+  return `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(query)}`;
+}
+
+function isSafeDomain(domain: string | null | undefined): domain is string {
+  return Boolean(domain && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain.trim()));
 }
 
 interface TrafficRadarTabProps {
@@ -408,12 +428,13 @@ export default function TrafficRadarTab({
             </span>
             <span
               className={`px-2.5 py-1 rounded-md border ${
-                cfg.ipinfoConfigured
+                cfg.ipinfoConfigured || cfg.rdapFallbackActive
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
                   : 'bg-[#f0eee6] border-[#141413]/10 text-[#3d3a34]'
               }`}
             >
-              Company IP Radar: {cfg.ipinfoConfigured ? 'IPinfo Live' : 'Set IPinfo Token'}
+              Company IP Radar:{' '}
+              {cfg.ipinfoConfigured ? 'IPinfo + RDAP Live' : 'Free RDAP Active'}
             </span>
             <span
               className={`px-2.5 py-1 rounded-md border ${
@@ -433,6 +454,22 @@ export default function TrafficRadarTab({
             >
               Clarity Replay: {cfg.clarityConfigured ? 'Live' : 'Off'}
             </span>
+            <span
+              className={`px-2.5 py-1 rounded-md border ${
+                cfg.rb2bConfigured || cfg.warmlyConfigured
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-[#f0eee6] border-[#141413]/10 text-[#6b665e]'
+              }`}
+            >
+              Visitor ID Pixel:{' '}
+              {cfg.rb2bConfigured && cfg.warmlyConfigured
+                ? 'RB2B + Warmly Live'
+                : cfg.rb2bConfigured
+                  ? 'RB2B Live'
+                  : cfg.warmlyConfigured
+                    ? 'Warmly Live'
+                    : 'Off'}
+            </span>
             {summary && summary.filteredBotHits > 0 && (
               <span className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/10 text-[#6b665e]">
                 {summary.filteredBotHits.toLocaleString()} bots &amp; ad crawlers filtered
@@ -444,7 +481,7 @@ export default function TrafficRadarTab({
             <div className="rounded-xl p-4 border border-[#141413]/[0.09] bg-white text-xs text-[#3d3a34] flex flex-wrap items-center justify-between gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
               <span>
                 {!cfg.ipinfoConfigured &&
-                  'Add a free IPinfo token (50K/mo) to resolve visiting companies & cities. '}
+                  'Free RDAP company lookup is active — add an optional free IPinfo token (50K/mo) for city/state geo, or paste a Warmly / RB2B ID in Funnel Settings. '}
                 {!cfg.webhookConfigured &&
                   'Add a Slack webhook URL to get instant pings when returning leads or target companies hit BOFU pages.'}
               </span>
@@ -689,13 +726,11 @@ export default function TrafficRadarTab({
           <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
             <h3 className="text-xl font-serif text-[#141413] mb-1">B2B Company IP Radar</h3>
             <p className="text-xs text-[#6b665e] mb-4">
-              Corporate networks resolved via IPinfo (consumer ISPs, mobile carriers, VPNs &amp; cloud bots stripped).
+              Corporate networks resolved automatically via {cfg?.ipinfoConfigured ? 'IPinfo + free RDAP/ASN fallback' : 'free RDAP/ASN lookup (add an optional IPinfo token in Funnel Settings for city/state geo)'} — consumer ISPs, mobile carriers, VPNs &amp; cloud bots stripped.
             </p>
             {summary.companyRadar.length === 0 ? (
               <div className="py-6 text-xs text-[#6b665e] border-t border-[#141413]/[0.08]">
-                {cfg?.ipinfoConfigured
-                  ? 'No corporate office networks detected yet in this window.'
-                  : 'Add an IPinfo token in Funnel Settings (or IPINFO_TOKEN in Railway) to start resolving visiting companies.'}
+                No corporate office networks detected yet in this window. Free RDAP/ASN resolution is active automatically{cfg?.ipinfoConfigured ? ' alongside IPinfo.' : ' — add a free IPinfo token in Funnel Settings for higher geo accuracy.'}
               </div>
             ) : (
               <div className="divide-y divide-[#141413]/[0.07] border-t border-[#141413]/[0.08]">
@@ -707,8 +742,15 @@ export default function TrafficRadarTab({
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-serif text-lg text-[#141413]">{co.orgName}</span>
-                        {co.orgDomain && (
-                          <span className="text-xs font-mono text-[#6b665e]">{co.orgDomain}</span>
+                        {isSafeDomain(co.orgDomain) && (
+                          <a
+                            href={`https://${co.orgDomain.trim()}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs font-mono text-[#6b665e] hover:text-[#141413] underline decoration-dotted"
+                          >
+                            {co.orgDomain} ↗
+                          </a>
                         )}
                         {co.highIntentViews > 0 && (
                           <span className="px-2 py-0.5 rounded bg-[#141413] text-[#faf9f5] text-[10px] font-medium">
@@ -723,7 +765,7 @@ export default function TrafficRadarTab({
                         last seen {formatRelative(co.lastSeen)}
                       </div>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       {co.pagesVisited.map((p) => (
                         <span
                           key={p}
@@ -732,6 +774,14 @@ export default function TrafficRadarTab({
                           {p}
                         </span>
                       ))}
+                      <a
+                        href={buildLinkedInDecisionMakerUrl(co.orgName)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] bg-white hover:bg-[#faf9f5] text-[11px] font-medium text-[#141413] transition-colors whitespace-nowrap"
+                      >
+                        Find CEO / VP Sales ↗
+                      </a>
                     </div>
                   </div>
                 ))}

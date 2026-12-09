@@ -5,6 +5,7 @@ import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import MetaPixel from '@/components/MetaPixel';
 import MicrosoftClarity from '@/components/MicrosoftClarity';
+import VisitorIdScripts from '@/components/VisitorIdScripts';
 import FirstPartyAnalytics from '@/components/FirstPartyAnalytics';
 
 const inter = Inter({
@@ -166,6 +167,7 @@ export default function RootLayout({
         />
         <MetaPixel />
         <MicrosoftClarity />
+        <VisitorIdScripts />
         <FirstPartyAnalytics />
         <Navigation />
         <main className="flex-grow">

@@ -25,12 +25,20 @@ export async function GET(request: NextRequest) {
       config: {
         sqliteActive: sqlite.active,
         ipinfoConfigured: Boolean(getActiveIpinfoToken()),
+        rdapFallbackActive: true,
         webhookConfigured: Boolean(
           funnelSettings.leadWebhookUrl?.trim() || process.env.LEAD_WEBHOOK_URL?.trim()
         ),
         clarityConfigured: Boolean(
           funnelSettings.clarityProjectId?.trim() ||
             process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim()
+        ),
+        rb2bConfigured: Boolean(
+          funnelSettings.rb2bKey?.trim() || process.env.NEXT_PUBLIC_RB2B_KEY?.trim()
+        ),
+        warmlyConfigured: Boolean(
+          funnelSettings.warmlyClientId?.trim() ||
+            process.env.NEXT_PUBLIC_WARMLY_CLIENT_ID?.trim()
         ),
         bookingUrlConfigured: Boolean(
           funnelSettings.bookingEmbedUrl?.trim() || process.env.NEXT_PUBLIC_BOOKING_URL?.trim()

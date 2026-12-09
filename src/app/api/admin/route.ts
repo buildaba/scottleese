@@ -4,6 +4,7 @@ import { getLeadAlertRecipients, sendInstantLeadAlert } from '@/lib/notify';
 import { cancelScheduledEmails } from '@/lib/email';
 import { SESSION_COOKIE_NAME, parseAdminSessionToken } from '@/lib/adminAuth';
 import { isSqliteAnalyticsActive } from '@/lib/analyticsDb';
+import { clearIpIntelMemCache } from '@/lib/ipIntelligence';
 
 export async function GET(request: NextRequest) {
   try {
@@ -22,6 +23,8 @@ export async function GET(request: NextRequest) {
         leadWebhookUrl: fs?.leadWebhookUrl || process.env.LEAD_WEBHOOK_URL?.trim() || '',
         clarityProjectId: fs?.clarityProjectId || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim() || '',
         ipinfoToken: fs?.ipinfoToken || '',
+        rb2bKey: fs?.rb2bKey || process.env.NEXT_PUBLIC_RB2B_KEY?.trim() || '',
+        warmlyClientId: fs?.warmlyClientId || process.env.NEXT_PUBLIC_WARMLY_CLIENT_ID?.trim() || '',
         monthlyAdSpend: Number(fs?.monthlyAdSpend || 0),
       },
       currentAdminEmail: session?.email || null,
@@ -40,8 +43,15 @@ export async function GET(request: NextRequest) {
         ipinfoConfigured: Boolean(
           process.env.IPINFO_TOKEN?.trim() || fs?.ipinfoToken?.trim()
         ),
+        rdapFallbackActive: true,
         clarityConfigured: Boolean(
           fs?.clarityProjectId?.trim() || process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID?.trim()
+        ),
+        rb2bConfigured: Boolean(
+          fs?.rb2bKey?.trim() || process.env.NEXT_PUBLIC_RB2B_KEY?.trim()
+        ),
+        warmlyConfigured: Boolean(
+          fs?.warmlyClientId?.trim() || process.env.NEXT_PUBLIC_WARMLY_CLIENT_ID?.trim()
         ),
         metaTestEventCodeSet: Boolean(process.env.META_TEST_EVENT_CODE?.trim()),
       },
@@ -110,6 +120,10 @@ export async function POST(request: NextRequest) {
       const existingIpinfo = store.funnelSettings?.ipinfoToken || '';
       const nextIpinfo =
         typeof body.ipinfoToken === 'string' ? body.ipinfoToken.trim() : existingIpinfo;
+      const rawRb2b = String(body.rb2bKey || '').trim();
+      const rawWarmly = String(body.warmlyClientId || '').trim();
+      const cleanRb2b = /^[a-zA-Z0-9_-]{6,32}$/.test(rawRb2b) ? rawRb2b : '';
+      const cleanWarmly = /^[a-zA-Z0-9_-]{6,64}$/.test(rawWarmly) ? rawWarmly : '';
       store.funnelSettings = {
         vslEmbedUrl: String(body.vslEmbedUrl || '').trim(),
         confirmedVideoUrl: String(body.confirmedVideoUrl || '').trim(),
@@ -117,9 +131,14 @@ export async function POST(request: NextRequest) {
         leadWebhookUrl: String(body.leadWebhookUrl || '').trim(),
         clarityProjectId: String(body.clarityProjectId || '').trim(),
         ipinfoToken: nextIpinfo,
+        rb2bKey: cleanRb2b,
+        warmlyClientId: cleanWarmly,
         monthlyAdSpend: Math.max(0, Number(body.monthlyAdSpend || 0) || 0),
       };
       writeStore(store);
+      if (nextIpinfo !== existingIpinfo) {
+        clearIpIntelMemCache();
+      }
       return NextResponse.json({ success: true, store });
     }
 

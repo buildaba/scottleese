@@ -50,7 +50,35 @@ const BOT_USER_AGENT_RE =
   /(googlebot|bingbot|slurp|duckduckbot|baiduspider|yandexbot|sogou|exabot|facebot|facebookexternalhit|facebookcatalog|meta-externalagent|meta-externalfetcher|ia_archiver|linkedinbot|twitterbot|slackbot|discordbot|whatsapp|telegrambot|applebot|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|bytespider|gptbot|oai-searchbot|claudebot|anthropic-ai|perplexitybot|ccbot|screaming frog|headlesschrome|phantomjs|playwright|puppeteer|lighthouse|gtmetrix|pingdom|uptimerobot|statuscake|datadog|newrelicpinger|site24x7|curl\/|wget\/|python-requests|python-urllib|axios\/|go-http-client|node-fetch|undici|java\/|okhttp|scrapy|postmanruntime)/i;
 
 const RESIDENTIAL_AND_CLOUD_ISP_RE =
-  /\b(comcast|xfinity|charter|spectrum|at&t|att services|verizon|t-mobile|tmobile|sprint|cox communications|centurylink|lumen|qwest|frontier communications|altice|optimum|cablevision|windstream|mediacom|suddenlink|wow!|wideopenwest|rcn|astound|armstrong|breezeline|atlantic broadband|consolidated communications|brightspeed|earthlink|dish wireless|boost mobile|cricket wireless|mint mobile|us cellular|metropcs|starlink|spacex|hughesnet|viasat|google fiber|sonic\.net|ting fiber|ziply|metronet|c spire|bell canada|rogers communications|telus|shaw communications|videotron|british telecommunications|bt group|virgin media|sky uk|talktalk|vodafone|orange s\.a\.|deutsche telekom|telefonica|telstra|optus|amazon\.com|amazon technologies|amazon data services|aws|google llc|google cloud|microsoft corporation|microsoft azure|cloudflare|fastly|digitalocean|linode|akamai|hetzner|ovh|vultr|oracle corporation|ibm cloud|alibaba|tencent|apple inc|icloud private relay|meta platforms|facebook|rackspace|godaddy|zscaler|netskope|palo alto networks|mullvad|nordvpn|expressvpn|proton ag|private internet access|surfshark|cyberghost|windscribe|datacamp|m247|packethub|cdn77|serverius|tzulo|g-core|psychz|quadranet|zenlayer|frantech|buyvm|sharktech|melbikomas|hurricane electric|cogent communications|ntt america|level 3|tata communications|telia|gtt communications|choopa|leaseweb|scaleway|contabo|hostinger|bluehost|siteground|dreamhost|fly\.io|render|railway|vercel|netlify|heroku|github|gitlab|openai|anthropic|bytedance)\b/i;
+  /\b(comcast|xfinity|charter|spectrum|at&t|att services|verizon|t-mobile|tmobile|sprint|cox communications|centurylink|lumen|qwest|frontier communications|altice|optimum|cablevision|windstream|mediacom|suddenlink|wow!|wideopenwest|rcn|astound|armstrong|breezeline|atlantic broadband|consolidated communications|brightspeed|earthlink|dish wireless|boost mobile|cricket wireless|mint mobile|us cellular|metropcs|starlink|spacex|hughesnet|viasat|google fiber|sonic\.net|ting fiber|ziply|metronet|c spire|bell canada|rogers communications|telus|shaw communications|videotron|british telecommunications|bt group|virgin media|sky uk|talktalk|vodafone|orange s\.a\.|deutsche telekom|telefonica|telstra|optus|amazon\.com|amazon technologies|amazon data services|aws|google llc|google cloud|microsoft corporation|microsoft azure|cloudflare|fastly|digitalocean|linode|akamai|hetzner|ovh|vultr|oracle corporation|ibm cloud|alibaba|tencent|apple inc|icloud private relay|meta platforms|facebook|rackspace|godaddy|zscaler|netskope|palo alto networks|mullvad|nordvpn|expressvpn|proton ag|private internet access|surfshark|cyberghost|windscribe|datacamp|m247|packethub|cdn77|serverius|tzulo|g-core|psychz|quadranet|zenlayer|frantech|buyvm|sharktech|melbikomas|hurricane electric|cogent communications|ntt america|level 3|tata communications|telia|gtt communications|choopa|leaseweb|scaleway|contabo|hostinger|bluehost|siteground|dreamhost|fly\.io|render|railway|vercel|netlify|heroku|github|gitlab|openai|anthropic|bytedance|ripe ncc|american registry for internet numbers|arin|apnic|lacnic|afrinic|iana|bell south|bellsouth|sbc internet)\b/i;
+
+const GENERIC_EMAIL_DOMAINS = new Set([
+  'arin.net',
+  'ripe.net',
+  'apnic.net',
+  'lacnic.net',
+  'afrinic.net',
+  'iana.org',
+  'gmail.com',
+  'googlemail.com',
+  'yahoo.com',
+  'outlook.com',
+  'hotmail.com',
+  'live.com',
+  'icloud.com',
+  'me.com',
+  'aol.com',
+  'protonmail.com',
+  'proton.me',
+  'comcast.net',
+  'att.net',
+  'verizon.net',
+  'cox.net',
+  'charter.net',
+]);
+
+const GENERIC_RDAP_NETNAME_RE =
+  /^(net-|ripe-|apnic-|lacnic-|afrinic-|arin-|dynamic|pool|dhcp|broadband|dsl|cable|static|res-|cust-|ip-|block-|unknown)/i;
 
 // Always-automated ad-review & hyperscaler crawler ASNs (dropped even with UTMs/fbclid)
 const ALWAYS_AUTOMATED_CRAWLER_ASNS = new Set([
@@ -338,11 +366,187 @@ function pruneMemCache(now: number) {
   }
 }
 
+export function clearIpIntelMemCache(): void {
+  IP_ORG_MEM_CACHE.clear();
+}
+
 export function getActiveIpinfoToken(): string {
   const fromEnv = (process.env.IPINFO_TOKEN || '').trim();
   if (fromEnv) return fromEnv;
   return (getCachedFunnelSettings().ipinfoToken || '').trim();
 }
+
+interface RdapEntity {
+  roles?: string[];
+  vcardArray?: unknown[];
+  entities?: RdapEntity[];
+}
+
+interface RdapResponse {
+  name?: string;
+  country?: string;
+  arin_originas0_originautnums?: number[];
+  entities?: RdapEntity[];
+}
+
+function parseVcardFields(vcardArray: unknown): {
+  fn: string | null;
+  org: string | null;
+  kind: string | null;
+  emails: string[];
+  city: string | null;
+  region: string | null;
+} {
+  const out = {
+    fn: null as string | null,
+    org: null as string | null,
+    kind: null as string | null,
+    emails: [] as string[],
+    city: null as string | null,
+    region: null as string | null,
+  };
+  if (!Array.isArray(vcardArray) || !Array.isArray(vcardArray[1])) return out;
+  for (const row of vcardArray[1]) {
+    if (!Array.isArray(row) || row.length < 4) continue;
+    const key = typeof row[0] === 'string' ? row[0].toLowerCase() : '';
+    const params = row[1] && typeof row[1] === 'object' ? (row[1] as Record<string, unknown>) : {};
+    const val = row[3];
+    if (key === 'fn' && typeof val === 'string' && val.trim() && !out.fn) {
+      out.fn = val.trim();
+    } else if (key === 'org' && typeof val === 'string' && val.trim() && !out.org) {
+      out.org = val.trim();
+    } else if (key === 'kind' && typeof val === 'string' && val.trim() && !out.kind) {
+      out.kind = val.trim().toLowerCase();
+    } else if (key === 'email' && typeof val === 'string' && val.includes('@')) {
+      out.emails.push(val.trim().toLowerCase());
+    } else if (key === 'adr') {
+      if (Array.isArray(val)) {
+        if (typeof val[3] === 'string' && val[3].trim() && !out.city) out.city = val[3].trim();
+        if (typeof val[4] === 'string' && val[4].trim() && !out.region) out.region = val[4].trim();
+      }
+      if (!out.city && !out.region && typeof params.label === 'string') {
+        // ARIN multi-line label often ends with: City\nST\nZIP\nCountry
+        const lines = params.label
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length >= 4) {
+          const maybeRegion = lines[lines.length - 3];
+          const maybeCity = lines[lines.length - 4];
+          if (/^[A-Z]{2}$/.test(maybeRegion) && /^[A-Za-z .'-]{2,40}$/.test(maybeCity)) {
+            out.city = maybeCity;
+            out.region = maybeRegion;
+          }
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function collectRdapEntities(entities: RdapEntity[] | undefined, depth = 0): RdapEntity[] {
+  if (!Array.isArray(entities) || depth > 2) return [];
+  const flat: RdapEntity[] = [];
+  for (const ent of entities) {
+    if (!ent || typeof ent !== 'object') continue;
+    flat.push(ent);
+    if (Array.isArray(ent.entities)) {
+      flat.push(...collectRdapEntities(ent.entities, depth + 1));
+    }
+  }
+  return flat;
+}
+
+async function lookupViaRdap(ip: string, baseline: IpIntelligence): Promise<IpIntelligence | null> {
+  try {
+    const res = await fetch(`https://rdap.org/ip/${encodeURIComponent(ip)}`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/rdap+json, application/json',
+        'User-Agent': 'ScottLeeseAnalytics/1.0 (+https://www.scottleese.com)',
+      },
+      signal: AbortSignal.timeout(1_600),
+    });
+    if (!res.ok) return null;
+
+    const data = (await res.json()) as RdapResponse;
+    const allEntities = collectRdapEntities(data.entities);
+
+    let bestOrg: string | null = null;
+    let bestCity: string | null = null;
+    let bestRegion: string | null = null;
+    let bestDomain: string | null = null;
+
+    // 1. Prefer explicit registrant org entity (skipping RIPE/ARIN maintainer handles like *-MNT)
+    for (const ent of allEntities) {
+      const roles = Array.isArray(ent.roles) ? ent.roles.map((r) => r.toLowerCase()) : [];
+      const vc = parseVcardFields(ent.vcardArray);
+      const isRegistrant = roles.includes('registrant');
+      const isHandleLike = Boolean(vc.fn && /-(MNT|RIPE|ARIN|APNIC|LACNIC|AFRINIC)$/i.test(vc.fn));
+
+      if (isRegistrant && vc.fn && !isHandleLike) {
+        if (!bestOrg || vc.kind === 'org') {
+          bestOrg = vc.fn;
+          if (vc.city) bestCity = vc.city;
+          if (vc.region) bestRegion = vc.region;
+        }
+      }
+      if (!bestOrg && vc.org && !/^(ORG-|MNT-)/i.test(vc.org)) {
+        bestOrg = vc.org;
+      }
+
+      if (!bestDomain) {
+        for (const em of vc.emails) {
+          const dom = em.split('@')[1]?.trim().toLowerCase();
+          if (
+            dom &&
+            /^[a-z0-9.-]+\.[a-z]{2,}$/.test(dom) &&
+            !GENERIC_EMAIL_DOMAINS.has(dom) &&
+            !RESIDENTIAL_AND_CLOUD_ISP_RE.test(dom)
+          ) {
+            bestDomain = dom;
+            break;
+          }
+        }
+      }
+    }
+
+    // 2. Fallback to RDAP netblock name only if it looks like a real org handle
+    if (!bestOrg && typeof data.name === 'string') {
+      const candidate = data.name.trim();
+      if (candidate.length >= 3 && !GENERIC_RDAP_NETNAME_RE.test(candidate)) {
+        bestOrg = candidate;
+      }
+    }
+
+    const originAs =
+      Array.isArray(data.arin_originas0_originautnums) &&
+      typeof data.arin_originas0_originautnums[0] === 'number'
+        ? `AS${data.arin_originas0_originautnums[0]}`
+        : null;
+
+    const classified = classifyOrganization(bestOrg);
+    const resolvedCountry =
+      (typeof data.country === 'string' && data.country.trim().slice(0, 8)) ||
+      baseline.countryCode;
+
+    if (!classified.orgName && !resolvedCountry) return null;
+
+    return {
+      countryCode: resolvedCountry,
+      region: baseline.region || (bestRegion ? bestRegion.slice(0, 64) : null),
+      city: baseline.city || (bestCity ? bestCity.slice(0, 64) : null),
+      asn: classified.asn || originAs,
+      orgName: classified.orgName,
+      orgDomain: classified.isBusinessNetwork ? bestDomain : null,
+      isBusinessNetwork: classified.isBusinessNetwork,
+    };
+  } catch {
+    return null;
+  }
+}
+
+const RDAP_DB_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days (allows faster upgrade when IPinfo is later added)
 
 export async function resolveIpIntelligence(
   ip: string,
@@ -354,8 +558,9 @@ export async function resolveIpIntelligence(
 ): Promise<IpIntelligence> {
   const baseline: IpIntelligence = {
     countryCode: headers.get('cf-ipcountry')?.trim().slice(0, 8) || null,
-    region: null,
-    city: null,
+    region:
+      (headers.get('cf-region') || headers.get('cf-region-code'))?.trim().slice(0, 64) || null,
+    city: headers.get('cf-ipcity')?.trim().slice(0, 64) || null,
     asn: null,
     orgName: null,
     orgDomain: null,
@@ -380,63 +585,75 @@ export async function resolveIpIntelligence(
     }
   }
 
+  let partial: IpIntelligence = baseline;
   const ipinfoToken = getActiveIpinfoToken();
-  if (!ipinfoToken) {
-    pruneMemCache(now);
-    IP_ORG_MEM_CACHE.set(ipHash, { value: baseline, expiresAt: now + MEM_CACHE_TTL_MS });
-    return baseline;
-  }
 
-  try {
-    const url = `https://ipinfo.io/${encodeURIComponent(ip)}/json?token=${encodeURIComponent(ipinfoToken)}`;
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(1_500),
-    });
-    if (!response.ok) return baseline;
+  if (ipinfoToken) {
+    try {
+      const url = `https://ipinfo.io/${encodeURIComponent(ip)}/json?token=${encodeURIComponent(ipinfoToken)}`;
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(1_500),
+      });
+      if (response.ok) {
+        const data = (await response.json()) as {
+          country?: string;
+          region?: string;
+          city?: string;
+          org?: string;
+          company?: { name?: string; domain?: string };
+        };
 
-    const data = (await response.json()) as {
-      country?: string;
-      region?: string;
-      city?: string;
-      org?: string;
-      company?: { name?: string; domain?: string };
-    };
+        const rawOrg =
+          (data?.company && typeof data.company.name === 'string' && data.company.name) ||
+          (typeof data?.org === 'string' ? data.org : '');
+        const classified = classifyOrganization(rawOrg);
+        const orgDomain =
+          (data?.company &&
+            typeof data.company.domain === 'string' &&
+            data.company.domain.trim().slice(0, 120)) ||
+          null;
 
-    const rawOrg =
-      (data?.company && typeof data.company.name === 'string' && data.company.name) ||
-      (typeof data?.org === 'string' ? data.org : '');
-    const classified = classifyOrganization(rawOrg);
-    const orgDomain =
-      (data?.company &&
-        typeof data.company.domain === 'string' &&
-        data.company.domain.trim().slice(0, 120)) ||
-      null;
+        const resolved: IpIntelligence = {
+          countryCode:
+            (typeof data?.country === 'string' && data.country.trim().slice(0, 8)) ||
+            baseline.countryCode,
+          region: (typeof data?.region === 'string' && data.region.trim().slice(0, 64)) || baseline.region,
+          city: (typeof data?.city === 'string' && data.city.trim().slice(0, 64)) || baseline.city,
+          asn: classified.asn,
+          orgName: classified.orgName,
+          orgDomain,
+          isBusinessNetwork: classified.isBusinessNetwork,
+        };
 
-    const resolved: IpIntelligence = {
-      countryCode:
-        (typeof data?.country === 'string' && data.country.trim().slice(0, 8)) ||
-        baseline.countryCode,
-      region: (typeof data?.region === 'string' && data.region.trim().slice(0, 64)) || null,
-      city: (typeof data?.city === 'string' && data.city.trim().slice(0, 64)) || null,
-      asn: classified.asn,
-      orgName: classified.orgName,
-      orgDomain,
-      isBusinessNetwork: classified.isBusinessNetwork,
-    };
-
-    pruneMemCache(now);
-    IP_ORG_MEM_CACHE.set(ipHash, { value: resolved, expiresAt: now + MEM_CACHE_TTL_MS });
-
-    if (cacheOps) {
-      cacheOps.write(ipHash, resolved, new Date(now + DB_CACHE_TTL_MS).toISOString());
+        if (resolved.orgName) {
+          pruneMemCache(now);
+          IP_ORG_MEM_CACHE.set(ipHash, { value: resolved, expiresAt: now + MEM_CACHE_TTL_MS });
+          if (cacheOps) {
+            cacheOps.write(ipHash, resolved, new Date(now + DB_CACHE_TTL_MS).toISOString());
+          }
+          return resolved;
+        }
+        partial = resolved;
+      }
+    } catch {
+      // Fall through to free RDAP fallback
     }
-
-    return resolved;
-  } catch {
-    return baseline;
   }
+
+  // Zero-key RDAP/ASN fallback when IPinfo is unconfigured, rate-limited, or missing org data
+  const rdapResolved = await lookupViaRdap(ip, partial);
+  const finalIntel = rdapResolved || partial;
+
+  pruneMemCache(now);
+  IP_ORG_MEM_CACHE.set(ipHash, { value: finalIntel, expiresAt: now + MEM_CACHE_TTL_MS });
+
+  if (cacheOps && rdapResolved?.orgName) {
+    cacheOps.write(ipHash, finalIntel, new Date(now + RDAP_DB_CACHE_TTL_MS).toISOString());
+  }
+
+  return finalIntel;
 }
 
 /**

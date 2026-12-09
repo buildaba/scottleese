@@ -20,7 +20,10 @@ interface SystemHealth {
   cronSecretConfigured: boolean;
   webhookConfigured: boolean;
   ipinfoConfigured: boolean;
+  rdapFallbackActive?: boolean;
   clarityConfigured: boolean;
+  rb2bConfigured?: boolean;
+  warmlyConfigured?: boolean;
   metaTestEventCodeSet: boolean;
 }
 
@@ -252,6 +255,8 @@ export default function AdminDashboardPage() {
   const [webhookUrlInput, setWebhookUrlInput] = useState('');
   const [clarityIdInput, setClarityIdInput] = useState('');
   const [ipinfoTokenInput, setIpinfoTokenInput] = useState('');
+  const [rb2bKeyInput, setRb2bKeyInput] = useState('');
+  const [warmlyClientIdInput, setWarmlyClientIdInput] = useState('');
   const [adSpendInput, setAdSpendInput] = useState('');
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState<string | null>(null);
@@ -286,6 +291,8 @@ export default function AdminDashboardPage() {
           setWebhookUrlInput(data.funnelSettings.leadWebhookUrl || '');
           setClarityIdInput(data.funnelSettings.clarityProjectId || '');
           setIpinfoTokenInput(data.funnelSettings.ipinfoToken || '');
+          setRb2bKeyInput(data.funnelSettings.rb2bKey || '');
+          setWarmlyClientIdInput(data.funnelSettings.warmlyClientId || '');
           setAdSpendInput(
             data.funnelSettings.monthlyAdSpend ? String(data.funnelSettings.monthlyAdSpend) : ''
           );
@@ -408,10 +415,18 @@ export default function AdminDashboardPage() {
           leadWebhookUrl: webhookUrlInput,
           clarityProjectId: clarityIdInput,
           ipinfoToken: ipinfoTokenInput,
+          rb2bKey: rb2bKeyInput,
+          warmlyClientId: warmlyClientIdInput,
           monthlyAdSpend: Number(adSpendInput) || 0,
         }),
       });
       if (res.ok) {
+        try {
+          sessionStorage.removeItem('slc_clarity_id_v1');
+          sessionStorage.removeItem('slc_visitor_id_v1');
+        } catch {
+          // ignore storage errors
+        }
         await fetchStore();
         setSettingsSavedMsg('Saved live to /data volume — active immediately.');
         setTimeout(() => setSettingsSavedMsg(null), 4000);
@@ -1983,11 +1998,23 @@ export default function AdminDashboardPage() {
                         : 'Live Production Attribution',
                     },
                     {
-                      label: 'Company IP Radar (IPinfo)',
-                      ok: systemHealth.ipinfoConfigured,
+                      label: 'Company IP Radar',
+                      ok: true,
                       detail: systemHealth.ipinfoConfigured
-                        ? 'Resolving corporate networks'
-                        : 'Optional — paste free IPinfo token below',
+                        ? 'IPinfo + free RDAP/ASN fallback active'
+                        : 'Free RDAP/ASN active — add IPinfo token below for city/geo',
+                    },
+                    {
+                      label: 'Visitor ID Pixels (Warmly / RB2B)',
+                      ok: Boolean(systemHealth.rb2bConfigured || systemHealth.warmlyConfigured),
+                      detail:
+                        systemHealth.rb2bConfigured && systemHealth.warmlyConfigured
+                          ? 'RB2B + Warmly active on public pages'
+                          : systemHealth.rb2bConfigured
+                            ? 'RB2B active on public pages'
+                            : systemHealth.warmlyConfigured
+                              ? 'Warmly active on public pages'
+                              : 'Optional — paste free Warmly or RB2B ID below',
                     },
                   ].map((item) => (
                     <div
@@ -2108,6 +2135,32 @@ export default function AdminDashboardPage() {
 
                 <div>
                   <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    Warmly Client ID (Optional visitor ID — suppressed on /admin &amp; /brief)
+                  </label>
+                  <input
+                    type="text"
+                    value={warmlyClientIdInput}
+                    onChange={(e) => setWarmlyClientIdInput(e.target.value)}
+                    placeholder="e.g. 9f3c1a2b-... (from Warmly Script Setup)"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                    RB2B Account Key (Optional visitor ID — suppressed on /admin &amp; /brief)
+                  </label>
+                  <input
+                    type="text"
+                    value={rb2bKeyInput}
+                    onChange={(e) => setRb2bKeyInput(e.target.value)}
+                    placeholder="e.g. X1Y2Z3A4B5 (from RB2B Script Setup)"
+                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
                     Manual Ad Spend Override ($ USD — leave 0 to use live Meta 30d spend)
                   </label>
                   <input
@@ -2143,13 +2196,20 @@ export default function AdminDashboardPage() {
 
             {/* Calendar Webhook & Redirect Setup Card */}
             <div className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-6 space-y-4">
-              <div>
-                <h3 className="text-lg font-serif text-[#141413]">
-                  Cal.com / Calendly Automation Endpoints
-                </h3>
-                <p className="text-xs text-[#3d3a34] mt-0.5">
-                  Paste these into your calendar event settings so booked calls automatically stop drip emails, update the pipeline, and fire deduplicated Meta CAPI <code className="font-mono">Schedule</code> events. Enable parameter forwarding on the redirect URL and attach your Railway <code className="font-mono">BOOKING_WEBHOOK_SECRET</code> as <code className="font-mono">?token=SECRET</code> or header <code className="font-mono">x-webhook-secret</code>.
-                </p>
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-serif text-[#141413]">
+                    Cal.com / Calendly Automation Endpoints
+                  </h3>
+                  <p className="text-xs text-[#3d3a34] mt-0.5">
+                    Reference endpoints for your booking webhook (stops drip emails, updates pipeline, fires Meta CAPI <code className="font-mono">Schedule</code>) and <code className="font-mono">/audit/confirmed</code> redirect (auto-handled via embed <code className="font-mono">postMessage</code> on Cal.com Free).
+                  </p>
+                </div>
+                {systemHealth?.bookingUrlConfigured && systemHealth?.bookingWebhookSecretConfigured && (
+                  <span className="shrink-0 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-medium">
+                    Webhook &amp; Embed Active
+                  </span>
+                )}
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {[
