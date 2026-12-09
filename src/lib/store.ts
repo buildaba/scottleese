@@ -261,6 +261,7 @@ export interface FunnelSettings {
   ipinfoToken?: string;
   rb2bKey?: string;
   warmlyClientId?: string;
+  excludedIpHashes?: string[];
   monthlyAdSpend?: number;
 }
 
@@ -356,6 +357,9 @@ export function readStore(): PlatformStore {
         ipinfoToken: parsed.funnelSettings?.ipinfoToken || '',
         rb2bKey: parsed.funnelSettings?.rb2bKey || '',
         warmlyClientId: parsed.funnelSettings?.warmlyClientId || '',
+        excludedIpHashes: Array.isArray(parsed.funnelSettings?.excludedIpHashes)
+          ? parsed.funnelSettings.excludedIpHashes.filter((x: unknown): x is string => typeof x === 'string')
+          : [],
         monthlyAdSpend: Number(parsed.funnelSettings?.monthlyAdSpend || 0),
       },
       socialTracker: parsed.socialTracker,
@@ -384,6 +388,7 @@ export function getCachedFunnelSettings(): FunnelSettings {
     ipinfoToken: store.funnelSettings?.ipinfoToken || '',
     rb2bKey: store.funnelSettings?.rb2bKey || '',
     warmlyClientId: store.funnelSettings?.warmlyClientId || '',
+    excludedIpHashes: store.funnelSettings?.excludedIpHashes || [],
     monthlyAdSpend: Number(store.funnelSettings?.monthlyAdSpend || 0),
   };
   cachedFunnelSettings = { value, expiresAt: now + FUNNEL_CACHE_TTL_MS };

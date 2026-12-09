@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
+import { isSelfExcluded } from '@/lib/firstPartyAnalytics';
 
 const CLARITY_CACHE_KEY = 'slc_clarity_id_v1';
 let sessionLookupDone = false;
@@ -10,15 +11,22 @@ let sessionLookupDone = false;
 export default function MicrosoftClarity() {
   const pathname = usePathname();
   const isPrivateRoute = /^\/(admin|unlock|brief)(\/|$)/i.test(pathname || '');
-  const [clarityId, setClarityId] = useState(
-    (process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || '').trim()
-  );
+  const [clarityId, setClarityId] = useState('');
 
   useEffect(() => {
-    if (clarityId || isPrivateRoute || sessionLookupDone) return;
+    if (clarityId || isPrivateRoute || isSelfExcluded() || sessionLookupDone) return;
     sessionLookupDone = true;
 
     let cancelled = false;
+    const fromEnv = (process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || '').trim();
+    if (fromEnv) {
+      Promise.resolve(fromEnv).then((id) => {
+        if (!cancelled) setClarityId(id);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
     let cached: string | null = null;
     try {
       cached = sessionStorage.getItem(CLARITY_CACHE_KEY);

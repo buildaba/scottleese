@@ -1,9 +1,53 @@
 'use client';
 
+export const INTERNAL_TEAM_COOKIE = 'slc_internal_team';
+export const EXCLUDE_SELF_STORAGE_KEY = 'slc_exclude_self';
+
 const RESTRICTED_PATH_RE = /^\/(admin|unlock|api|_next)(\/|$)/i;
 const SESSION_ID_KEY = 'slc_fp_sid';
 const VISITOR_TOKEN_KEY = 'slc_vt_token';
 const UTM_SESSION_KEY = 'slc_fp_utm';
+
+function readCookieValue(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export function isSelfExcluded(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const stored = window.localStorage?.getItem(EXCLUDE_SELF_STORAGE_KEY);
+    if (stored === '0') return false;
+    if (stored === '1') return true;
+  } catch {
+    // ignore private-mode storage errors
+  }
+  return readCookieValue(INTERNAL_TEAM_COOKIE) === '1';
+}
+
+export function setSelfExcluded(excluded: boolean): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  try {
+    window.localStorage?.setItem(EXCLUDE_SELF_STORAGE_KEY, excluded ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${INTERNAL_TEAM_COOKIE}=${excluded ? '1' : '0'}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
+export function autoExcludeAdminBrowser(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const stored = window.localStorage?.getItem(EXCLUDE_SELF_STORAGE_KEY);
+    if (stored === '0') return false;
+  } catch {
+    // ignore storage errors
+  }
+  setSelfExcluded(true);
+  return true;
+}
 
 let lastSentPath = '';
 let lastSentAt = 0;
@@ -161,6 +205,7 @@ function dispatchBeacon(endpoint: string, payload: Record<string, unknown>): voi
 
 export function sendFirstPartyPageview(pathname?: string): void {
   if (typeof window === 'undefined') return;
+  if (isSelfExcluded()) return;
   const cleanPath = (pathname ?? window.location.pathname ?? '/').split('?')[0].split('#')[0] || '/';
   if (isSuppressedAnalyticsPath(cleanPath)) return;
 
@@ -200,6 +245,7 @@ export interface EngagementEventInput {
 
 export function sendFirstPartyEngagement(input: EngagementEventInput): void {
   if (typeof window === 'undefined') return;
+  if (isSelfExcluded()) return;
   const cleanPath = (input.path ?? window.location.pathname ?? '/').split('?')[0].split('#')[0] || '/';
   if (isSuppressedAnalyticsPath(cleanPath)) return;
 

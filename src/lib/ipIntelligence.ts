@@ -185,6 +185,31 @@ export function createDailyVisitorHash(ip: string, userAgent = '', dateOverride?
     .slice(0, 32);
 }
 
+export function isExcludedInternalIp(ip: string | null | undefined): boolean {
+  if (!ip || isPrivateOrLoopbackIp(ip)) return false;
+  const list = getCachedFunnelSettings().excludedIpHashes || [];
+  if (list.length === 0) return false;
+  return list.includes(hashIpForCache(ip));
+}
+
+export function buildRecentVisitorHashesForIp(
+  ip: string,
+  userAgent = '',
+  lookbackDays = 90
+): string[] {
+  const normalized = normalizeIp(ip);
+  if (!normalized) return [];
+  const hashes = new Set<string>();
+  const now = new Date();
+  // Include +1 day to cover UTC boundary differences
+  for (let offset = -1; offset <= lookbackDays; offset++) {
+    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - offset));
+    const day = d.toISOString().slice(0, 10);
+    hashes.add(createDailyVisitorHash(normalized, userAgent, day));
+  }
+  return Array.from(hashes);
+}
+
 export function isBotUserAgent(userAgent: string | null | undefined): boolean {
   if (!userAgent || typeof userAgent !== 'string') return true;
   const trimmed = userAgent.trim();

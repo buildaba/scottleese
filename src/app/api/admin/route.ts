@@ -133,6 +133,7 @@ export async function POST(request: NextRequest) {
         ipinfoToken: nextIpinfo,
         rb2bKey: cleanRb2b,
         warmlyClientId: cleanWarmly,
+        excludedIpHashes: store.funnelSettings?.excludedIpHashes || [],
         monthlyAdSpend: Math.max(0, Number(body.monthlyAdSpend || 0) || 0),
       };
       writeStore(store);

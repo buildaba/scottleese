@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import type { PlatformStore, AuditLead, AdvisoryLead } from '@/lib/store';
 import TrafficRadarTab from '@/components/admin/TrafficRadarTab';
 import SocialTrackerTab from '@/components/admin/SocialTrackerTab';
+import { autoExcludeAdminBrowser } from '@/lib/firstPartyAnalytics';
 
 type AdminTab = 'pipeline' | 'recruiting' | 'inquiries' | 'traffic' | 'social' | 'settings';
 type PipelineFilter = 'all' | 'action_needed' | 'booked' | 'showed' | 'closed' | 'filtered';
@@ -304,6 +305,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   useEffect(() => {
+    autoExcludeAdminBrowser();
     fetchStore();
     fetch('/api/meta/campaigns', { cache: 'no-store' })
       .then((res) => res.json())

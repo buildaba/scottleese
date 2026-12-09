@@ -2,12 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   createDailyVisitorHash,
   extractClientIp,
+  hashIpForCache,
   isAutomatedDatacenterTraffic,
   isBotUserAgent,
+  isExcludedInternalIp,
+  isPrivateOrLoopbackIp,
   resolveIpIntelligence,
   sanitizePublicPath,
   verifyVisitorToken,
 } from '@/lib/ipIntelligence';
+import { SESSION_COOKIE_NAME, verifyAdminSessionToken } from '@/lib/adminAuth';
 import {
   getCachedIpOrg,
   recordEngagement,
@@ -117,7 +121,17 @@ export async function POST(request: NextRequest) {
     }
 
     const ip = extractClientIp(request.headers);
+    const teamCookie = request.cookies.get('slc_internal_team')?.value;
+    const explicitTestMode = teamCookie === '0';
+    const isAdminSession =
+      !explicitTestMode &&
+      (await verifyAdminSessionToken(request.cookies.get(SESSION_COOKIE_NAME)?.value));
+    if (teamCookie === '1' || isAdminSession || (!explicitTestMode && isExcludedInternalIp(ip))) {
+      return NextResponse.json({ ok: true, ignored: true, reason: 'internal_team' }, { status: 202 });
+    }
+
     const visitorHash = createDailyVisitorHash(ip, userAgent);
+    const ipHash = ip && !isPrivateOrLoopbackIp(ip) ? hashIpForCache(ip) : null;
     const now = Date.now();
 
     if (!checkRateLimit(visitorHash, now)) {
@@ -216,6 +230,7 @@ export async function POST(request: NextRequest) {
 
     const stored = recordEngagement({
       visitorHash,
+      ipHash,
       sessionId,
       path: cleanPath,
       pageVariant: cleanSymbolic(body.page_variant),

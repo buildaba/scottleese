@@ -19,6 +19,7 @@ interface SqliteDb {
 
 export interface PageviewInsert {
   visitorHash: string;
+  ipHash?: string | null;
   sessionId: string;
   path: string;
   referrerHost: string | null;
@@ -44,6 +45,7 @@ export interface PageviewInsert {
 
 export interface EngagementInsert {
   visitorHash: string;
+  ipHash?: string | null;
   sessionId: string;
   path: string;
   pageVariant: string | null;
@@ -388,6 +390,19 @@ function getDb(): SqliteDb | null {
       );
     `);
 
+    for (const migrationSql of [
+      `ALTER TABLE site_pageviews ADD COLUMN ip_hash TEXT`,
+      `ALTER TABLE site_page_engagement ADD COLUMN ip_hash TEXT`,
+      `CREATE INDEX IF NOT EXISTS idx_pv_ip_hash ON site_pageviews (ip_hash)`,
+      `CREATE INDEX IF NOT EXISTS idx_eng_ip_hash ON site_page_engagement (ip_hash)`,
+    ]) {
+      try {
+        db.exec(migrationSql);
+      } catch {
+        // Column or index already exists
+      }
+    }
+
     dbInstance = db;
     return db;
   } catch (err) {
@@ -486,14 +501,15 @@ export function recordPageview(input: PageviewInsert): boolean {
   try {
     db.prepare(
       `INSERT INTO site_pageviews (
-        visitor_hash, session_id, path, referrer_host, referrer_medium,
+        visitor_hash, ip_hash, session_id, path, referrer_host, referrer_medium,
         utm_source, utm_medium, utm_campaign, utm_content, utm_term,
         click_id_type, device_type, country_code, region, city,
         org_name, org_domain, asn, is_business_network, is_high_intent_page,
         lead_ref_id, lead_match_source, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       input.visitorHash,
+      input.ipHash ?? null,
       input.sessionId,
       input.path,
       input.referrerHost,
@@ -529,13 +545,14 @@ export function recordEngagement(input: EngagementInsert): boolean {
   try {
     db.prepare(
       `INSERT INTO site_page_engagement (
-        visitor_hash, session_id, path, page_variant, event_kind, event_name,
+        visitor_hash, ip_hash, session_id, path, page_variant, event_kind, event_name,
         target_id, section_id, dwell_sec, max_scroll_pct, section_dwell_json,
         meta_json, device_type, utm_source, utm_campaign, click_id_type,
         lead_ref_id, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     ).run(
       input.visitorHash,
+      input.ipHash ?? null,
       input.sessionId,
       input.path,
       input.pageVariant,
@@ -557,6 +574,54 @@ export function recordEngagement(input: EngagementInsert): boolean {
     return true;
   } catch {
     return false;
+  }
+}
+
+export function purgeInternalVisitorData(opts: {
+  ipHash?: string | null;
+  visitorHashes?: string[];
+  sessionId?: string | null;
+}): { deletedPageviews: number; deletedEngagement: number } {
+  const db = getDb();
+  if (!db) return { deletedPageviews: 0, deletedEngagement: 0 };
+
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  if (opts.ipHash && opts.ipHash.trim()) {
+    conditions.push('ip_hash = ?');
+    params.push(opts.ipHash.trim());
+  }
+  if (opts.sessionId && opts.sessionId.trim().length >= 8) {
+    conditions.push('session_id = ?');
+    params.push(opts.sessionId.trim().slice(0, 80));
+  }
+  const cleanHashes = Array.from(
+    new Set((opts.visitorHashes || []).filter((h) => typeof h === 'string' && h.length >= 16))
+  ).slice(0, 200);
+  if (cleanHashes.length > 0) {
+    conditions.push(`visitor_hash IN (${cleanHashes.map(() => '?').join(', ')})`);
+    params.push(...cleanHashes);
+  }
+
+  if (conditions.length === 0) {
+    return { deletedPageviews: 0, deletedEngagement: 0 };
+  }
+
+  const whereClause = conditions.join(' OR ');
+  try {
+    const pvRes = db
+      .prepare(`DELETE FROM site_pageviews WHERE ${whereClause}`)
+      .run(...params) as { changes?: number | bigint } | undefined;
+    const engRes = db
+      .prepare(`DELETE FROM site_page_engagement WHERE ${whereClause}`)
+      .run(...params) as { changes?: number | bigint } | undefined;
+    return {
+      deletedPageviews: Number(pvRes?.changes || 0),
+      deletedEngagement: Number(engRes?.changes || 0),
+    };
+  } catch {
+    return { deletedPageviews: 0, deletedEngagement: 0 };
   }
 }
 

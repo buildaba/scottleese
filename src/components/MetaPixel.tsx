@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
+import { isSelfExcluded } from '@/lib/firstPartyAnalytics';
 
 declare global {
   interface Window {
@@ -29,7 +30,7 @@ export function fireBrowserMetaEvent(
   params: Record<string, unknown>,
   eventId?: string
 ) {
-  if (typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+  if (typeof window === 'undefined' || typeof window.fbq !== 'function' || isSelfExcluded()) return;
   const isStandard =
     eventName === 'Lead' || eventName === 'Schedule' || eventName === 'ViewContent';
   if (eventId) {
@@ -49,7 +50,7 @@ export default function MetaPixel() {
 
   // Fire SPA PageView on Next.js client-side route transitions (initial PageView fires in inline script)
   useEffect(() => {
-    if (!pixelId || isPrivateRoute || typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+    if (!pixelId || isPrivateRoute || isSelfExcluded() || typeof window === 'undefined' || typeof window.fbq !== 'function') return;
     if (lastPageViewPath.current === null) {
       lastPageViewPath.current = pathname;
       return;
@@ -62,7 +63,7 @@ export default function MetaPixel() {
 
   // Fire clean high-intent BOFU ViewContent signals once per route on core commercial pages.
   useEffect(() => {
-    if (!pixelId || isPrivateRoute || typeof window === 'undefined' || typeof window.fbq !== 'function') return;
+    if (!pixelId || isPrivateRoute || isSelfExcluded() || typeof window === 'undefined' || typeof window.fbq !== 'function') return;
     if (lastViewContentPath.current === pathname) return;
 
     const matchBofu = (): { content_name: string; content_category: string } | null => {
@@ -106,16 +107,23 @@ export default function MetaPixel() {
       onReady={() => setPixelReady(true)}
     >
       {`
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', '${pixelId}');
-        fbq('track', 'PageView');
+        (function() {
+          try {
+            if (document.cookie.indexOf('slc_internal_team=1') !== -1 || window.localStorage.getItem('slc_exclude_self') === '1') {
+              return;
+            }
+          } catch (e) {}
+          !function(f,b,e,v,n,t,s)
+          {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+          n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s)}(window, document,'script',
+          'https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init', '${pixelId}');
+          fbq('track', 'PageView');
+        })();
       `}
     </Script>
   );

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
+import { isSelfExcluded } from '@/lib/firstPartyAnalytics';
 
 const VISITOR_ID_CACHE_KEY = 'slc_visitor_id_v1';
 const RB2B_RE = /^[a-zA-Z0-9_-]{6,32}$/;
@@ -19,17 +20,24 @@ export default function VisitorIdScripts() {
   const pathname = usePathname();
   const isPrivateRoute = /^\/(admin|unlock|brief)(\/|$)/i.test(pathname || '');
 
-  const [ids, setIds] = useState<VisitorIds>(() => ({
-    rb2bKey: (process.env.NEXT_PUBLIC_RB2B_KEY || '').trim(),
-    warmlyClientId: (process.env.NEXT_PUBLIC_WARMLY_CLIENT_ID || '').trim(),
-  }));
+  const [ids, setIds] = useState<VisitorIds>({ rb2bKey: '', warmlyClientId: '' });
 
   useEffect(() => {
-    if (isPrivateRoute || sessionLookupDone) return;
+    if (isPrivateRoute || isSelfExcluded() || sessionLookupDone) return;
     if (ids.rb2bKey && ids.warmlyClientId) return;
     sessionLookupDone = true;
 
     let cancelled = false;
+    const envRb2b = (process.env.NEXT_PUBLIC_RB2B_KEY || '').trim();
+    const envWarmly = (process.env.NEXT_PUBLIC_WARMLY_CLIENT_ID || '').trim();
+    if (envRb2b && envWarmly) {
+      Promise.resolve({ rb2bKey: envRb2b, warmlyClientId: envWarmly }).then((next) => {
+        if (!cancelled) setIds(next);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
     try {
       const rawCached = sessionStorage.getItem(VISITOR_ID_CACHE_KEY);
       if (rawCached) {

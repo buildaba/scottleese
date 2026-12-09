@@ -7,6 +7,12 @@ import type {
   TrafficIntelligenceSummary,
 } from '@/lib/analyticsDb';
 import type { ResolvedLeadProfile } from '@/lib/ipIntelligence';
+import {
+  EXCLUDE_SELF_STORAGE_KEY,
+  getOrCreateSessionId,
+  isSelfExcluded,
+  setSelfExcluded,
+} from '@/lib/firstPartyAnalytics';
 
 interface TrafficApiResponse {
   summary: TrafficIntelligenceSummary;
@@ -23,6 +29,8 @@ interface TrafficApiResponse {
     bookingUrlConfigured: boolean;
     pixelConfigured: boolean;
     metaTestEventCodeSet: boolean;
+    excludedNetworksCount?: number;
+    currentIpExcluded?: boolean;
   };
 }
 
@@ -173,6 +181,16 @@ export default function TrafficRadarTab({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedEngPath, setSelectedEngPath] = useState<string>('/audit');
+  const [selfExcluded, setSelfExcludedState] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return true;
+    try {
+      return window.localStorage?.getItem(EXCLUDE_SELF_STORAGE_KEY) !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const [purgingSelf, setPurgingSelf] = useState(false);
+  const [purgeNotice, setPurgeNotice] = useState<string | null>(null);
 
   // Lead Timeline Drawer State (manual selection overrides initialInspectLeadId)
   const [manualDrawerLeadId, setManualDrawerLeadId] = useState<string | null>(null);
@@ -356,6 +374,67 @@ export default function TrafficRadarTab({
     }
   };
 
+  const handleToggleSelfExclude = () => {
+    const next = !isSelfExcluded();
+    setSelfExcluded(next);
+    setSelfExcludedState(next);
+    setPurgeNotice(
+      next
+        ? 'This browser is now excluded from first-party analytics, Meta Pixel, Clarity, Warmly, and RB2B.'
+        : 'Test Mode enabled on this browser — visits will count until you re-enable exclusion.'
+    );
+  };
+
+  const handleExcludeAndPurgeSelf = async () => {
+    setPurgingSelf(true);
+    setPurgeNotice(null);
+    try {
+      setSelfExcluded(true);
+      setSelfExcludedState(true);
+      const res = await fetch('/api/admin/traffic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'exclude_and_purge_self',
+          sessionId: getOrCreateSessionId(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setPurgeNotice(json.error || 'Could not purge past visits.');
+        return;
+      }
+      const pv = Number(json.deletedPageviews || 0);
+      const eng = Number(json.deletedEngagement || 0);
+      setPurgeNotice(
+        `Done — purged ${pv} past pageview(s) and ${eng} engagement event(s) from this browser/network, and added your current IP to the permanent server-side exclusion list (covers Incognito & Wi-Fi devices too).`
+      );
+      await loadTraffic(days);
+    } catch {
+      setPurgeNotice('Network error while purging visits.');
+    } finally {
+      setPurgingSelf(false);
+    }
+  };
+
+  const handleClearExcludedNetworks = async () => {
+    setPurgingSelf(true);
+    setPurgeNotice(null);
+    try {
+      const res = await fetch('/api/admin/traffic', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'clear_excluded_ips' }),
+      });
+      if (res.ok) {
+        setPurgeNotice('Cleared saved network IP exclusions (your browser cookie remains excluded).');
+        await loadTraffic(days);
+      }
+    } finally {
+      setPurgingSelf(false);
+    }
+  };
+
   const summary = data?.summary;
   const engagement = data?.engagement;
   const cfg = data?.config;
@@ -474,6 +553,65 @@ export default function TrafficRadarTab({
               <span className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/10 text-[#6b665e]">
                 {summary.filteredBotHits.toLocaleString()} bots &amp; ad crawlers filtered
               </span>
+            )}
+          </div>
+
+          {/* Internal Team Self-Exclusion & Past Visit Purge */}
+          <div className="rounded-xl p-4 border border-[#141413]/[0.09] bg-[#f0eee6] text-xs text-[#3d3a34] space-y-2.5">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`px-2 py-0.5 rounded font-medium border ${
+                    selfExcluded
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-amber-50 border-amber-300 text-amber-900'
+                  }`}
+                >
+                  {selfExcluded ? 'Your Browser: Excluded ✓' : 'Test Mode: Counting Your Visits'}
+                </span>
+                {cfg.currentIpExcluded ? (
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 font-medium">
+                    Current Network IP: Excluded ({cfg.excludedNetworksCount || 1})
+                  </span>
+                ) : (
+                  <span className="text-[#6b665e]">
+                    Admin sessions are excluded automatically. Click right to also exclude Incognito/Wi-Fi devices &amp; wipe your past test visits.
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  disabled={purgingSelf}
+                  onClick={handleExcludeAndPurgeSelf}
+                  className="px-3 py-1.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer disabled:opacity-50"
+                >
+                  {purgingSelf ? 'Purging...' : 'Exclude My Network & Purge Past Visits'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleSelfExclude}
+                  className="px-3 py-1.5 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413] text-[#141413] text-xs font-medium cursor-pointer"
+                >
+                  {selfExcluded ? 'Test Mode (Count Me)' : 'Exclude This Browser'}
+                </button>
+                {(cfg.excludedNetworksCount || 0) > 0 && (
+                  <button
+                    type="button"
+                    disabled={purgingSelf}
+                    onClick={handleClearExcludedNetworks}
+                    className="px-2.5 py-1.5 rounded-lg text-[11px] text-[#6b665e] hover:text-[#141413] underline cursor-pointer"
+                  >
+                    Reset IPs
+                  </button>
+                )}
+              </div>
+            </div>
+            {purgeNotice && (
+              <div className="text-[11px] font-medium text-emerald-900 bg-white/80 border border-emerald-200 rounded-lg px-3 py-2">
+                {purgeNotice}
+              </div>
             )}
           </div>
 
