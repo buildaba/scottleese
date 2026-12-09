@@ -269,6 +269,10 @@ export default function AdminDashboardPage() {
   const [capiFiringId, setCapiFiringId] = useState<string | null>(null);
   const [openScriptLeadId, setOpenScriptLeadId] = useState<string | null>(null);
   const [openDossierLeadId, setOpenDossierLeadId] = useState<string | null>(null);
+  const [openMoreStageLeadId, setOpenMoreStageLeadId] = useState<string | null>(null);
+  const [openWonLeadId, setOpenWonLeadId] = useState<string | null>(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showCampaignRows, setShowCampaignRows] = useState(false);
 
@@ -646,20 +650,21 @@ export default function AdminDashboardPage() {
     <div className="min-h-screen bg-[#faf9f5] text-[#141413] pt-28 pb-24 px-4 sm:px-6">
       <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-7 border-b border-[#141413]/[0.09]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#141413]/[0.09]">
           <div>
-            <div className="inline-flex flex-wrap items-center gap-2 text-xs text-[#6b665e] mb-2">
-              <span className="px-2.5 py-0.5 rounded-md bg-[#f0eee6] text-[#141413] font-medium">
-                Internal Funnel
-              </span>
-              {currentAdminEmail && <span>Signed in as {currentAdminEmail}</span>}
+            <div className="inline-flex flex-wrap items-center gap-2 text-xs text-[#6b665e] mb-1.5">
+              {currentAdminEmail && <span>{currentAdminEmail}</span>}
+              {currentAdminEmail && <span className="text-[#141413]/20">&middot;</span>}
+              <Link href="/" className="hover:text-[#141413] underline underline-offset-4">
+                View Site ↗
+              </Link>
             </div>
             <h1 className="text-3xl sm:text-4xl font-serif tracking-tight text-[#141413]">
               Revenue &amp; Funnel Desk
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={fetchStore}
@@ -669,15 +674,9 @@ export default function AdminDashboardPage() {
             </button>
             <Link
               href="/audit"
-              className="px-3.5 py-2 rounded-lg border border-[#141413]/15 hover:border-[#141413]/40 bg-white text-xs font-medium text-[#141413] transition-colors"
-            >
-              Open /audit ↗
-            </Link>
-            <Link
-              href="/"
               className="px-3.5 py-2 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium transition-colors"
             >
-              View Site →
+              Open /audit ↗
             </Link>
             <button
               type="button"
@@ -686,7 +685,7 @@ export default function AdminDashboardPage() {
                 router.replace('/unlock');
                 router.refresh();
               }}
-              className="px-3.5 py-2 rounded-lg border border-[#141413]/12 hover:border-[#141413]/35 bg-transparent text-xs text-[#6b665e] hover:text-[#141413] cursor-pointer transition-colors"
+              className="px-3 py-2 rounded-lg text-xs text-[#6b665e] hover:text-[#141413] cursor-pointer transition-colors"
             >
               Sign Out
             </button>
@@ -694,16 +693,16 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto gap-1.5 py-5 border-b border-[#141413]/[0.09] mb-8 no-scrollbar">
+        <div className="flex overflow-x-auto gap-1.5 py-4 border-b border-[#141413]/[0.09] mb-7 no-scrollbar">
           {[
             { id: 'pipeline', label: `Pipeline (${unifiedPipeline.length})` },
             { id: 'recruiting', label: `Recruiting (${recruitingCount})` },
-            { id: 'inquiries', label: `Inquiries & List (${inquiriesCount})` },
-            { id: 'traffic', label: 'Traffic Radar' },
-            { id: 'social', label: 'Social Reach' },
+            { id: 'inquiries', label: `Inquiries (${inquiriesCount})` },
+            { id: 'traffic', label: 'Traffic' },
+            { id: 'social', label: 'Social' },
             {
               id: 'settings',
-              label: setupWarnings.length > 0 ? `Funnel Settings (${setupWarnings.length})` : 'Funnel Settings',
+              label: setupWarnings.length > 0 ? `Settings (${setupWarnings.length})` : 'Settings',
             },
           ].map((tab) => {
             const active = activeTab === tab.id;
@@ -825,45 +824,52 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            {/* Live Meta Ads Status & 30-Day Spend Strip */}
+            {/* Unified Meta Ads & CAPI Status Strip */}
             {metaApiStatus && (
-              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[#3d3a34]">
                     <span className="inline-flex items-center gap-1.5 font-medium text-[#141413]">
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          metaApiStatus.hasPixel && !systemHealth?.metaTestEventCodeSet
+                          metaApiStatus.hasPixel &&
+                          !systemHealth?.metaTestEventCodeSet &&
+                          !metaApiStatus.apiError
                             ? 'bg-emerald-600'
                             : 'bg-amber-500'
                         }`}
                       />
-                      Meta Pixel &amp; CAPI
+                      Meta Ads &amp; CAPI
                     </span>
-                    <span className="text-[#6b665e]">
-                      Pixel {metaApiStatus.pixelId || 'Not set'}
-                    </span>
-                    {metaApiStatus.adAccountId && (
-                      <span className="text-[#6b665e]">
-                        &middot; {metaApiStatus.adAccountId}
-                      </span>
-                    )}
                     {metaApiStatus.isConnected && !metaApiStatus.apiError && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#f0eee6] text-[#141413] font-medium">
-                        30d Meta Spend: ${(metaApiStatus.live30dSpend || 0).toLocaleString()}
+                      <>
+                        <span className="text-[#141413]/20">&middot;</span>
+                        <span>
+                          30d Spend:{' '}
+                          <strong className="text-[#141413]">
+                            ${(metaApiStatus.live30dSpend || 0).toLocaleString()}
+                          </strong>
+                        </span>
+                      </>
+                    )}
+                    {systemHealth?.capiLedger && systemHealth.capiLedger.sentLast7d > 0 && (
+                      <>
+                        <span className="text-[#141413]/20">&middot;</span>
+                        <span className="text-[#6b665e]">
+                          {systemHealth.capiLedger.sentLast7d} CAPI events (7d)
+                        </span>
+                      </>
+                    )}
+                    {systemHealth?.capiLedger && systemHealth.capiLedger.retryPending > 0 && (
+                      <span className="px-2 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-900 font-medium text-[11px]">
+                        {systemHealth.capiLedger.retryPending} retry queued
                       </span>
                     )}
                     {metaApiStatus.apiError && (
-                      <span
-                        className={`px-2.5 py-0.5 rounded-md border ${
-                          /ads_read|ads_management|#200/i.test(metaApiStatus.apiError)
-                            ? 'bg-[#f0eee6] text-[#6b665e] border-[#141413]/10'
-                            : 'bg-amber-50 text-amber-900 border-amber-200'
-                        }`}
-                      >
+                      <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 text-[11px]">
                         {/ads_read|ads_management|#200/i.test(metaApiStatus.apiError)
-                          ? 'CAPI Active · Add ads_read scope to auto-sync 30d spend'
-                          : `Meta API Notice: ${metaApiStatus.apiError.slice(0, 90)}`}
+                          ? 'CAPI Live · Connect ads_read token to sync 30d spend'
+                          : `Meta notice: ${metaApiStatus.apiError.slice(0, 80)}`}
                       </span>
                     )}
                   </div>
@@ -872,7 +878,7 @@ export default function AdminDashboardPage() {
                     <button
                       type="button"
                       onClick={() => setShowCampaignRows((v) => !v)}
-                      className="text-xs font-medium text-[#3d3a34] hover:text-[#141413] underline underline-offset-4 cursor-pointer self-start sm:self-auto"
+                      className="text-xs font-medium text-[#3d3a34] hover:text-[#141413] underline underline-offset-4 cursor-pointer"
                     >
                       {showCampaignRows
                         ? 'Hide Campaigns'
@@ -884,7 +890,7 @@ export default function AdminDashboardPage() {
                 {showCampaignRows &&
                   metaApiStatus.liveCampaigns &&
                   metaApiStatus.liveCampaigns.length > 0 && (
-                    <div className="mt-4 pt-4 border-t border-[#141413]/[0.08] overflow-x-auto">
+                    <div className="mt-3.5 pt-3.5 border-t border-[#141413]/[0.08] overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
                           <tr className="text-[#6b665e] border-b border-[#141413]/[0.08]">
@@ -924,17 +930,17 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            {/* Pipeline Filter Pills + Search + CSV Export */}
+            {/* Pipeline Filter Pills + Search + Unified Export Menu */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
                     { id: 'all', label: `All (${unifiedPipeline.length})` },
-                    { id: 'action_needed', label: `Needs Follow-Up (${actionNeededCount})` },
+                    { id: 'action_needed', label: `Follow-Up (${actionNeededCount})` },
                     { id: 'booked', label: `Booked (${bookedLeads.length})` },
                     { id: 'showed', label: `Showed (${showedLeads.length})` },
-                    { id: 'closed', label: `Closed Won (${closedLeads.length})` },
-                    { id: 'filtered', label: 'Early Stage / Filtered' },
+                    { id: 'closed', label: `Won (${closedLeads.length})` },
+                    { id: 'filtered', label: 'Early Stage' },
                   ] as Array<{ id: PipelineFilter; label: string }>
                 ).map((f) => (
                   <button
@@ -952,77 +958,77 @@ export default function AdminDashboardPage() {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search name, company, UTM..."
-                  className="w-full sm:w-56 bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2 text-xs text-[#141413] placeholder:text-[#6b665e] focus:outline-none focus:border-[#141413]"
+                  placeholder="Search leads..."
+                  className="w-full sm:w-52 bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2 text-xs text-[#141413] placeholder:text-[#6b665e] focus:outline-none focus:border-[#141413]"
                 />
-                {unifiedPipeline.length > 0 && (
+                <div className="relative">
                   <button
                     type="button"
-                    onClick={() =>
-                      exportCsv(
-                        'slc-pipeline.csv',
-                        unifiedPipeline as unknown as Record<string, unknown>[]
-                      )
-                    }
+                    onClick={() => setShowExportMenu((v) => !v)}
                     className="shrink-0 px-3.5 py-2 rounded-lg border border-[#141413]/14 hover:border-[#141413]/40 bg-white text-xs font-medium text-[#141413] cursor-pointer"
                   >
-                    Export CSV ↓
+                    Export ▾
                   </button>
-                )}
-              </div>
-            </div>
-
-            {/* Meta Custom Audience 1-Click CSV Exports + CAPI Retry Ledger Status */}
-            <div className="rounded-xl bg-[#faf9f5] border border-[#141413]/[0.09] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-              <div className="flex flex-wrap items-center gap-2 text-[#3d3a34]">
-                <span className="font-medium text-[#141413]">Meta Custom Audiences:</span>
-                <a
-                  href="/api/admin/meta-audiences?segment=exclusions"
-                  className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/14 hover:border-[#141413] text-[#141413] font-medium transition-colors"
-                >
-                  Exclusions CSV ↓
-                </a>
-                <a
-                  href="/api/admin/meta-audiences?segment=qualified_seed"
-                  className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/14 hover:border-[#141413] text-[#141413] font-medium transition-colors"
-                >
-                  Qualified Lookalike CSV ↓
-                </a>
-                <a
-                  href="/api/admin/meta-audiences?segment=newsletter_seed"
-                  className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/14 hover:border-[#141413] text-[#141413] font-medium transition-colors"
-                >
-                  Newsletter Seed CSV ↓
-                </a>
-              </div>
-              {systemHealth?.capiLedger && (
-                <div className="flex items-center gap-2 text-[11px] text-[#6b665e] shrink-0">
-                  <span>
-                    CAPI 7d: <strong className="text-[#141413]">{systemHealth.capiLedger.sentLast7d}</strong> sent
-                  </span>
-                  {systemHealth.capiLedger.retryPending > 0 && (
-                    <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-900 font-medium">
-                      {systemHealth.capiLedger.retryPending} retry queued
-                    </span>
+                  {showExportMenu && (
+                    <div className="absolute right-0 mt-1.5 w-56 rounded-xl bg-white border border-[#141413]/14 shadow-lg py-1.5 z-20 text-xs">
+                      {unifiedPipeline.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowExportMenu(false);
+                            exportCsv(
+                              'slc-pipeline.csv',
+                              unifiedPipeline as unknown as Record<string, unknown>[]
+                            );
+                          }}
+                          className="w-full text-left px-3.5 py-2 hover:bg-[#faf9f5] text-[#141413] font-medium cursor-pointer"
+                        >
+                          Full Pipeline CSV ↓
+                        </button>
+                      )}
+                      <div className="px-3.5 pt-2 pb-1 text-[10px] font-medium uppercase tracking-wider text-[#6b665e] border-t border-[#141413]/[0.06] mt-1">
+                        Meta Custom Audiences
+                      </div>
+                      <a
+                        href="/api/admin/meta-audiences?segment=exclusions"
+                        onClick={() => setShowExportMenu(false)}
+                        className="block px-3.5 py-1.5 hover:bg-[#faf9f5] text-[#3d3a34]"
+                      >
+                        Exclusions List CSV ↓
+                      </a>
+                      <a
+                        href="/api/admin/meta-audiences?segment=qualified_seed"
+                        onClick={() => setShowExportMenu(false)}
+                        className="block px-3.5 py-1.5 hover:bg-[#faf9f5] text-[#3d3a34]"
+                      >
+                        Qualified Lookalike Seed CSV ↓
+                      </a>
+                      <a
+                        href="/api/admin/meta-audiences?segment=newsletter_seed"
+                        onClick={() => setShowExportMenu(false)}
+                        className="block px-3.5 py-1.5 hover:bg-[#faf9f5] text-[#3d3a34]"
+                      >
+                        Newsletter Seed CSV ↓
+                      </a>
+                    </div>
                   )}
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Unified Lead List */}
             {filteredPipeline.length === 0 ? (
-              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-12 text-center">
-                <p className="font-serif text-xl text-[#141413] mb-1.5">
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-10 text-center">
+                <p className="font-serif text-xl text-[#141413] mb-1">
                   No leads in this view yet
                 </p>
                 <p className="text-xs text-[#6b665e]">
-                  Submissions from <code className="font-mono">/audit</code>,{' '}
-                  <code className="font-mono">/advisory</code>, and calendar bookings flow here automatically.
+                  New inquiries and calendar bookings appear here automatically.
                 </p>
               </div>
             ) : (
@@ -1037,11 +1043,42 @@ export default function AdminDashboardPage() {
                       : 0;
                   const pendingEmails =
                     (lead.scheduledEmailIds?.length || 0) + reminderCount;
+                  const capiCount = lead.capiEventsSent?.length || 0;
+                  const automationSummaryParts: string[] = [];
+                  if (lead.bookedSlot) automationSummaryParts.push(`Call: ${lead.bookedSlot}`);
+                  if (reminderCount > 0) {
+                    automationSummaryParts.push(
+                      reminderCount >= 2 ? 'T-24h & T-3h reminders armed' : 'Call reminder armed'
+                    );
+                  } else if (lead.scheduledEmailIds && lead.scheduledEmailIds.length > 0) {
+                    automationSummaryParts.push(
+                      `Drip active (${lead.scheduledEmailIds.length} queued)`
+                    );
+                  } else if (lead.cancelledEmailIds && lead.cancelledEmailIds.length > 0) {
+                    automationSummaryParts.push('Drip stopped');
+                  } else if (lead.speedToLeadEmailSent) {
+                    automationSummaryParts.push('Auto-email sent');
+                  }
+                  if (capiCount > 0) {
+                    automationSummaryParts.push(
+                      `${capiCount} CAPI ${capiCount === 1 ? 'event' : 'events'} synced`
+                    );
+                  }
+
+                  const recoverHref = `mailto:${lead.email}?subject=${encodeURIComponent(
+                    lead.status === 'no_show'
+                      ? `missed you (${lead.company})`
+                      : `Re: ${lead.company} / Scott Leese`
+                  )}&body=${encodeURIComponent(
+                    lead.status === 'no_show'
+                      ? `Hey ${lead.name.split(' ')[0]},\n\nLooks like we missed each other today. Totally get how chaotic founder weeks get.\n\nIf you want to grab another 20-minute slot, my calendar is here${bookingUrlInput ? `: ${bookingUrlInput}` : ''}. Or just reply with a couple times that work.\n\n- Scott`
+                      : `Hey ${lead.name.split(' ')[0]},\n\nSaw your note about ${lead.company}. If you closed the page before grabbing a time${bookingUrlInput ? `, here's my calendar: ${bookingUrlInput}` : ''}, just reply with a couple times that work this week.\n\n- Scott`
+                  )}`;
 
                   return (
                     <div
                       key={`${lead.collection}:${lead.id}`}
-                      className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-4"
+                      className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 sm:p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)] space-y-3.5"
                     >
                       {/* Top Row */}
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -1058,9 +1095,6 @@ export default function AdminDashboardPage() {
                                 {lead.arr}
                               </span>
                             )}
-                            <span className="px-2 py-0.5 rounded-md bg-[#f0eee6] text-[#3d3a34] text-[11px] font-mono">
-                              {lead.sourceLabel}
-                            </span>
                             <span
                               className={`px-2 py-0.5 rounded-md border text-[11px] font-medium ${stage.cls}`}
                             >
@@ -1115,17 +1149,11 @@ export default function AdminDashboardPage() {
                               </>
                             )}
                             <span>&middot;</span>
-                            <span>{new Date(lead.createdAt).toLocaleString()}</span>
+                            <span>{new Date(lead.createdAt).toLocaleDateString()}</span>
                             {lead.utmSource && lead.utmSource !== 'direct' && (
                               <span className="px-1.5 py-0.5 rounded bg-[#f0eee6] font-mono text-[10px] text-[#3d3a34]">
                                 {lead.utmSource}
                                 {lead.utmCampaign ? `/${lead.utmCampaign}` : ''}
-                                {lead.utmContent ? `/${lead.utmContent}` : ''}
-                              </span>
-                            )}
-                            {lead.selfReportedSource && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#f0eee6] text-[10px] text-[#3d3a34]">
-                                Found via: {lead.selfReportedSource}
                               </span>
                             )}
                           </div>
@@ -1143,51 +1171,25 @@ export default function AdminDashboardPage() {
 
                           {lead.preCallNote && (
                             <div className="mt-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200 px-3.5 py-2 text-xs text-emerald-950">
-                              <span className="font-semibold">Pre-Call Priority Note: </span>
+                              <span className="font-semibold">Pre-Call Priority: </span>
                               {lead.preCallNote}
                             </div>
                           )}
 
-                          {/* Automation & CAPI Badges */}
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {lead.bookedSlot && (
-                              <span className="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-[11px] text-sky-900">
-                                Slot: {lead.bookedSlot}
-                              </span>
-                            )}
-                            {lead.speedToLeadEmailSent && (
-                              <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
-                                {lead.sourceLabel === '/audit'
-                                  ? 'Recovery Drip Armed'
-                                  : 'T+0 Email Sent'}
-                              </span>
-                            )}
-                            {lead.scheduledEmailIds && lead.scheduledEmailIds.length > 0 && (
-                              <span className="px-2 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-[11px] text-sky-900">
-                                Drip Active ({lead.scheduledEmailIds.length} scheduled)
-                              </span>
-                            )}
-                            {reminderCount > 0 && (
-                              <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900">
-                                {reminderCount >= 2
-                                  ? `T-24h & T-3h Reminders Armed (${reminderCount})`
-                                  : 'Call Reminder Armed'}
-                              </span>
-                            )}
-                            {lead.cancelledEmailIds && lead.cancelledEmailIds.length > 0 && (
-                              <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                                Drip Stopped ({lead.cancelledEmailIds.length})
-                              </span>
-                            )}
-                            {lead.capiEventsSent?.map((evt, idx) => (
-                              <span
-                                key={idx}
-                                className="px-2 py-0.5 rounded-md bg-[#f0eee6] text-[11px] font-mono text-[#3d3a34]"
-                              >
-                                CAPI: {evt}
-                              </span>
-                            ))}
-                          </div>
+                          {/* Compact Automation & CAPI Summary Line */}
+                          {automationSummaryParts.length > 0 && (
+                            <div
+                              title={lead.capiEventsSent?.join(' · ') || undefined}
+                              className="text-[11px] text-[#6b665e] flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5"
+                            >
+                              {automationSummaryParts.map((part, idx) => (
+                                <span key={idx} className="inline-flex items-center gap-2">
+                                  {idx > 0 && <span className="text-[#141413]/20">&middot;</span>}
+                                  <span>{part}</span>
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
 
                         {/* Top-Right Utility Controls */}
@@ -1220,101 +1222,231 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
 
-                      {/* Funnel Stage & 1-Click Server-Side CAPI Controls */}
-                      <div className="pt-3.5 border-t border-[#141413]/[0.08] flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] text-[#6b665e] mr-1">Move stage:</span>
-                        <button
-                          type="button"
-                          disabled={capiFiringId === lead.id}
-                          onClick={() => handleFireScheduleCapi(lead.id)}
-                          className="px-2.5 py-1 rounded-md border border-[#141413]/14 hover:border-[#141413] bg-[#faf9f5] text-xs text-[#141413] cursor-pointer"
-                        >
-                          Booked (CAPI)
-                        </button>
-                        <button
-                          type="button"
-                          disabled={capiFiringId === lead.id}
-                          onClick={() => handleFireShowedCapi(lead.id)}
-                          className="px-2.5 py-1 rounded-md border border-[#141413]/14 hover:border-[#141413] bg-[#faf9f5] text-xs text-[#141413] cursor-pointer"
-                        >
-                          Showed (CAPI)
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(lead.collection, lead.id, 'no_show')}
-                          className="px-2.5 py-1 rounded-md border border-amber-300 hover:border-amber-600 bg-amber-50 text-amber-900 text-xs cursor-pointer"
-                        >
-                          No-Show
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => updateStatus(lead.collection, lead.id, 'disqualified')}
-                          className="px-2.5 py-1 rounded-md border border-[#141413]/12 hover:border-[#141413]/40 bg-white text-[#6b665e] text-xs cursor-pointer"
-                        >
-                          Disqualify
-                        </button>
-
-                        <span className="text-[#141413]/20 mx-0.5">|</span>
-
-                        <button
-                          type="button"
-                          disabled={capiFiringId === lead.id}
-                          onClick={() =>
-                            handleFireCloseDealCapi(lead.id, 9000, 'Starter ($3K/mo x 3mo)')
-                          }
-                          className="px-2.5 py-1 rounded-md border border-emerald-700/25 hover:bg-emerald-900 hover:text-white text-emerald-900 bg-emerald-50 text-xs font-medium cursor-pointer transition-colors"
-                        >
-                          Won Starter ($9K)
-                        </button>
-                        <button
-                          type="button"
-                          disabled={capiFiringId === lead.id}
-                          onClick={() =>
-                            handleFireCloseDealCapi(lead.id, 15000, 'RevOps ($5K/mo x 3mo)')
-                          }
-                          className="px-2.5 py-1 rounded-md border border-emerald-700/25 hover:bg-emerald-900 hover:text-white text-emerald-900 bg-emerald-50 text-xs font-medium cursor-pointer transition-colors"
-                        >
-                          Won RevOps ($15K)
-                        </button>
-                        <button
-                          type="button"
-                          disabled={capiFiringId === lead.id}
-                          onClick={() =>
-                            handleFireCloseDealCapi(lead.id, 60000, 'Complete ($10K/mo x 6mo)')
-                          }
-                          className="px-2.5 py-1 rounded-md border border-emerald-700/25 hover:bg-emerald-900 hover:text-white text-emerald-900 bg-emerald-50 text-xs font-medium cursor-pointer transition-colors"
-                        >
-                          Won Complete ($60K)
-                        </button>
-
-                        {pendingEmails > 0 && (
-                          <button
-                            type="button"
-                            disabled={capiFiringId === lead.id}
-                            onClick={() => handleCancelLeadSequence(lead.id)}
-                            className="px-2.5 py-1 rounded-md border border-amber-300 hover:bg-amber-900 hover:text-white bg-amber-50 text-amber-900 text-xs cursor-pointer transition-colors"
-                          >
-                            Stop Drip ({pendingEmails})
-                          </button>
+                      {/* Stage-Aware Next-Step Actions + Quiet More Menu */}
+                      <div className="pt-3 border-t border-[#141413]/[0.08] flex flex-wrap items-center gap-2">
+                        {['new', 'contacted', 'in_pipeline'].includes(lead.status) && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={capiFiringId === lead.id}
+                              onClick={() => handleFireScheduleCapi(lead.id)}
+                              className="px-3 py-1 rounded-md bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer disabled:opacity-50"
+                            >
+                              Mark Booked
+                            </button>
+                            {lead.qualified && (
+                              <a
+                                href={recoverHref}
+                                className="px-2.5 py-1 rounded-md border border-[#141413]/20 hover:border-[#141413] bg-white text-[#141413] text-xs font-medium"
+                              >
+                                Recover Booking →
+                              </a>
+                            )}
+                          </>
                         )}
 
-                        {lead.qualified &&
-                          ['new', 'contacted', 'no_show', 'cancelled'].includes(lead.status) && (
-                            <a
-                              href={`mailto:${lead.email}?subject=${encodeURIComponent(
-                                lead.status === 'no_show'
-                                  ? `missed you (${lead.company})`
-                                  : `Re: ${lead.company} / Scott Leese`
-                              )}&body=${encodeURIComponent(
-                                lead.status === 'no_show'
-                                  ? `Hey ${lead.name.split(' ')[0]},\n\nLooks like we missed each other today. Totally get how chaotic founder weeks get.\n\nIf you want to grab another 20-minute slot, my calendar is here${bookingUrlInput ? `: ${bookingUrlInput}` : ''}. Or just reply with a couple times that work.\n\n- Scott`
-                                  : `Hey ${lead.name.split(' ')[0]},\n\nSaw your note about ${lead.company}. If you closed the page before grabbing a time${bookingUrlInput ? `, here's my calendar: ${bookingUrlInput}` : ''}, just reply with a couple times that work this week.\n\n- Scott`
-                              )}`}
-                              className="px-2.5 py-1 rounded-md border border-[#141413]/25 bg-white text-[#141413] text-xs font-medium hover:bg-[#f0eee6]"
+                        {lead.status === 'booked_call' && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={capiFiringId === lead.id}
+                              onClick={() => handleFireShowedCapi(lead.id)}
+                              className="px-3 py-1 rounded-md bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer disabled:opacity-50"
                             >
-                              {lead.status === 'no_show' ? 'Recover No-Show →' : 'Recover Booking →'}
-                            </a>
+                              Mark Showed
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => updateStatus(lead.collection, lead.id, 'no_show')}
+                              className="px-2.5 py-1 rounded-md border border-amber-300 hover:border-amber-600 bg-amber-50 text-amber-900 text-xs cursor-pointer"
+                            >
+                              No-Show
+                            </button>
+                          </>
+                        )}
+
+                        {lead.status === 'showed' && (
+                          <div className="relative">
+                            <button
+                              type="button"
+                              disabled={capiFiringId === lead.id}
+                              onClick={() =>
+                                setOpenWonLeadId((prev) => (prev === lead.id ? null : lead.id))
+                              }
+                              className="px-3 py-1 rounded-md bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-medium cursor-pointer disabled:opacity-50"
+                            >
+                              Mark Closed Won ▾
+                            </button>
+                            {openWonLeadId === lead.id && (
+                              <div className="absolute left-0 mt-1.5 w-52 rounded-xl bg-white border border-[#141413]/14 shadow-lg py-1 z-20 text-xs">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenWonLeadId(null);
+                                    handleFireCloseDealCapi(lead.id, 9000, 'Starter ($3K/mo x 3mo)');
+                                  }}
+                                  className="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-950 font-medium cursor-pointer"
+                                >
+                                  Starter — $9,000
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenWonLeadId(null);
+                                    handleFireCloseDealCapi(lead.id, 15000, 'RevOps ($5K/mo x 3mo)');
+                                  }}
+                                  className="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-950 font-medium cursor-pointer"
+                                >
+                                  RevOps — $15,000
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenWonLeadId(null);
+                                    handleFireCloseDealCapi(
+                                      lead.id,
+                                      60000,
+                                      'Complete ($10K/mo x 6mo)'
+                                    );
+                                  }}
+                                  className="w-full text-left px-3.5 py-2 hover:bg-emerald-50 text-emerald-950 font-medium cursor-pointer"
+                                >
+                                  Complete — $60,000
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {['no_show', 'cancelled'].includes(lead.status) && (
+                          <>
+                            {lead.qualified && (
+                              <a
+                                href={recoverHref}
+                                className="px-3 py-1 rounded-md bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium"
+                              >
+                                {lead.status === 'no_show'
+                                  ? 'Recover No-Show →'
+                                  : 'Recover Booking →'}
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              disabled={capiFiringId === lead.id}
+                              onClick={() => handleFireScheduleCapi(lead.id)}
+                              className="px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] bg-white text-[#141413] text-xs cursor-pointer"
+                            >
+                              Mark Rebooked
+                            </button>
+                          </>
+                        )}
+
+                        {/* All Secondary Stage Overrides + Stop Drip */}
+                        <div className="relative">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenMoreStageLeadId((prev) => (prev === lead.id ? null : lead.id))
+                            }
+                            className="px-2.5 py-1 rounded-md border border-[#141413]/14 hover:border-[#141413] bg-[#faf9f5] text-[#3d3a34] text-xs cursor-pointer"
+                          >
+                            More ▾
+                          </button>
+                          {openMoreStageLeadId === lead.id && (
+                            <div className="absolute left-0 mt-1.5 w-52 rounded-xl bg-white border border-[#141413]/14 shadow-lg py-1.5 z-20 text-xs">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMoreStageLeadId(null);
+                                  handleFireScheduleCapi(lead.id);
+                                }}
+                                className="w-full text-left px-3.5 py-1.5 hover:bg-[#faf9f5] text-[#141413] cursor-pointer"
+                              >
+                                Booked (fires CAPI)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMoreStageLeadId(null);
+                                  handleFireShowedCapi(lead.id);
+                                }}
+                                className="w-full text-left px-3.5 py-1.5 hover:bg-[#faf9f5] text-[#141413] cursor-pointer"
+                              >
+                                Showed (fires CAPI)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMoreStageLeadId(null);
+                                  updateStatus(lead.collection, lead.id, 'no_show');
+                                }}
+                                className="w-full text-left px-3.5 py-1.5 hover:bg-[#faf9f5] text-[#3d3a34] cursor-pointer"
+                              >
+                                No-Show
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMoreStageLeadId(null);
+                                  updateStatus(lead.collection, lead.id, 'disqualified');
+                                }}
+                                className="w-full text-left px-3.5 py-1.5 hover:bg-[#faf9f5] text-[#6b665e] cursor-pointer"
+                              >
+                                Disqualify
+                              </button>
+                              <div className="border-t border-[#141413]/[0.06] my-1" />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMoreStageLeadId(null);
+                                  handleFireCloseDealCapi(lead.id, 9000, 'Starter ($3K/mo x 3mo)');
+                                }}
+                                className="w-full text-left px-3.5 py-1.5 hover:bg-emerald-50 text-emerald-900 font-medium cursor-pointer"
+                              >
+                                Won Starter ($9K)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMoreStageLeadId(null);
+                                  handleFireCloseDealCapi(lead.id, 15000, 'RevOps ($5K/mo x 3mo)');
+                                }}
+                                className="w-full text-left px-3.5 py-1.5 hover:bg-emerald-50 text-emerald-900 font-medium cursor-pointer"
+                              >
+                                Won RevOps ($15K)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMoreStageLeadId(null);
+                                  handleFireCloseDealCapi(
+                                    lead.id,
+                                    60000,
+                                    'Complete ($10K/mo x 6mo)'
+                                  );
+                                }}
+                                className="w-full text-left px-3.5 py-1.5 hover:bg-emerald-50 text-emerald-900 font-medium cursor-pointer"
+                              >
+                                Won Complete ($60K)
+                              </button>
+                              {pendingEmails > 0 && (
+                                <>
+                                  <div className="border-t border-[#141413]/[0.06] my-1" />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenMoreStageLeadId(null);
+                                      handleCancelLeadSequence(lead.id);
+                                    }}
+                                    className="w-full text-left px-3.5 py-1.5 hover:bg-amber-50 text-amber-900 cursor-pointer"
+                                  >
+                                    Stop Drip ({pendingEmails} queued)
+                                  </button>
+                                </>
+                              )}
+                            </div>
                           )}
+                        </div>
 
                         <div className="ml-auto flex items-center gap-1.5">
                           {lead.dossier && (
@@ -1329,7 +1461,7 @@ export default function AdminDashboardPage() {
                                   : 'border-[#141413]/20 hover:border-[#141413] bg-[#faf9f5] text-[#141413] font-medium'
                               }`}
                             >
-                              {openDossierLeadId === lead.id ? 'Hide Dossier' : 'Pre-Call Dossier'}
+                              {openDossierLeadId === lead.id ? 'Hide Dossier' : 'Dossier'}
                             </button>
                           )}
                           <button
@@ -1339,7 +1471,7 @@ export default function AdminDashboardPage() {
                             }
                             className="px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] bg-white text-[#3d3a34] text-xs cursor-pointer"
                           >
-                            {openScriptLeadId === lead.id ? 'Hide Scripts' : 'Follow-Up Scripts'}
+                            {openScriptLeadId === lead.id ? 'Hide Scripts' : 'Scripts'}
                           </button>
                         </div>
                       </div>
@@ -2212,73 +2344,46 @@ export default function AdminDashboardPage() {
         {activeTab === 'social' && <SocialTrackerTab />}
 
         {/* ============================================================ */}
-        {/* TAB 5: FUNNEL SETTINGS & SYSTEM HEALTH                       */}
+        {/* TAB 6: FUNNEL SETTINGS & SYSTEM HEALTH                       */}
         {/* ============================================================ */}
         {activeTab === 'settings' && (
-          <div className="space-y-7">
-            {/* System Health Checklist */}
+          <div className="space-y-6">
+            {/* Core System Status Strip (required items only — no false amber warnings on optional tools) */}
             {systemHealth && (
-              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-                <h2 className="text-xl font-serif text-[#141413] mb-1">
-                  Platform Health &amp; Integrations
-                </h2>
-                <p className="text-xs text-[#6b665e] mb-5">
-                  Live status across Railway persistent storage, email alerts, booking automation, and Meta CAPI.
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {[
                     {
-                      label: 'First-Party SQLite Radar',
+                      label: 'Analytics & Storage',
                       ok: systemHealth.sqliteActive,
                       detail: systemHealth.sqliteActive ? 'Active on /data volume' : 'Unavailable',
                     },
                     {
-                      label: 'Instant Lead Email Alerts',
+                      label: 'Lead Email Alerts',
                       ok: systemHealth.resendConfigured,
                       detail: systemHealth.resendConfigured
                         ? systemHealth.alertRecipients.join(', ')
                         : 'Set RESEND_API_KEY in Railway',
                     },
                     {
-                      label: 'Live Booking Calendar',
-                      ok: systemHealth.bookingUrlConfigured,
-                      detail: systemHealth.bookingUrlConfigured
-                        ? 'Embedded on /audit & /advisory'
-                        : 'Paste Cal.com / Calendly link below',
-                    },
-                    {
-                      label: 'Booking Webhook Auth',
-                      ok: systemHealth.bookingWebhookSecretConfigured,
-                      detail: systemHealth.bookingWebhookSecretConfigured
-                        ? 'BOOKING_WEBHOOK_SECRET active'
-                        : 'Set BOOKING_WEBHOOK_SECRET in Railway',
-                    },
-                    {
-                      label: 'Meta CAPI Mode',
-                      ok: !systemHealth.metaTestEventCodeSet,
-                      detail: systemHealth.metaTestEventCodeSet
-                        ? 'Test Event Mode ON (remove META_TEST_EVENT_CODE)'
-                        : 'Live Production Attribution',
-                    },
-                    {
-                      label: 'Company IP Radar',
-                      ok: true,
-                      detail: systemHealth.ipinfoConfigured
-                        ? 'IPinfo + free RDAP/ASN fallback active'
-                        : 'Free RDAP/ASN active — add IPinfo token below for city/geo',
-                    },
-                    {
-                      label: 'Visitor ID Pixels (Warmly / RB2B)',
-                      ok: Boolean(systemHealth.rb2bConfigured || systemHealth.warmlyConfigured),
+                      label: 'Booking & Webhook',
+                      ok:
+                        systemHealth.bookingUrlConfigured &&
+                        systemHealth.bookingWebhookSecretConfigured,
                       detail:
-                        systemHealth.rb2bConfigured && systemHealth.warmlyConfigured
-                          ? 'RB2B + Warmly active on public pages'
-                          : systemHealth.rb2bConfigured
-                            ? 'RB2B active on public pages'
-                            : systemHealth.warmlyConfigured
-                              ? 'Warmly active on public pages'
-                              : 'Optional — paste free Warmly or RB2B ID below',
+                        systemHealth.bookingUrlConfigured &&
+                        systemHealth.bookingWebhookSecretConfigured
+                          ? 'Cal.com embed & webhook live'
+                          : 'Configure booking link & secret',
+                    },
+                    {
+                      label: 'Meta Pixel & CAPI',
+                      ok: !systemHealth.metaTestEventCodeSet && !metaApiStatus?.apiError,
+                      detail: systemHealth.metaTestEventCodeSet
+                        ? 'Test Event Mode ON'
+                        : metaApiStatus?.apiError
+                          ? 'CAPI active (ads_read needed)'
+                          : 'Live attribution & spend sync',
                     },
                   ].map((item) => (
                     <div
@@ -2300,15 +2405,13 @@ export default function AdminDashboardPage() {
               </div>
             )}
 
-            {/* Live Funnel Controls Form */}
+            {/* Core Funnel Settings Form + Collapsible Optional Add-Ons */}
             <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-6 sm:p-7 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-[#141413]/[0.08]">
                 <div>
-                  <h2 className="text-xl font-serif text-[#141413]">
-                    Live Funnel Embeds, Alerts &amp; Tracking
-                  </h2>
+                  <h2 className="text-xl font-serif text-[#141413]">Core Funnel Settings</h2>
                   <p className="text-xs text-[#6b665e] mt-0.5">
-                    Saved directly to the persistent <code className="font-mono">/data</code> volume — takes effect immediately with zero redeploy.
+                    Updates take effect immediately with zero redeploy.
                   </p>
                 </div>
                 {settingsSavedMsg && (
@@ -2318,133 +2421,202 @@ export default function AdminDashboardPage() {
                 )}
               </div>
 
-              <form onSubmit={handleSaveFunnelSettings} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    Cal.com / Calendly Booking Embed URL
-                  </label>
-                  <input
-                    type="url"
-                    value={bookingUrlInput}
-                    onChange={(e) => setBookingUrlInput(e.target.value)}
-                    placeholder="https://cal.com/scottleese/20min"
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
+              <form onSubmit={handleSaveFunnelSettings} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                      Booking Calendar URL (Cal.com / Calendly)
+                    </label>
+                    <input
+                      type="url"
+                      value={bookingUrlInput}
+                      onChange={(e) => setBookingUrlInput(e.target.value)}
+                      placeholder="https://cal.com/scottleese/20min"
+                      className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                      Manual Ad Spend Override ($ USD · 0 = live Meta spend)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={adSpendInput}
+                      onChange={(e) => setAdSpendInput(e.target.value)}
+                      placeholder="0"
+                      className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                      Briefing Video URL (<code className="font-mono">/audit</code>)
+                    </label>
+                    <input
+                      type="url"
+                      value={vslUrlInput}
+                      onChange={(e) => setVslUrlInput(e.target.value)}
+                      placeholder="https://www.loom.com/share/..."
+                      className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                      Pre-Call Video URL (<code className="font-mono">/audit/confirmed</code>)
+                    </label>
+                    <input
+                      type="url"
+                      value={confirmedVideoInput}
+                      onChange={(e) => setConfirmedVideoInput(e.target.value)}
+                      placeholder="https://www.loom.com/share/..."
+                      className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    Slack / Discord / Zapier Alert Webhook (Optional — Email alerts already active)
-                  </label>
-                  <input
-                    type="url"
-                    value={webhookUrlInput}
-                    onChange={(e) => setWebhookUrlInput(e.target.value)}
-                    placeholder="https://hooks.slack.com/services/..."
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
+                {/* Collapsible Optional Add-Ons & Webhook Reference */}
+                <div className="rounded-xl border border-[#141413]/[0.09] bg-[#faf9f5] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowAdvancedSettings((v) => !v)}
+                    className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left text-xs font-medium text-[#141413] cursor-pointer hover:bg-[#f0eee6]/60 transition-colors"
+                  >
+                    <span>Optional Integrations &amp; Webhook Reference</span>
+                    <span className="text-[#6b665e]">
+                      {showAdvancedSettings ? 'Hide ▴' : 'Show ▾'}
+                    </span>
+                  </button>
+
+                  {showAdvancedSettings && (
+                    <div className="px-4 pb-4 pt-3 border-t border-[#141413]/[0.08] space-y-5">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                            Slack / Discord Alert Webhook (Optional)
+                          </label>
+                          <input
+                            type="url"
+                            value={webhookUrlInput}
+                            onChange={(e) => setWebhookUrlInput(e.target.value)}
+                            placeholder="https://hooks.slack.com/services/..."
+                            className="w-full bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                            IPinfo Token (Optional — 50K free/mo geo upgrade)
+                          </label>
+                          <input
+                            type="password"
+                            value={ipinfoTokenInput}
+                            onChange={(e) => setIpinfoTokenInput(e.target.value)}
+                            placeholder="Paste IPinfo token"
+                            className="w-full bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                            Microsoft Clarity Project ID (Optional)
+                          </label>
+                          <input
+                            type="text"
+                            value={clarityIdInput}
+                            onChange={(e) => setClarityIdInput(e.target.value)}
+                            placeholder="e.g. q8abc123xy"
+                            className="w-full bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                            Warmly Client ID (Optional)
+                          </label>
+                          <input
+                            type="text"
+                            value={warmlyClientIdInput}
+                            onChange={(e) => setWarmlyClientIdInput(e.target.value)}
+                            placeholder="e.g. 9f3c1a2b-..."
+                            className="w-full bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
+                            RB2B Account Key (Optional)
+                          </label>
+                          <input
+                            type="text"
+                            value={rb2bKeyInput}
+                            onChange={(e) => setRb2bKeyInput(e.target.value)}
+                            placeholder="e.g. X1Y2Z3A4B5"
+                            className="w-full bg-white border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-[#141413]/[0.08] space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-xs font-medium text-[#141413]">
+                            Cal.com Automation Endpoints
+                          </div>
+                          {systemHealth?.bookingUrlConfigured &&
+                            systemHealth?.bookingWebhookSecretConfigured && (
+                              <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-medium">
+                                Active
+                              </span>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {[
+                            {
+                              key: 'webhook_url',
+                              label: 'Calendar Webhook URL (POST)',
+                              value: 'https://www.scottleese.com/api/webhooks/booking',
+                            },
+                            {
+                              key: 'redirect_url',
+                              label: 'Post-Booking Redirect URL',
+                              value: 'https://www.scottleese.com/audit/confirmed',
+                            },
+                          ].map((ep) => (
+                            <div
+                              key={ep.key}
+                              className="rounded-lg bg-white border border-[#141413]/[0.09] p-3 flex items-center justify-between gap-3"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[11px] text-[#6b665e] mb-0.5">{ep.label}</div>
+                                <code className="text-[11px] font-mono text-[#141413] break-all">
+                                  {ep.value}
+                                </code>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => copyText(ep.key, ep.value)}
+                                className="shrink-0 px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] text-xs font-medium text-[#141413] cursor-pointer"
+                              >
+                                {copiedKey === ep.key ? 'Copied ✓' : 'Copy'}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    Briefing Video URL (<code className="font-mono">/audit</code>)
-                  </label>
-                  <input
-                    type="url"
-                    value={vslUrlInput}
-                    onChange={(e) => setVslUrlInput(e.target.value)}
-                    placeholder="https://www.loom.com/share/..."
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    Pre-Call Video URL (<code className="font-mono">/audit/confirmed</code>)
-                  </label>
-                  <input
-                    type="url"
-                    value={confirmedVideoInput}
-                    onChange={(e) => setConfirmedVideoInput(e.target.value)}
-                    placeholder="https://www.loom.com/share/..."
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    IPinfo Token (Company IP Radar — 50K free/mo)
-                  </label>
-                  <input
-                    type="password"
-                    value={ipinfoTokenInput}
-                    onChange={(e) => setIpinfoTokenInput(e.target.value)}
-                    placeholder="Paste IPinfo token or set IPINFO_TOKEN in Railway"
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    Microsoft Clarity Project ID (Optional session replay)
-                  </label>
-                  <input
-                    type="text"
-                    value={clarityIdInput}
-                    onChange={(e) => setClarityIdInput(e.target.value)}
-                    placeholder="e.g. q8abc123xy"
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    Warmly Client ID (Optional visitor ID — suppressed on /admin &amp; /brief)
-                  </label>
-                  <input
-                    type="text"
-                    value={warmlyClientIdInput}
-                    onChange={(e) => setWarmlyClientIdInput(e.target.value)}
-                    placeholder="e.g. 9f3c1a2b-... (from Warmly Script Setup)"
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    RB2B Account Key (Optional visitor ID — suppressed on /admin &amp; /brief)
-                  </label>
-                  <input
-                    type="text"
-                    value={rb2bKeyInput}
-                    onChange={(e) => setRb2bKeyInput(e.target.value)}
-                    placeholder="e.g. X1Y2Z3A4B5 (from RB2B Script Setup)"
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#3d3a34] mb-1.5">
-                    Manual Ad Spend Override ($ USD — leave 0 to use live Meta 30d spend)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={adSpendInput}
-                    onChange={(e) => setAdSpendInput(e.target.value)}
-                    placeholder="0"
-                    className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-3.5 py-2.5 text-xs text-[#141413] focus:outline-none focus:border-[#141413]"
-                  />
-                </div>
-
-                <div className="md:col-span-2 flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="submit"
                     disabled={savingSettings}
                     className="px-5 py-2.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] text-[#faf9f5] text-xs font-medium cursor-pointer transition-colors"
                   >
-                    {savingSettings ? 'Saving...' : 'Save Funnel Settings'}
+                    {savingSettings ? 'Saving...' : 'Save Settings'}
                   </button>
                   <button
                     type="button"
@@ -2452,62 +2624,10 @@ export default function AdminDashboardPage() {
                     onClick={handleTestAlert}
                     className="px-4 py-2.5 rounded-lg border border-[#141413]/15 hover:border-[#141413] bg-white text-xs font-medium text-[#141413] cursor-pointer transition-colors"
                   >
-                    {testingAlert ? 'Sending Test...' : 'Send Test Lead Alert'}
+                    {testingAlert ? 'Sending Test...' : 'Send Test Alert'}
                   </button>
                 </div>
               </form>
-            </div>
-
-            {/* Calendar Webhook & Redirect Setup Card */}
-            <div className="rounded-xl bg-[#f0eee6] border border-[#141413]/[0.08] p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-lg font-serif text-[#141413]">
-                    Cal.com / Calendly Automation Endpoints
-                  </h3>
-                  <p className="text-xs text-[#3d3a34] mt-0.5">
-                    Reference endpoints for your booking webhook (stops drip emails, updates pipeline, fires Meta CAPI <code className="font-mono">Schedule</code>) and <code className="font-mono">/audit/confirmed</code> redirect (auto-handled via embed <code className="font-mono">postMessage</code> on Cal.com Free).
-                  </p>
-                </div>
-                {systemHealth?.bookingUrlConfigured && systemHealth?.bookingWebhookSecretConfigured && (
-                  <span className="shrink-0 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-medium">
-                    Webhook &amp; Embed Active
-                  </span>
-                )}
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {[
-                  {
-                    key: 'webhook_url',
-                    label: 'Calendar Webhook URL (POST)',
-                    value: 'https://www.scottleese.com/api/webhooks/booking',
-                  },
-                  {
-                    key: 'redirect_url',
-                    label: 'Post-Booking Redirect URL',
-                    value: 'https://www.scottleese.com/audit/confirmed',
-                  },
-                ].map((ep) => (
-                  <div
-                    key={ep.key}
-                    className="rounded-lg bg-white border border-[#141413]/[0.09] p-3.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-[11px] text-[#6b665e] mb-0.5">{ep.label}</div>
-                      <code className="text-xs font-mono text-[#141413] break-all">
-                        {ep.value}
-                      </code>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => copyText(ep.key, ep.value)}
-                      className="shrink-0 px-3 py-1.5 rounded-md border border-[#141413]/15 hover:border-[#141413] text-xs font-medium text-[#141413] cursor-pointer"
-                    >
-                      {copiedKey === ep.key ? 'Copied ✓' : 'Copy'}
-                    </button>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
         )}

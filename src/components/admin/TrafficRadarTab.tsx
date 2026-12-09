@@ -491,14 +491,11 @@ export default function TrafficRadarTab({
       {/* Header & Controls */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="text-xs text-[#6b665e] mb-1">
-            First-Party Telemetry &middot; Ad-Blocker Proof &middot; Bot-Filtered
-          </div>
           <h2 className="text-2xl sm:text-3xl font-serif text-[#141413]">
-            Traffic Intelligence &amp; Visitor Radar
+            Traffic Radar
           </h2>
           <p className="text-xs text-[#6b665e] mt-1">
-            Live human visits, corporate network resolution, returning named leads, funnel drop-off, and signed outbound links.
+            Human visitors, company networks, returning leads, and funnel conversion.
           </p>
         </div>
 
@@ -737,7 +734,7 @@ export default function TrafficRadarTab({
           </div>
 
           <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-            <div className="text-xs text-[#6b665e] mb-1">High-Intent BOFU</div>
+            <div className="text-xs text-[#6b665e] mb-1">High-Intent Views</div>
             <div className="text-2xl font-serif text-[#141413]">
               {summary.highIntentViews.toLocaleString()}
             </div>
@@ -749,15 +746,15 @@ export default function TrafficRadarTab({
             <div className="text-2xl font-serif text-[#141413]">
               {summary.identifiedCompaniesCount}
             </div>
-            <div className="text-[11px] text-[#6b665e] mt-0.5">corporate networks</div>
+            <div className="text-[11px] text-[#6b665e] mt-0.5">identified networks</div>
           </div>
 
           <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-            <div className="text-xs text-emerald-800 font-medium mb-1">Named Leads</div>
+            <div className="text-xs text-emerald-800 font-medium mb-1">Returning Leads</div>
             <div className="text-2xl font-serif text-[#141413]">
               {summary.returningLeadsCount}
             </div>
-            <div className="text-[11px] text-[#6b665e] mt-0.5">?vt= &amp; form sessions</div>
+            <div className="text-[11px] text-[#6b665e] mt-0.5">known contacts</div>
           </div>
         </div>
       )}
@@ -770,7 +767,7 @@ export default function TrafficRadarTab({
               Daily Human Traffic ({days}d)
             </div>
             <div className="text-xs text-[#6b665e]">
-              Human pageviews per UTC day — crawlers &amp; Meta review bots stripped.
+              Human pageviews per day (bots &amp; ad crawlers filtered).
             </div>
           </div>
           <div className="flex items-end gap-1.5 h-28 pt-2 border-b border-[#141413]/[0.08]">
@@ -808,13 +805,13 @@ export default function TrafficRadarTab({
       {/* Sub-Tabs */}
       <div className="flex overflow-x-auto gap-2 pb-1 no-scrollbar">
         {[
-          { id: 'radar', label: `Live Feed & Companies (${summary?.companyRadar.length || 0})` },
+          { id: 'radar', label: `Live Traffic (${summary?.companyRadar.length || 0})` },
           { id: 'leads', label: `Returning Leads (${summary?.returningLeads.length || 0})` },
           {
             id: 'engagement',
-            label: `Page Engagement & Funnel (${engagement?.pages.length || 0} pages)`,
+            label: `Engagement (${engagement?.pages.length || 0} pages)`,
           },
-          { id: 'links', label: 'Signed Outbound Links (?vt=)' },
+          { id: 'links', label: 'Tracked Links' },
         ].map((t) => (
           <button
             key={t.id}
@@ -848,7 +845,7 @@ export default function TrafficRadarTab({
 
             {summary.liveFeed.length === 0 ? (
               <div className="py-8 text-center text-xs text-[#6b665e] border-t border-[#141413]/[0.08]">
-                No human visits logged yet in this window. Visit any public page on scottleese.com and click Refresh.
+                No external visits logged in this window yet.
               </div>
             ) : (
               <div className="overflow-x-auto border-t border-[#141413]/[0.08]">
@@ -873,7 +870,7 @@ export default function TrafficRadarTab({
                           <span>{v.path}</span>
                           {v.isHighIntentPage && (
                             <span className="ml-2 px-1.5 py-0.5 rounded bg-[#f0eee6] text-[#141413] text-[10px] font-sans font-medium">
-                              BOFU
+                              High Intent
                             </span>
                           )}
                         </td>
@@ -1448,17 +1445,17 @@ export default function TrafficRadarTab({
         </div>
       )}
 
-      {/* SUB-TAB 4: SIGNED OUTBOUND VISITOR LINK BUILDER (?vt=...) */}
+      {/* SUB-TAB 4: TRACKED OUTBOUND LINKS */}
       {subTab === 'links' && (
         <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-6 sm:p-7 max-w-3xl shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="text-xs text-[#6b665e] mb-1">
-            Deanonymize LinkedIn DMs, Warm Follow-Ups &amp; Proposals
+            Track LinkedIn DMs, Follow-Ups &amp; Proposals
           </div>
           <h3 className="text-2xl font-serif text-[#141413] mb-2">
-            Signed Outbound Tracking Link Builder (<code className="text-base">?vt=...</code>)
+            Tracked Outbound Link Builder
           </h3>
           <p className="text-xs text-[#3d3a34] leading-relaxed mb-6">
-            Generates an opaque HMAC-signed link with zero PII in the URL. When your prospect clicks it, the token is stripped from their address bar and stored in their browser so return visits surface in Returning Leads. Automated Resend drip emails also embed these signed tokens automatically.
+            Creates a clean tracking link with no personal info visible in the URL. When your prospect clicks it, their visits show up by name under Returning Leads. Automated follow-up emails already embed these links automatically.
           </p>
 
           <div className="flex flex-wrap gap-2 mb-5">
