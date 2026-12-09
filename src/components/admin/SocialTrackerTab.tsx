@@ -81,6 +81,7 @@ export default function SocialTrackerTab() {
   const [editValue, setEditValue] = useState('');
   const [savingPlatform, setSavingPlatform] = useState<SocialPlatformId | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [videoPlatformFilter, setVideoPlatformFilter] = useState<'all' | 'youtube' | 'instagram'>('all');
 
   useEffect(() => {
     let active = true;
@@ -148,11 +149,15 @@ export default function SocialTrackerTab() {
     }
   };
 
-  const copyTrackedUrl = (videoId: string) => {
-    const url = `https://www.scottleese.com/audit?utm_source=youtube&utm_medium=organic&utm_campaign=yt_${videoId}`;
+  const copyTrackedUrl = (videoId: string, platform: 'youtube' | 'instagram') => {
+    const prefix = platform === 'instagram' ? 'ig' : 'yt';
+    const url = `https://www.scottleese.com/audit?utm_source=${platform}&utm_medium=organic&utm_campaign=${prefix}_${videoId}`;
     navigator.clipboard?.writeText(url).catch(() => {});
-    setCopiedId(videoId);
-    setTimeout(() => setCopiedId((prev) => (prev === videoId ? null : prev)), 2200);
+    setCopiedId(`${platform}_${videoId}`);
+    setTimeout(
+      () => setCopiedId((prev) => (prev === `${platform}_${videoId}` ? null : prev)),
+      2200
+    );
   };
 
   if (loading && !data) {
@@ -172,7 +177,18 @@ export default function SocialTrackerTab() {
   }
 
   const { state, summary } = data;
-  const highlights = state.youtubeHighlights || [];
+  const ytHighlights = state.youtubeHighlights || [];
+  const igHighlights = state.instagramHighlights || [];
+  const visibleVideos =
+    videoPlatformFilter === 'youtube'
+      ? ytHighlights
+      : videoPlatformFilter === 'instagram'
+      ? igHighlights
+      : [...ytHighlights, ...igHighlights].sort(
+          (a, b) => (b.views || b.likes || 0) - (a.views || a.likes || 0)
+        );
+  const igPendingLink =
+    igHighlights.length === 0 && state.channels.instagram.lastSyncStatus !== 'ok';
 
   return (
     <div className="space-y-7">
@@ -378,38 +394,96 @@ export default function SocialTrackerTab() {
         })}
       </div>
 
-      {/* YouTube Breakout & Recent Shorts/Videos Performance */}
+      {/* Cross-Platform Breakout & Recent Videos (YouTube + Instagram Reels) */}
       <div className="rounded-xl bg-white border border-[#141413]/[0.09] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <div className="px-6 py-4 bg-[#f0eee6] border-b border-[#141413]/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 className="text-lg font-serif text-[#141413]">
-              YouTube Breakout &amp; Recent Videos (@thescottleese)
-            </h3>
-            <p className="text-xs text-[#6b665e]">
-              Sorted by view count so viral outliers surface immediately — copy a tracked funnel link in 1 click for pinned comments or descriptions.
-            </p>
+        <div className="px-6 py-4 bg-[#f0eee6] border-b border-[#141413]/[0.08] space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 className="text-lg font-serif text-[#141413]">
+                Breakout &amp; Recent Videos (YouTube + Instagram Reels)
+              </h3>
+              <p className="text-xs text-[#6b665e]">
+                Sorted by views so viral outliers surface immediately across platforms — grab a tracked funnel link in 1 click or spot winning Reels to turn into Meta ads.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 shrink-0 text-xs">
+              <a
+                href="https://www.youtube.com/@thescottleese/shorts"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#141413] underline underline-offset-4"
+              >
+                YouTube Shorts ↗
+              </a>
+              <a
+                href="https://www.instagram.com/thescottleese/reels/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#141413] underline underline-offset-4"
+              >
+                IG Reels ↗
+              </a>
+            </div>
           </div>
-          <a
-            href="https://www.youtube.com/@thescottleese/shorts"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs font-medium text-[#141413] underline underline-offset-4 shrink-0"
-          >
-            Open YouTube Shorts ↗
-          </a>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { id: 'all', label: `All Platforms (${ytHighlights.length + igHighlights.length})` },
+                { id: 'youtube', label: `YouTube (${ytHighlights.length})` },
+                {
+                  id: 'instagram',
+                  label: igPendingLink
+                    ? 'Instagram Reels (Pending Link)'
+                    : `Instagram Reels (${igHighlights.length})`,
+                },
+              ] as const
+            ).map((tab) => {
+              const active = videoPlatformFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setVideoPlatformFilter(tab.id)}
+                  className={`text-xs px-3 py-1.5 rounded-md border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#141413] text-[#faf9f5] border-[#141413] font-medium'
+                      : 'bg-white text-[#3d3a34] border-[#141413]/12 hover:border-[#141413]/30 hover:text-[#141413]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {highlights.length === 0 ? (
+        {igPendingLink && videoPlatformFilter === 'instagram' ? (
+          <div className="p-7 text-center space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded bg-amber-950/[0.08] text-amber-900">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-600" />
+              Ready for @thescottleese Instagram Link
+            </span>
+            <p className="text-sm font-medium text-[#141413]">
+              Instagram Reels auto-populate the moment @thescottleese is linked in Meta Business Manager.
+            </p>
+            <p className="text-xs text-[#6b665e] max-w-xl mx-auto leading-relaxed">
+              Once connected on Friday’s call, click <strong>Sync Live Now ↻</strong> above and Meta’s official Graph API will pull live follower counts plus recent/top Reels with exact views, likes, and comments right here alongside YouTube.
+            </p>
+          </div>
+        ) : visibleVideos.length === 0 ? (
           <div className="p-8 text-center text-xs text-[#6b665e]">
-            Click &ldquo;Sync Live Now&rdquo; above to pull the latest YouTube Shorts &amp; video counts.
+            Click &ldquo;Sync Live Now&rdquo; above to pull the latest video counts.
           </div>
         ) : (
           <div className="divide-y divide-[#141413]/[0.07]">
-            {highlights.slice(0, 8).map((vid) => {
-              const isBreakout = vid.views >= 50_000;
+            {visibleVideos.slice(0, 10).map((vid) => {
+              const isBreakout =
+                vid.views >= 50_000 || (vid.platform === 'instagram' && (vid.likes || 0) >= 2_500);
+              const copyKey = `${vid.platform}_${vid.id}`;
               return (
                 <div
-                  key={vid.id}
+                  key={copyKey}
                   className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#faf9f5]/70 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -430,6 +504,15 @@ export default function SocialTrackerTab() {
                     )}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-0.5">
+                        <span
+                          className={`text-[10px] font-mono uppercase tracking-[0.06em] px-1.5 py-0.5 rounded ${
+                            vid.platform === 'instagram'
+                              ? 'bg-[#f0eee6] text-[#141413]'
+                              : 'bg-rose-950/[0.08] text-rose-900'
+                          }`}
+                        >
+                          {vid.platform === 'instagram' ? 'IG Reel' : 'YouTube'}
+                        </span>
                         {isBreakout && (
                           <span className="text-[10px] font-mono uppercase tracking-[0.06em] px-2 py-0.5 rounded bg-[#141413] text-[#faf9f5]">
                             Breakout Hit
@@ -438,6 +521,11 @@ export default function SocialTrackerTab() {
                         <span className="text-xs font-semibold text-[#141413] tabular-nums">
                           {vid.viewsText}
                         </span>
+                        {typeof vid.likes === 'number' && vid.likes > 0 && vid.views > 0 && (
+                          <span className="text-[11px] text-[#6b665e] tabular-nums">
+                            · {formatCompactCount(vid.likes)} likes
+                          </span>
+                        )}
                         {vid.publishedAt && (
                           <span className="text-[11px] text-[#6b665e]">{vid.publishedAt}</span>
                         )}
@@ -455,15 +543,23 @@ export default function SocialTrackerTab() {
                   <div className="flex items-center gap-2 shrink-0 pl-0 sm:pl-2">
                     <button
                       type="button"
-                      onClick={() => copyTrackedUrl(vid.id)}
+                      onClick={() => copyTrackedUrl(vid.id, vid.platform)}
                       className="text-[11px] font-medium px-3 py-1.5 rounded-md border border-[#141413]/15 bg-[#faf9f5] hover:bg-[#f0eee6] text-[#141413] transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      {copiedId === vid.id ? 'Copied UTM Link ✓' : 'Copy Tracked /audit Link'}
+                      {copiedId === copyKey ? 'Copied UTM Link ✓' : 'Copy Tracked /audit Link'}
                     </button>
                   </div>
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {igPendingLink && videoPlatformFilter === 'all' && (
+          <div className="px-6 py-3 bg-[#faf9f5] border-t border-[#141413]/[0.07] text-[11px] text-[#6b665e] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>
+              <strong className="font-medium text-[#141413]">Instagram Reels ready:</strong> once @thescottleese is linked in Meta Business Manager on Friday, IG Reels views &amp; engagement will automatically merge right into this feed.
+            </span>
           </div>
         )}
       </div>

@@ -24,11 +24,13 @@ export interface SocialChannelRecord {
 
 export interface SocialHighlightVideo {
   id: string;
-  platform: 'youtube';
+  platform: 'youtube' | 'instagram';
   title: string;
   url: string;
   views: number;
   viewsText: string;
+  likes?: number;
+  comments?: number;
   publishedAt?: string;
   thumbnailUrl?: string;
   isShort?: boolean;
@@ -43,6 +45,7 @@ export interface SocialSnapshot {
 export interface SocialTrackerState {
   channels: Record<SocialPlatformId, SocialChannelRecord>;
   youtubeHighlights: SocialHighlightVideo[];
+  instagramHighlights?: SocialHighlightVideo[];
   snapshots: SocialSnapshot[];
   lastFullSyncAt?: string;
 }
@@ -160,6 +163,7 @@ export function createDefaultSocialState(): SocialTrackerState {
         isShort: true,
       },
     ],
+    instagramHighlights: [],
     snapshots: [],
   };
 }

@@ -59,6 +59,9 @@ function mergeSocialState(existing?: SocialTrackerState): SocialTrackerState {
       existing.youtubeHighlights && existing.youtubeHighlights.length > 0
         ? existing.youtubeHighlights
         : defaults.youtubeHighlights,
+    instagramHighlights: Array.isArray(existing.instagramHighlights)
+      ? existing.instagramHighlights
+      : [],
     snapshots: Array.isArray(existing.snapshots) ? existing.snapshots : [],
     lastFullSyncAt: existing.lastFullSyncAt,
   };
@@ -311,7 +314,51 @@ interface InstagramSyncResult {
   pendingLink?: boolean;
   followers?: number;
   videoCount?: number;
+  highlights?: SocialHighlightVideo[];
   note: string;
+}
+
+interface IgMediaItem {
+  id: string;
+  caption?: string;
+  media_type?: string;
+  media_product_type?: string;
+  permalink?: string;
+  thumbnail_url?: string;
+  media_url?: string;
+  timestamp?: string;
+  like_count?: number;
+  comments_count?: number;
+}
+
+async function fetchIgMediaViews(mediaId: string, token: string): Promise<number> {
+  // Meta Graph API v21+ uses `views` (unified Reels/video metric), with fallback to `plays` / `reach`
+  for (const metric of ['views', 'plays', 'reach']) {
+    try {
+      const url = `https://graph.facebook.com/v21.0/${encodeURIComponent(mediaId)}/insights?metric=${metric}&access_token=${encodeURIComponent(token)}`;
+      const res = await fetchWithTimeout(url, 6000);
+      if (!res.ok) continue;
+      const json = (await res.json().catch(() => ({}))) as {
+        data?: Array<{ values?: Array<{ value?: number }> }>;
+      };
+      const val = json.data?.[0]?.values?.[0]?.value;
+      if (typeof val === 'number' && val > 0) return val;
+    } catch {
+      // try next metric
+    }
+  }
+  return 0;
+}
+
+function cleanCaptionTitle(caption?: string, fallback = 'Instagram Reel'): string {
+  if (!caption) return fallback;
+  const firstLine = caption
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find((l) => l.length > 0 && !l.startsWith('#'));
+  const raw = (firstLine || caption).replace(/\s+/g, ' ').trim();
+  if (!raw) return fallback;
+  return raw.length > 110 ? `${raw.slice(0, 107).trim()}...` : raw;
 }
 
 async function syncInstagramViaMeta(): Promise<InstagramSyncResult> {
@@ -346,12 +393,70 @@ async function syncInstagramViaMeta(): Promise<InstagramSyncResult> {
       ) || pages.find((p) => Boolean(p.instagram_business_account?.followers_count));
 
     const ig = igPage?.instagram_business_account;
-    if (ig && typeof ig.followers_count === 'number' && ig.followers_count > 0) {
+    if (ig && ig.id && typeof ig.followers_count === 'number' && ig.followers_count > 0) {
+      let highlights: SocialHighlightVideo[] | undefined;
+      try {
+        const mediaUrl = `https://graph.facebook.com/v21.0/${encodeURIComponent(ig.id)}/media?fields=id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp,like_count,comments_count&limit=25&access_token=${encodeURIComponent(token)}`;
+        const mediaRes = await fetchWithTimeout(mediaUrl, 8000);
+        if (mediaRes.ok) {
+          const mediaJson = (await mediaRes.json().catch(() => ({}))) as {
+            data?: IgMediaItem[];
+          };
+          const items = Array.isArray(mediaJson.data) ? mediaJson.data : [];
+          const videoItems = items
+            .filter(
+              (m) =>
+                m.media_type === 'VIDEO' ||
+                m.media_product_type === 'REELS' ||
+                m.media_type === 'CAROUSEL_ALBUM'
+            )
+            .slice(0, 12);
+
+          const enriched = await Promise.all(
+            videoItems.map(async (item): Promise<SocialHighlightVideo> => {
+              const isReel =
+                item.media_type === 'VIDEO' || item.media_product_type === 'REELS';
+              const views = isReel ? await fetchIgMediaViews(item.id, token) : 0;
+              const likes = typeof item.like_count === 'number' ? item.like_count : 0;
+              const comments = typeof item.comments_count === 'number' ? item.comments_count : 0;
+              return {
+                id: item.id,
+                platform: 'instagram',
+                title: cleanCaptionTitle(
+                  item.caption,
+                  isReel ? 'Instagram Reel' : 'Instagram Post'
+                ),
+                url: item.permalink || 'https://www.instagram.com/thescottleese',
+                views,
+                viewsText:
+                  views > 0
+                    ? `${formatCompactCount(views)} views`
+                    : `${formatCompactCount(likes)} likes`,
+                likes,
+                comments,
+                publishedAt: item.timestamp?.slice(0, 10),
+                thumbnailUrl: item.thumbnail_url || item.media_url,
+                isShort: isReel,
+              };
+            })
+          );
+
+          highlights = enriched
+            .sort((a, b) => (b.views || b.likes || 0) - (a.views || a.likes || 0))
+            .slice(0, 12);
+        }
+      } catch {
+        // Non-fatal; follower count still syncs cleanly
+      }
+
       return {
         ok: true,
         followers: ig.followers_count,
         videoCount: ig.media_count,
-        note: `Live via Meta Graph API (@${ig.username || 'thescottleese'})`,
+        highlights,
+        note: `Live via Meta Graph API (@${ig.username || 'thescottleese'})${
+          highlights && highlights.length > 0 ? ` · ${highlights.length} Reels tracked` : ''
+        }`,
       };
     }
 
@@ -461,6 +566,10 @@ export async function syncAllSocialChannels(): Promise<{
       lastSyncStatus: ig.pendingLink ? 'pending_link' : 'error',
       lastSyncNote: ig.note,
     };
+  }
+
+  if (ig.highlights && ig.highlights.length > 0) {
+    state.instagramHighlights = ig.highlights;
   }
 
   state.lastFullSyncAt = nowIso;
