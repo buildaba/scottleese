@@ -33,11 +33,15 @@ export async function POST(request: NextRequest) {
           bottleneck: auditLead.bottleneck,
           clientIp: auditLead.clientIp,
           userAgent: auditLead.userAgent,
+          city: auditLead.city,
+          region: auditLead.region,
+          countryCode: auditLead.countryCode,
           fbp: auditLead.fbp,
           fbc: auditLead.fbc,
           providerBookingId: auditLead.providerBookingId,
           scheduledEmailIds: auditLead.scheduledEmailIds,
           bookedReminderEmailId: auditLead.bookedReminderEmailId,
+          bookedReminderEmailIds: auditLead.bookedReminderEmailIds,
         }
       : {
           id: advisoryLead!.id,
@@ -51,12 +55,23 @@ export async function POST(request: NextRequest) {
           bottleneck: advisoryLead!.message || 'Advisory Inquiry',
           clientIp: advisoryLead!.clientIp,
           userAgent: advisoryLead!.userAgent,
+          city: advisoryLead!.city,
+          region: advisoryLead!.region,
+          countryCode: advisoryLead!.countryCode,
           fbp: advisoryLead!.fbp,
           fbc: advisoryLead!.fbc,
           providerBookingId: undefined,
           scheduledEmailIds: advisoryLead!.scheduledEmailIds,
           bookedReminderEmailId: advisoryLead!.bookedReminderEmailId,
+          bookedReminderEmailIds: advisoryLead!.bookedReminderEmailIds,
         };
+
+    const allReminderIds = Array.from(
+      new Set([
+        ...(lead.bookedReminderEmailIds || []),
+        ...(lead.bookedReminderEmailId ? [lead.bookedReminderEmailId] : []),
+      ])
+    );
 
     // 1. Fire `Schedule` CAPI event (unified deterministic event_id matches /audit/confirmed and /api/webhooks/booking)
     if (action === 'book_call') {
@@ -87,6 +102,9 @@ export async function POST(request: NextRequest) {
           actionSource: body.fromAdmin ? 'system_generated' : 'website',
           clientIp: lead.clientIp,
           userAgent: lead.userAgent,
+          city: lead.city,
+          region: lead.region,
+          countryCode: lead.countryCode,
           fbp: lead.fbp,
           fbc: lead.fbc,
         }),
@@ -144,6 +162,76 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, capi: capiRes, store });
     }
 
+    // 1b. Fire `ShowedCall` offline CAPI conversion when a prospect attends their strategy call
+    if (action === 'mark_showed') {
+      const showedEventId = `showed:${lead.id}`;
+      const [capiRes, cancelledIds] = await Promise.all([
+        sendMetaCapiEvent({
+          eventName: 'ShowedCall',
+          eventId: showedEventId,
+          email: lead.email,
+          phone: lead.phone,
+          name: lead.name,
+          externalId: lead.id,
+          company: lead.company,
+          role: lead.role,
+          arr: lead.arr,
+          recommendedTier: lead.recommendedTier,
+          value: 3500,
+          sourceUrl: isAudit
+            ? 'https://www.scottleese.com/audit/confirmed'
+            : 'https://www.scottleese.com/advisory',
+          actionSource: 'system_generated',
+          clientIp: lead.clientIp,
+          userAgent: lead.userAgent,
+          city: lead.city,
+          region: lead.region,
+          countryCode: lead.countryCode,
+          fbp: lead.fbp,
+          fbc: lead.fbc,
+        }),
+        cancelScheduledEmails([...(lead.scheduledEmailIds || []), ...allReminderIds]),
+      ]);
+
+      const badge = capiRes.sent ? 'ShowedCall ($3,500 Sent)' : 'ShowedCall ($3,500 Logged)';
+      if (isAudit) {
+        store.auditLeads = (store.auditLeads || []).map((l) =>
+          l.id === lead.id
+            ? {
+                ...l,
+                status: 'showed',
+                scheduledEmailIds: [],
+                bookedReminderEmailId: undefined,
+                bookedReminderEmailIds: [],
+                cancelledEmailIds: Array.from(
+                  new Set([...(l.cancelledEmailIds || []), ...cancelledIds])
+                ),
+                capiEventsSent: Array.from(new Set([...(l.capiEventsSent || []), badge])),
+              }
+            : l
+        );
+      } else {
+        store.advisoryLeads = (store.advisoryLeads || []).map((l) =>
+          l.id === lead.id
+            ? {
+                ...l,
+                status: 'showed',
+                scheduledEmailIds: [],
+                bookedReminderEmailId: undefined,
+                bookedReminderEmailIds: [],
+                cancelledEmailIds: Array.from(
+                  new Set([...(l.cancelledEmailIds || []), ...cancelledIds])
+                ),
+                capiEventsSent: Array.from(new Set([...(l.capiEventsSent || []), badge])),
+              }
+            : l
+        );
+      }
+      writeStore(store);
+
+      return NextResponse.json({ success: true, capi: capiRes, store });
+    }
+
     // 2. Fire `Purchase` CRM Offline CAPI conversion (real closed-won retainer value: $9K / $15K / $60K)
     if (action === 'close_deal') {
       const contractValue = Number(body.contractValue || 15000);
@@ -170,13 +258,13 @@ export async function POST(request: NextRequest) {
           actionSource: 'system_generated',
           clientIp: lead.clientIp,
           userAgent: lead.userAgent,
+          city: lead.city,
+          region: lead.region,
+          countryCode: lead.countryCode,
           fbp: lead.fbp,
           fbc: lead.fbc,
         }),
-        cancelScheduledEmails([
-          ...(lead.scheduledEmailIds || []),
-          ...(lead.bookedReminderEmailId ? [lead.bookedReminderEmailId] : []),
-        ]),
+        cancelScheduledEmails([...(lead.scheduledEmailIds || []), ...allReminderIds]),
       ]);
 
       const badge = capiRes.sent
@@ -193,6 +281,7 @@ export async function POST(request: NextRequest) {
                 first30DayCash,
                 scheduledEmailIds: [],
                 bookedReminderEmailId: undefined,
+                bookedReminderEmailIds: [],
                 cancelledEmailIds: Array.from(
                   new Set([...(l.cancelledEmailIds || []), ...cancelledIds])
                 ),
@@ -210,6 +299,7 @@ export async function POST(request: NextRequest) {
                 first30DayCash,
                 scheduledEmailIds: [],
                 bookedReminderEmailId: undefined,
+                bookedReminderEmailIds: [],
                 cancelledEmailIds: Array.from(
                   new Set([...(l.cancelledEmailIds || []), ...cancelledIds])
                 ),

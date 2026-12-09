@@ -2,7 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readStore, writeStore, generateId } from '@/lib/store';
 import { sendInstantLeadAlert } from '@/lib/notify';
 import { sendMetaCapiEvent } from '@/lib/metaCapi';
-import { attachSessionToLead } from '@/lib/analyticsDb';
+import { attachSessionToLead, getCachedIpOrg, setCachedIpOrg } from '@/lib/analyticsDb';
+import { extractClientIp, resolveIpIntelligence } from '@/lib/ipIntelligence';
+import { buildLeadDossier } from '@/lib/leadDossier';
 import {
   sendAndScheduleQualifiedSequence,
   sendRecruitingEmployerAck,
@@ -51,8 +53,7 @@ export async function POST(request: NextRequest) {
     ).trim() || undefined;
     const selfReportedSource = String(body.selfReportedSource || '').trim() || undefined;
 
-    const clientIp =
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || undefined;
+    const clientIp = extractClientIp(request.headers) || undefined;
     const userAgent = request.headers.get('user-agent') || undefined;
     const sessionId = typeof body.sessionId === 'string' ? body.sessionId.trim().slice(0, 80) : undefined;
     const fbp = request.cookies.get('_fbp')?.value || body.fbp || undefined;
@@ -77,6 +78,11 @@ export async function POST(request: NextRequest) {
       let empSpeedToLead = false;
 
       if (empEmail) {
+        const ipIntel = await resolveIpIntelligence(clientIp || '', request.headers, {
+          read: getCachedIpOrg,
+          write: setCachedIpOrg,
+        }).catch(() => null);
+
         const baseEmpCapi = {
           email: empEmail,
           name: empName,
@@ -89,17 +95,20 @@ export async function POST(request: NextRequest) {
           actionSource: 'website' as const,
           clientIp,
           userAgent,
+          city: ipIntel?.city,
+          region: ipIntel?.region,
+          countryCode: ipIntel?.countryCode,
           fbp,
           fbc,
         };
 
         const [leadRes, qualRes, ackRes] = await Promise.allSettled([
-          sendMetaCapiEvent({ ...baseEmpCapi, eventName: 'Lead', eventId: empEventId, value: 300 }),
+          sendMetaCapiEvent({ ...baseEmpCapi, eventName: 'Lead', eventId: empEventId, value: 250 }),
           sendMetaCapiEvent({
             ...baseEmpCapi,
             eventName: 'QualifiedLead',
             eventId: `qual_${empId}`,
-            value: 5000,
+            value: 750,
           }),
           sendRecruitingEmployerAck({
             toEmail: empEmail,
@@ -114,8 +123,8 @@ export async function POST(request: NextRequest) {
         );
         empCapiEvents.push(
           qualRes.status === 'fulfilled' && qualRes.value.sent
-            ? 'QualifiedLead ($5000)'
-            : 'QualifiedLead ($5000 Logged)'
+            ? 'QualifiedLead ($750)'
+            : 'QualifiedLead ($750 Logged)'
         );
         empSpeedToLead = ackRes.status === 'fulfilled' && Boolean(ackRes.value);
       }
@@ -370,8 +379,41 @@ export async function POST(request: NextRequest) {
     const interests = Array.isArray(body.interests) ? body.interests : [];
     const message = String(body.message || '').trim();
     const isEarlyStage = arr.includes('Under $500K');
-    const isHighArr = arr.startsWith('$2M') || arr.startsWith('$10M');
-    const qualValue = isHighArr ? 10000 : 5000;
+    const isHighArr = arr.startsWith('$2M') || arr.startsWith('$10M') || arr.startsWith('$5M');
+    const qualValue = isHighArr ? 900 : 500;
+    const rawAdvWebsite = String(body.website || '').trim();
+    const websiteUrl =
+      rawAdvWebsite && /\.[a-z]{2,}/i.test(rawAdvWebsite)
+        ? /^https?:\/\//i.test(rawAdvWebsite)
+          ? rawAdvWebsite
+          : `https://${rawAdvWebsite}`
+        : undefined;
+    const rawAdvLinkedin = String(body.linkedin || '').trim();
+    const linkedinUrl = /linkedin\.com/i.test(rawAdvLinkedin)
+      ? /^https?:\/\//i.test(rawAdvLinkedin)
+        ? rawAdvLinkedin
+        : `https://${rawAdvLinkedin}`
+      : undefined;
+
+    const [ipIntelRes, dossierRes] = await Promise.allSettled([
+      resolveIpIntelligence(clientIp || '', request.headers, {
+        read: getCachedIpOrg,
+        write: setCachedIpOrg,
+      }),
+      !isEarlyStage
+        ? buildLeadDossier({
+            company: company || 'Your Team',
+            websiteUrl,
+            email,
+            role: String(body.role || body.linkedin || 'Executive').trim(),
+            arr,
+            primaryBottleneck: interests.join(', '),
+            notes: message,
+          })
+        : Promise.resolve(undefined),
+    ]);
+    const ipIntel = ipIntelRes.status === 'fulfilled' ? ipIntelRes.value : null;
+    const dossier = dossierRes.status === 'fulfilled' ? dossierRes.value : undefined;
 
     const capiEventsSent: string[] = [];
     let speedToLeadSent = false;
@@ -391,6 +433,9 @@ export async function POST(request: NextRequest) {
         actionSource: 'website' as const,
         clientIp,
         userAgent,
+        city: ipIntel?.city,
+        region: ipIntel?.region,
+        countryCode: ipIntel?.countryCode,
         fbp,
         fbc,
       };
@@ -400,7 +445,7 @@ export async function POST(request: NextRequest) {
           ...baseCapi,
           eventName: 'Lead',
           eventId,
-          value: 300,
+          value: 250,
         }),
         sendMetaCapiEvent({
           ...baseCapi,
@@ -438,6 +483,8 @@ export async function POST(request: NextRequest) {
       email,
       phone,
       company,
+      websiteUrl,
+      linkedinUrl,
       role: String(body.linkedin || body.role || '').trim(),
       arr,
       interests,
@@ -453,8 +500,12 @@ export async function POST(request: NextRequest) {
       sessionId,
       clientIp,
       userAgent,
+      city: ipIntel?.city || undefined,
+      region: ipIntel?.region || undefined,
+      countryCode: ipIntel?.countryCode || undefined,
       capiEventsSent,
       scheduledEmailIds: scheduledEmailIds.length ? scheduledEmailIds : undefined,
+      dossier,
       status: 'new' as const,
       createdAt: now,
     };
@@ -472,6 +523,13 @@ export async function POST(request: NextRequest) {
         Role: entry.role || 'N/A',
         'Website / ARR': entry.arr || 'N/A',
         Interests: entry.interests.join(', ') || 'General Advisory',
+        ...(dossier?.detectedStack?.length
+          ? { 'Public Stack': dossier.detectedStack.join(', ') }
+          : {}),
+        ...(dossier?.siteTitle ? { 'Site Snapshot': dossier.siteTitle } : {}),
+        ...(dossier?.linkedinLeadersSearchUrl
+          ? { 'LinkedIn Leaders': dossier.linkedinLeadersSearchUrl }
+          : {}),
         Attribution: `${utmSource}${utmMedium ? ` (${utmMedium})` : ''} / ${utmCampaign}${utmContent ? ` / ${utmContent}` : ''}${referrerHost ? ` • ref: ${referrerHost}` : ''}`,
         ...(selfReportedSource ? { 'How Found': selfReportedSource } : {}),
         'Speed-to-Lead Email': speedToLeadSent

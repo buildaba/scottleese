@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { PlatformStore, AuditLead, AdvisoryLead } from '@/lib/store';
+import type { PlatformStore, AuditLead, AdvisoryLead, LeadDossier } from '@/lib/store';
 import TrafficRadarTab from '@/components/admin/TrafficRadarTab';
 import SocialTrackerTab from '@/components/admin/SocialTrackerTab';
 import { autoExcludeAdminBrowser } from '@/lib/firstPartyAnalytics';
@@ -26,6 +26,11 @@ interface SystemHealth {
   rb2bConfigured?: boolean;
   warmlyConfigured?: boolean;
   metaTestEventCodeSet: boolean;
+  capiLedger?: {
+    sentLast7d: number;
+    retryPending: number;
+    failedPermanent: number;
+  };
 }
 
 interface MetaCampaignRow {
@@ -66,6 +71,10 @@ interface UnifiedPipelineLead {
   role: string;
   arr: string;
   websiteUrl?: string;
+  linkedinUrl?: string;
+  city?: string;
+  region?: string;
+  countryCode?: string;
   primaryBottleneck?: string;
   notes: string;
   interests?: string[];
@@ -82,8 +91,12 @@ interface UnifiedPipelineLead {
   scheduledEmailIds?: string[];
   cancelledEmailIds?: string[];
   bookedReminderEmailId?: string;
+  bookedReminderEmailIds?: string[];
   capiEventsSent?: string[];
   diagnosticScore?: number;
+  dossier?: LeadDossier;
+  preCallNote?: string;
+  preCallNoteAt?: string;
   createdAt: string;
 }
 
@@ -102,6 +115,10 @@ function normalizeUnifiedLeads(
     role: l.role || '',
     arr: l.arr || '',
     websiteUrl: l.websiteUrl,
+    linkedinUrl: l.linkedinUrl,
+    city: l.city,
+    region: l.region,
+    countryCode: l.countryCode,
     primaryBottleneck: l.primaryBottleneck,
     notes: l.bottleneck || '',
     qualified: Boolean(l.qualifiedForCapi),
@@ -117,8 +134,12 @@ function normalizeUnifiedLeads(
     scheduledEmailIds: l.scheduledEmailIds,
     cancelledEmailIds: l.cancelledEmailIds,
     bookedReminderEmailId: l.bookedReminderEmailId,
+    bookedReminderEmailIds: l.bookedReminderEmailIds,
     capiEventsSent: l.capiEventsSent,
     diagnosticScore: l.diagnosticScore,
+    dossier: l.dossier,
+    preCallNote: l.preCallNote,
+    preCallNoteAt: l.preCallNoteAt,
     createdAt: l.createdAt,
   }));
 
@@ -141,6 +162,11 @@ function normalizeUnifiedLeads(
       company: a.company || 'Not provided',
       role: a.role || '',
       arr: a.arr || '',
+      websiteUrl: a.websiteUrl,
+      linkedinUrl: a.linkedinUrl,
+      city: a.city,
+      region: a.region,
+      countryCode: a.countryCode,
       primaryBottleneck: a.interests?.length ? a.interests.join(', ') : undefined,
       notes: a.message || '',
       interests: a.interests,
@@ -156,7 +182,11 @@ function normalizeUnifiedLeads(
       scheduledEmailIds: a.scheduledEmailIds,
       cancelledEmailIds: a.cancelledEmailIds,
       bookedReminderEmailId: a.bookedReminderEmailId,
+      bookedReminderEmailIds: a.bookedReminderEmailIds,
       capiEventsSent: a.capiEventsSent,
+      dossier: a.dossier,
+      preCallNote: a.preCallNote,
+      preCallNoteAt: a.preCallNoteAt,
       createdAt: a.createdAt,
     }));
 
@@ -238,6 +268,7 @@ export default function AdminDashboardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [capiFiringId, setCapiFiringId] = useState<string | null>(null);
   const [openScriptLeadId, setOpenScriptLeadId] = useState<string | null>(null);
+  const [openDossierLeadId, setOpenDossierLeadId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [showCampaignRows, setShowCampaignRows] = useState(false);
 
@@ -347,6 +378,26 @@ export default function AdminDashboardPage() {
           leadId,
           fromAdmin: true,
           bookedSlot: 'Marked Booked in Admin',
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setStore(data.store);
+      }
+    } finally {
+      setCapiFiringId(null);
+    }
+  };
+
+  const handleFireShowedCapi = async (leadId: string) => {
+    setCapiFiringId(leadId);
+    try {
+      const res = await fetch('/api/meta/capi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'mark_showed',
+          leadId,
         }),
       });
       if (res.ok) {
@@ -901,7 +952,7 @@ export default function AdminDashboardPage() {
                 ))}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <input
                   type="search"
                   value={searchQuery}
@@ -926,6 +977,43 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
+            {/* Meta Custom Audience 1-Click CSV Exports + CAPI Retry Ledger Status */}
+            <div className="rounded-xl bg-[#faf9f5] border border-[#141413]/[0.09] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-[#3d3a34]">
+                <span className="font-medium text-[#141413]">Meta Custom Audiences:</span>
+                <a
+                  href="/api/admin/meta-audiences?segment=exclusions"
+                  className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/14 hover:border-[#141413] text-[#141413] font-medium transition-colors"
+                >
+                  Exclusions CSV ↓
+                </a>
+                <a
+                  href="/api/admin/meta-audiences?segment=qualified_seed"
+                  className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/14 hover:border-[#141413] text-[#141413] font-medium transition-colors"
+                >
+                  Qualified Lookalike CSV ↓
+                </a>
+                <a
+                  href="/api/admin/meta-audiences?segment=newsletter_seed"
+                  className="px-2.5 py-1 rounded-md bg-white border border-[#141413]/14 hover:border-[#141413] text-[#141413] font-medium transition-colors"
+                >
+                  Newsletter Seed CSV ↓
+                </a>
+              </div>
+              {systemHealth?.capiLedger && (
+                <div className="flex items-center gap-2 text-[11px] text-[#6b665e] shrink-0">
+                  <span>
+                    CAPI 7d: <strong className="text-[#141413]">{systemHealth.capiLedger.sentLast7d}</strong> sent
+                  </span>
+                  {systemHealth.capiLedger.retryPending > 0 && (
+                    <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-amber-900 font-medium">
+                      {systemHealth.capiLedger.retryPending} retry queued
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Unified Lead List */}
             {filteredPipeline.length === 0 ? (
               <div className="rounded-xl bg-white border border-[#141413]/[0.09] p-12 text-center">
@@ -941,8 +1029,14 @@ export default function AdminDashboardPage() {
               <div className="space-y-4">
                 {filteredPipeline.map((lead) => {
                   const stage = formatStageBadge(lead);
+                  const reminderCount =
+                    lead.bookedReminderEmailIds && lead.bookedReminderEmailIds.length > 0
+                      ? lead.bookedReminderEmailIds.length
+                      : lead.bookedReminderEmailId
+                      ? 1
+                      : 0;
                   const pendingEmails =
-                    (lead.scheduledEmailIds?.length || 0) + (lead.bookedReminderEmailId ? 1 : 0);
+                    (lead.scheduledEmailIds?.length || 0) + reminderCount;
 
                   return (
                     <div
@@ -997,6 +1091,29 @@ export default function AdminDashboardPage() {
                                 </a>
                               </>
                             )}
+                            {lead.linkedinUrl && (
+                              <>
+                                <span>&middot;</span>
+                                <a
+                                  href={lead.linkedinUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="underline text-sky-900"
+                                >
+                                  LinkedIn ↗
+                                </a>
+                              </>
+                            )}
+                            {(lead.city || lead.region) && (
+                              <>
+                                <span>&middot;</span>
+                                <span>
+                                  {[lead.city, lead.region, lead.countryCode]
+                                    .filter(Boolean)
+                                    .join(', ')}
+                                </span>
+                              </>
+                            )}
                             <span>&middot;</span>
                             <span>{new Date(lead.createdAt).toLocaleString()}</span>
                             {lead.utmSource && lead.utmSource !== 'direct' && (
@@ -1024,6 +1141,13 @@ export default function AdminDashboardPage() {
                             </p>
                           )}
 
+                          {lead.preCallNote && (
+                            <div className="mt-1.5 rounded-lg bg-emerald-50/70 border border-emerald-200 px-3.5 py-2 text-xs text-emerald-950">
+                              <span className="font-semibold">Pre-Call Priority Note: </span>
+                              {lead.preCallNote}
+                            </div>
+                          )}
+
                           {/* Automation & CAPI Badges */}
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             {lead.bookedSlot && (
@@ -1033,7 +1157,9 @@ export default function AdminDashboardPage() {
                             )}
                             {lead.speedToLeadEmailSent && (
                               <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-900">
-                                T+0 Email Sent
+                                {lead.sourceLabel === '/audit'
+                                  ? 'Recovery Drip Armed'
+                                  : 'T+0 Email Sent'}
                               </span>
                             )}
                             {lead.scheduledEmailIds && lead.scheduledEmailIds.length > 0 && (
@@ -1041,9 +1167,11 @@ export default function AdminDashboardPage() {
                                 Drip Active ({lead.scheduledEmailIds.length} scheduled)
                               </span>
                             )}
-                            {lead.bookedReminderEmailId && (
+                            {reminderCount > 0 && (
                               <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900">
-                                T-3h Call Reminder Armed
+                                {reminderCount >= 2
+                                  ? `T-24h & T-3h Reminders Armed (${reminderCount})`
+                                  : 'Call Reminder Armed'}
                               </span>
                             )}
                             {lead.cancelledEmailIds && lead.cancelledEmailIds.length > 0 && (
@@ -1105,10 +1233,11 @@ export default function AdminDashboardPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => updateStatus(lead.collection, lead.id, 'showed')}
+                          disabled={capiFiringId === lead.id}
+                          onClick={() => handleFireShowedCapi(lead.id)}
                           className="px-2.5 py-1 rounded-md border border-[#141413]/14 hover:border-[#141413] bg-[#faf9f5] text-xs text-[#141413] cursor-pointer"
                         >
-                          Showed
+                          Showed (CAPI)
                         </button>
                         <button
                           type="button"
@@ -1187,16 +1316,149 @@ export default function AdminDashboardPage() {
                             </a>
                           )}
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setOpenScriptLeadId((prev) => (prev === lead.id ? null : lead.id))
-                          }
-                          className="ml-auto px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] bg-white text-[#3d3a34] text-xs cursor-pointer"
-                        >
-                          {openScriptLeadId === lead.id ? 'Hide Scripts' : 'Follow-Up Scripts'}
-                        </button>
+                        <div className="ml-auto flex items-center gap-1.5">
+                          {lead.dossier && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenDossierLeadId((prev) => (prev === lead.id ? null : lead.id))
+                              }
+                              className={`px-2.5 py-1 rounded-md border text-xs cursor-pointer transition-colors ${
+                                openDossierLeadId === lead.id
+                                  ? 'bg-[#141413] text-[#faf9f5] border-[#141413]'
+                                  : 'border-[#141413]/20 hover:border-[#141413] bg-[#faf9f5] text-[#141413] font-medium'
+                              }`}
+                            >
+                              {openDossierLeadId === lead.id ? 'Hide Dossier' : 'Pre-Call Dossier'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenScriptLeadId((prev) => (prev === lead.id ? null : lead.id))
+                            }
+                            className="px-2.5 py-1 rounded-md border border-[#141413]/15 hover:border-[#141413] bg-white text-[#3d3a34] text-xs cursor-pointer"
+                          >
+                            {openScriptLeadId === lead.id ? 'Hide Scripts' : 'Follow-Up Scripts'}
+                          </button>
+                        </div>
                       </div>
+
+                      {/* Two-Sided Executive Pre-Call Advisor Dossier */}
+                      {openDossierLeadId === lead.id && lead.dossier && (
+                        <div className="pt-4 border-t border-[#141413]/[0.08] rounded-lg bg-[#faf9f5] p-4 space-y-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="text-xs font-medium text-[#141413]">
+                              Pre-Call Advisor Briefing &middot; {lead.company}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                              <a
+                                href={lead.dossier.linkedinLeadersSearchUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2 py-0.5 rounded bg-white border border-[#141413]/15 hover:border-[#141413] text-[#141413] font-medium"
+                              >
+                                Find Execs on LinkedIn ↗
+                              </a>
+                              <a
+                                href={lead.dossier.linkedinCompanySearchUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-2 py-0.5 rounded bg-white border border-[#141413]/15 hover:border-[#141413] text-[#3d3a34]"
+                              >
+                                LinkedIn Company ↗
+                              </a>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+                            <div className="rounded-lg bg-white border border-[#141413]/[0.09] p-3.5 space-y-2.5">
+                              <div className="text-[11px] font-medium uppercase tracking-wider text-[#6b665e]">
+                                Public Site Facts
+                              </div>
+                              {lead.dossier.domain ? (
+                                <div className="space-y-1">
+                                  <div className="font-medium text-[#141413]">
+                                    {lead.dossier.siteTitle || lead.dossier.domain}
+                                  </div>
+                                  {lead.dossier.siteDescription && (
+                                    <p className="text-[#3d3a34] leading-relaxed">
+                                      {lead.dossier.siteDescription}
+                                    </p>
+                                  )}
+                                </div>
+                              ) : (
+                                <p className="text-[#6b665e]">
+                                  No corporate domain provided (freemail or missing website).
+                                </p>
+                              )}
+
+                              <div className="flex flex-wrap gap-1.5 pt-1">
+                                {lead.dossier.detectedStack.length > 0 ? (
+                                  lead.dossier.detectedStack.map((tool) => (
+                                    <span
+                                      key={tool}
+                                      className="px-2 py-0.5 rounded bg-[#f0eee6] text-[#141413] text-[11px] font-medium"
+                                    >
+                                      {tool}
+                                    </span>
+                                  ))
+                                ) : (
+                                  <span className="text-[11px] text-[#6b665e]">
+                                    No public GTM tags detected on homepage
+                                  </span>
+                                )}
+                                {lead.dossier.hasCareersSignal && (
+                                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-medium">
+                                    Active Careers / Hiring Link
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="pt-2 border-t border-[#141413]/[0.07]">
+                                <div className="text-[11px] text-[#6b665e] mb-0.5">
+                                  Matched Proof Case Study
+                                </div>
+                                <Link
+                                  href={`/case-studies/${lead.dossier.recommendedCaseStudy.slug}`}
+                                  target="_blank"
+                                  className="font-medium text-[#141413] underline"
+                                >
+                                  {lead.dossier.recommendedCaseStudy.company}:{' '}
+                                  {lead.dossier.recommendedCaseStudy.headline}
+                                </Link>
+                              </div>
+                            </div>
+
+                            <div className="rounded-lg bg-white border border-[#141413]/[0.09] p-3.5 space-y-2.5">
+                              <div className="text-[11px] font-medium uppercase tracking-wider text-[#6b665e]">
+                                Hypotheses &amp; Discovery Questions
+                              </div>
+                              {lead.dossier.hypotheses.length > 0 && (
+                                <ul className="space-y-1.5 text-[#3d3a34] leading-relaxed">
+                                  {lead.dossier.hypotheses.map((h, i) => (
+                                    <li key={i} className="rounded bg-[#faf9f5] px-2.5 py-1.5">
+                                      {h}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                              {lead.dossier.discoveryQuestions.length > 0 && (
+                                <div className="pt-1 space-y-1">
+                                  <div className="text-[11px] font-medium text-[#141413]">
+                                    3 Questions to Open With:
+                                  </div>
+                                  <ol className="list-decimal list-inside space-y-1 text-[#3d3a34]">
+                                    {lead.dossier.discoveryQuestions.map((q, i) => (
+                                      <li key={i}>{q}</li>
+                                    ))}
+                                  </ol>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Personalized Loom + Follow-Up Scripts Drawer */}
                       {openScriptLeadId === lead.id &&

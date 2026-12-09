@@ -3,7 +3,7 @@ import { readStore, writeStore } from '@/lib/store';
 import { getLeadAlertRecipients, sendInstantLeadAlert } from '@/lib/notify';
 import { cancelScheduledEmails } from '@/lib/email';
 import { SESSION_COOKIE_NAME, parseAdminSessionToken } from '@/lib/adminAuth';
-import { isSqliteAnalyticsActive } from '@/lib/analyticsDb';
+import { getCapiLedgerStats, isSqliteAnalyticsActive } from '@/lib/analyticsDb';
 import { clearIpIntelMemCache } from '@/lib/ipIntelligence';
 
 export async function GET(request: NextRequest) {
@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
           fs?.warmlyClientId?.trim() || process.env.NEXT_PUBLIC_WARMLY_CLIENT_ID?.trim()
         ),
         metaTestEventCodeSet: Boolean(process.env.META_TEST_EVENT_CODE?.trim()),
+        capiLedger: getCapiLedgerStats(),
       },
     });
   } catch {
@@ -155,10 +156,13 @@ export async function POST(request: NextRequest) {
       }
 
       const target = auditLead || advisoryLead!;
-      const idsToCancel = [
-        ...(target.scheduledEmailIds || []),
-        ...(target.bookedReminderEmailId ? [target.bookedReminderEmailId] : []),
-      ];
+      const idsToCancel = Array.from(
+        new Set([
+          ...(target.scheduledEmailIds || []),
+          ...(target.bookedReminderEmailIds || []),
+          ...(target.bookedReminderEmailId ? [target.bookedReminderEmailId] : []),
+        ])
+      );
       const cancelled = await cancelScheduledEmails(idsToCancel);
 
       if (auditLead) {
@@ -168,6 +172,7 @@ export async function POST(request: NextRequest) {
                 ...l,
                 scheduledEmailIds: [],
                 bookedReminderEmailId: undefined,
+                bookedReminderEmailIds: [],
                 cancelledEmailIds: Array.from(
                   new Set([...(l.cancelledEmailIds || []), ...cancelled])
                 ),
@@ -181,6 +186,7 @@ export async function POST(request: NextRequest) {
                 ...l,
                 scheduledEmailIds: [],
                 bookedReminderEmailId: undefined,
+                bookedReminderEmailIds: [],
                 cancelledEmailIds: Array.from(
                   new Set([...(l.cancelledEmailIds || []), ...cancelled])
                 ),

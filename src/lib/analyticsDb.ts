@@ -388,6 +388,20 @@ function getDb(): SqliteDb | null {
         hits INTEGER NOT NULL DEFAULT 0,
         PRIMARY KEY (day, path, reason)
       );
+
+      CREATE TABLE IF NOT EXISTS capi_event_log (
+        event_id TEXT PRIMARY KEY,
+        event_name TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        status TEXT NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 1,
+        last_error TEXT,
+        next_retry_at TEXT,
+        created_at TEXT NOT NULL,
+        sent_at TEXT
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_capi_status_retry ON capi_event_log (status, next_retry_at);
     `);
 
     for (const migrationSql of [
@@ -1575,4 +1589,122 @@ export function getLeadActivityTimeline(
     pagesVisitedCount: pvRows.length,
     totalDwellSec,
   };
+}
+
+export interface CapiRetryRow {
+  eventId: string;
+  eventName: string;
+  payloadJson: string;
+  attempts: number;
+  createdAt: string;
+}
+
+export function recordCapiAttempt(input: {
+  eventId: string;
+  eventName: string;
+  payloadJson: string;
+  status: 'sent' | 'retry_pending' | 'failed_permanent' | 'unconfigured';
+  attempts: number;
+  lastError?: string | null;
+  nextRetryAt?: string | null;
+  sentAt?: string | null;
+}): void {
+  const db = getDb();
+  if (!db) return;
+  try {
+    const now = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO capi_event_log (
+        event_id, event_name, payload_json, status, attempts, last_error, next_retry_at, created_at, sent_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(event_id) DO UPDATE SET
+        payload_json = excluded.payload_json,
+        status = excluded.status,
+        attempts = excluded.attempts,
+        last_error = excluded.last_error,
+        next_retry_at = excluded.next_retry_at,
+        sent_at = COALESCE(excluded.sent_at, capi_event_log.sent_at)`
+    ).run(
+      input.eventId,
+      input.eventName,
+      input.payloadJson,
+      input.status,
+      Math.max(1, input.attempts),
+      input.lastError ?? null,
+      input.nextRetryAt ?? null,
+      now,
+      input.sentAt ?? null
+    );
+  } catch {
+    // Non-fatal ledger failure
+  }
+}
+
+export function listDueCapiRetries(limit = 20): CapiRetryRow[] {
+  const db = getDb();
+  if (!db) return [];
+  try {
+    const nowIso = new Date().toISOString();
+    const sevenDaysAgoIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    // Expire any stale retries older than Meta's 7-day CAPI freshness limit
+    db.prepare(
+      `UPDATE capi_event_log
+       SET status = 'failed_permanent', last_error = COALESCE(last_error, 'Expired (>7d CAPI window)'), next_retry_at = NULL
+       WHERE status = 'retry_pending' AND created_at < ?`
+    ).run(sevenDaysAgoIso);
+
+    const rows = db
+      .prepare(
+        `SELECT event_id, event_name, payload_json, attempts, created_at
+         FROM capi_event_log
+         WHERE status = 'retry_pending'
+           AND (next_retry_at IS NULL OR next_retry_at <= ?)
+         ORDER BY created_at ASC
+         LIMIT ?`
+      )
+      .all(nowIso, Math.max(1, Math.min(limit, 50)));
+
+    return rows.map((r) => ({
+      eventId: String(r.event_id),
+      eventName: String(r.event_name),
+      payloadJson: String(r.payload_json),
+      attempts: Number(r.attempts || 1),
+      createdAt: String(r.created_at),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export function getCapiLedgerStats(): {
+  sentLast7d: number;
+  retryPending: number;
+  failedPermanent: number;
+} {
+  const db = getDb();
+  if (!db) return { sentLast7d: 0, retryPending: 0, failedPermanent: 0 };
+  try {
+    const sevenDaysAgoIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const sentRow = db
+      .prepare(
+        `SELECT COUNT(*) AS cnt FROM capi_event_log WHERE status = 'sent' AND created_at >= ?`
+      )
+      .get(sevenDaysAgoIso);
+    const pendingRow = db
+      .prepare(`SELECT COUNT(*) AS cnt FROM capi_event_log WHERE status = 'retry_pending'`)
+      .get();
+    const failedRow = db
+      .prepare(
+        `SELECT COUNT(*) AS cnt FROM capi_event_log WHERE status = 'failed_permanent' AND created_at >= ?`
+      )
+      .get(sevenDaysAgoIso);
+
+    return {
+      sentLast7d: Number(sentRow?.cnt || 0),
+      retryPending: Number(pendingRow?.cnt || 0),
+      failedPermanent: Number(failedRow?.cnt || 0),
+    };
+  } catch {
+    return { sentLast7d: 0, retryPending: 0, failedPermanent: 0 };
+  }
 }

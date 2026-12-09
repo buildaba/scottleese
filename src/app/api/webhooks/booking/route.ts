@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readStore, writeStore, generateId } from '@/lib/store';
 import { sendMetaCapiEvent } from '@/lib/metaCapi';
 import { sendInstantLeadAlert } from '@/lib/notify';
-import { cancelScheduledEmails, sendBookedCallSequence } from '@/lib/email';
+import { signVisitorToken } from '@/lib/ipIntelligence';
+import {
+  cancelScheduledEmails,
+  scheduleBookedCallReminders,
+  sendBookedCallSequence,
+} from '@/lib/email';
 
 /**
  * Unified, idempotent calendar webhook handler for both Cal.com and Calendly.
@@ -110,13 +115,21 @@ export async function POST(request: NextRequest) {
         recommendedTier: matchedAdvisory?.interests?.join(', ') || 'Advisory / RevOps',
         qualifiedForCapi: true,
         capiValue:
-          matchedAdvisory?.arr?.startsWith('$2M') || matchedAdvisory?.arr?.startsWith('$10M')
-            ? 10000
-            : 5000,
+          matchedAdvisory?.arr?.startsWith('$2M') ||
+          matchedAdvisory?.arr?.startsWith('$5M') ||
+          matchedAdvisory?.arr?.startsWith('$10M')
+            ? 900
+            : 500,
         fbp: matchedAdvisory?.fbp,
         fbc: matchedAdvisory?.fbc,
         clientIp: matchedAdvisory?.clientIp,
         userAgent: matchedAdvisory?.userAgent,
+        city: matchedAdvisory?.city,
+        region: matchedAdvisory?.region,
+        countryCode: matchedAdvisory?.countryCode,
+        websiteUrl: matchedAdvisory?.websiteUrl,
+        linkedinUrl: matchedAdvisory?.linkedinUrl,
+        dossier: matchedAdvisory?.dossier,
         utmSource: matchedAdvisory?.utmSource || provider,
         utmMedium: matchedAdvisory?.utmMedium,
         utmCampaign: matchedAdvisory?.utmCampaign || 'direct_calendar',
@@ -144,6 +157,9 @@ export async function POST(request: NextRequest) {
         const allPendingEmailIds = Array.from(
           new Set([...(matchedLead.scheduledEmailIds || []), ...advisoryScheduledIds])
         );
+        const signedBriefUrl = `https://www.scottleese.com/audit/confirmed?lead=${encodeURIComponent(
+          signVisitorToken(matchedLead.id)
+        )}`;
 
         const [capiRes, cancelledIds, bookedEmailRes] = await Promise.all([
           sendMetaCapiEvent({
@@ -162,15 +178,21 @@ export async function POST(request: NextRequest) {
             actionSource: 'website',
             clientIp: matchedLead.clientIp,
             userAgent: matchedLead.userAgent,
+            city: matchedLead.city,
+            region: matchedLead.region,
+            countryCode: matchedLead.countryCode,
             fbp: matchedLead.fbp,
             fbc: matchedLead.fbc,
           }),
           cancelScheduledEmails(allPendingEmailIds),
           sendBookedCallSequence({
+            leadId: matchedLead.id,
             toEmail: matchedLead.email,
             name: matchedLead.name,
             company: matchedLead.company,
             startsAt,
+            briefUrl: signedBriefUrl,
+            bottleneck: matchedLead.primaryBottleneck || matchedLead.bottleneck,
           }),
         ]);
 
@@ -191,6 +213,9 @@ export async function POST(request: NextRequest) {
                   new Set([...(l.cancelledEmailIds || []), ...cancelledIds])
                 ),
                 bookedReminderEmailId: bookedEmailRes.reminderEmailId || l.bookedReminderEmailId,
+                bookedReminderEmailIds: bookedEmailRes.reminderEmailIds.length
+                  ? bookedEmailRes.reminderEmailIds
+                  : l.bookedReminderEmailIds,
                 capiEventsSent: Array.from(new Set([...(l.capiEventsSent || []), badge])),
               }
             : l
@@ -226,10 +251,30 @@ export async function POST(request: NextRequest) {
           },
         });
       } else if (eventKind === 'rescheduled') {
-        // Cancel stale T-3h reminder from previous slot without re-firing Schedule ($1,500)
-        const cancelledOld = matchedLead.bookedReminderEmailId
-          ? await cancelScheduledEmails([matchedLead.bookedReminderEmailId])
-          : [];
+        // Cancel stale T-24h / T-3h reminders from previous slot and arm fresh ones without re-firing Schedule ($1,500)
+        const staleReminderIds = Array.from(
+          new Set([
+            ...(matchedLead.bookedReminderEmailIds || []),
+            ...(matchedLead.bookedReminderEmailId ? [matchedLead.bookedReminderEmailId] : []),
+          ])
+        );
+        const signedBriefUrl = `https://www.scottleese.com/audit/confirmed?lead=${encodeURIComponent(
+          signVisitorToken(matchedLead.id)
+        )}`;
+        const [cancelledOld, freshReminders] = await Promise.all([
+          staleReminderIds.length ? cancelScheduledEmails(staleReminderIds) : Promise.resolve([]),
+          startsAt
+            ? scheduleBookedCallReminders({
+                leadId: matchedLead.id,
+                toEmail: matchedLead.email,
+                name: matchedLead.name,
+                company: matchedLead.company,
+                startsAt,
+                briefUrl: signedBriefUrl,
+                bottleneck: matchedLead.primaryBottleneck || matchedLead.bottleneck,
+              })
+            : Promise.resolve({ reminderEmailId: undefined, reminderEmailIds: [] }),
+        ]);
 
         store.auditLeads = (store.auditLeads || []).map((l) =>
           l.id === matchedLead!.id
@@ -239,7 +284,8 @@ export async function POST(request: NextRequest) {
                 bookedSlot: startsAt || l.bookedSlot,
                 bookingProvider: provider,
                 providerBookingId: providerBookingId || l.providerBookingId,
-                bookedReminderEmailId: undefined,
+                bookedReminderEmailId: freshReminders.reminderEmailId,
+                bookedReminderEmailIds: freshReminders.reminderEmailIds,
                 cancelledEmailIds: Array.from(
                   new Set([...(l.cancelledEmailIds || []), ...cancelledOld])
                 ),
@@ -253,11 +299,21 @@ export async function POST(request: NextRequest) {
           fields: {
             'New Time': startsAt || 'See calendar',
             Email: matchedLead.email,
+            Reminders:
+              freshReminders.reminderEmailIds.length > 0
+                ? `Re-armed ${freshReminders.reminderEmailIds.length} reminder(s)`
+                : 'Stale reminders cleared',
           },
         });
       } else if (eventKind === 'cancelled') {
-        const cancelledReminder = matchedLead.bookedReminderEmailId
-          ? await cancelScheduledEmails([matchedLead.bookedReminderEmailId])
+        const staleReminderIds = Array.from(
+          new Set([
+            ...(matchedLead.bookedReminderEmailIds || []),
+            ...(matchedLead.bookedReminderEmailId ? [matchedLead.bookedReminderEmailId] : []),
+          ])
+        );
+        const cancelledReminder = staleReminderIds.length
+          ? await cancelScheduledEmails(staleReminderIds)
           : [];
 
         store.auditLeads = (store.auditLeads || []).map((l) =>
@@ -266,6 +322,7 @@ export async function POST(request: NextRequest) {
                 ...l,
                 status: 'cancelled',
                 bookedReminderEmailId: undefined,
+                bookedReminderEmailIds: [],
                 cancelledEmailIds: Array.from(
                   new Set([...(l.cancelledEmailIds || []), ...cancelledReminder])
                 ),

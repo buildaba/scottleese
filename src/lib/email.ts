@@ -26,6 +26,8 @@ export interface SpeedToLeadEmailInput {
   diagnosticFixes?: string[];
   notes: string;
   arr: string;
+  /** Optional Resend `scheduled_at` delay for Email 1.1 (e.g. 12m on /audit so instant Cal.com bookings cancel it). */
+  delayFirstTouchMs?: number;
 }
 
 export interface NurtureDiagnosticContext {
@@ -38,10 +40,13 @@ export interface NurtureDiagnosticContext {
 }
 
 export interface BookedCallEmailInput {
+  leadId?: string;
   toEmail: string;
   name: string;
   company: string;
   startsAt?: string;
+  briefUrl?: string;
+  bottleneck?: string;
 }
 
 export interface SequenceResult {
@@ -51,7 +56,7 @@ export interface SequenceResult {
 }
 
 const RESEND_API_BASE = 'https://api.resend.com';
-const DEFAULT_FROM = 'Scott Leese <scott@scottleese.com>';
+const DEFAULT_FROM = 'Scott Leese <hello@scottleese.com>';
 const DEFAULT_REPLY_TO = 'scott@scottleeseconsulting.com';
 const FALLBACK_BOOKING_URL = 'https://www.scottleese.com/audit#talk';
 
@@ -82,7 +87,37 @@ function addMsIso(offsetMs: number): string {
 
 function firstNameOf(fullName?: string): string {
   const first = (fullName || '').trim().split(/\s+/)[0];
-  return first || 'there';
+  if (!first) return 'there';
+  const isAllLower = first === first.toLowerCase();
+  const isAllUpperLong = first.length >= 3 && first === first.toUpperCase();
+  if (isAllLower || isAllUpperLong) {
+    return first
+      .toLowerCase()
+      .replace(/(^|[-'])([a-z])/g, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`);
+  }
+  return first;
+}
+
+const NATURAL_BOTTLENECK_PHRASES: Record<string, string> = {
+  'stuck in founder-led sales': 'being stuck in founder-led sales',
+  'broken crm & board forecasting': 'fixing your CRM & board forecasting',
+  'hiring founding aes or first vp of sales': 'hiring Founding AEs or your first VP of Sales',
+  'reps missing quota / no repeatable playbook':
+    'reps missing quota and building a repeatable playbook',
+  'full-stack gtm + revops overhaul': 'a full-stack GTM + RevOps overhaul',
+};
+
+function formatBottleneckPhrase(raw?: string): string {
+  const trimmed = (raw || '').trim();
+  if (!trimmed) return '';
+  const mapped = NATURAL_BOTTLENECK_PHRASES[trimmed.toLowerCase()];
+  if (mapped) return mapped;
+  // Preserve leading acronyms / CamelCase brand terms (CRM, GTM, VP, RevOps, HubSpot)
+  const firstWord = trimmed.split(/[\s/+&-]+/)[0] || '';
+  if (/^[A-Z]{2,}$/.test(firstWord) || /[a-z][A-Z]/.test(firstWord)) {
+    return trimmed;
+  }
+  return trimmed.charAt(0).toLowerCase() + trimmed.slice(1);
 }
 
 function cleanCompany(company?: string): string {
@@ -257,7 +292,8 @@ export async function sendAndScheduleQualifiedSequence(
     typeof input.diagnosticScore === 'number'
       ? ` (${input.diagnosticScore}/100 GTM Readiness Score)`
       : '';
-  const bottleneckPrefix = input.primaryBottleneck ? ` around ${input.primaryBottleneck}` : '';
+  const formattedBottleneck = formatBottleneckPhrase(input.primaryBottleneck);
+  const bottleneckPrefix = formattedBottleneck ? ` around ${formattedBottleneck}` : '';
 
   const hasDiagnosticBrief =
     typeof input.diagnosticScore === 'number' &&
@@ -294,11 +330,24 @@ export async function sendAndScheduleQualifiedSequence(
       : `Hey ${firstName},\n\n${dynamicSnippet}\n\nReply with a couple times that work this week and your timezone, and we'll get 20 minutes on the books.\n\nWe'll look at where deals are sticking in your sales motion and what I'd fix first.\n\n- Scott`;
   }
 
+  const scheduledEmailIds: string[] = [];
+  const delayFirstMs =
+    !hasDiagnosticBrief &&
+    typeof input.delayFirstTouchMs === 'number' &&
+    input.delayFirstTouchMs >= 60 * 1000
+      ? input.delayFirstTouchMs
+      : 0;
+
   const immediate = await resendPostEmail({
     to: input.toEmail,
     subject: email1Subject,
     text: tagEmailLinks(email1Text, input.leadId),
+    ...(delayFirstMs > 0 ? { scheduledAt: addMsIso(delayFirstMs) } : {}),
   });
+
+  if (delayFirstMs > 0 && immediate.ok && immediate.id) {
+    scheduledEmailIds.push(immediate.id);
+  }
 
   const HOUR = 60 * 60 * 1000;
   const DAY = 24 * HOUR;
@@ -345,7 +394,6 @@ export async function sendAndScheduleQualifiedSequence(
     },
   ];
 
-  const scheduledEmailIds: string[] = [];
   for (const item of followUps) {
     await sleep(250);
     const res = await resendPostEmail({
@@ -374,54 +422,115 @@ export async function sendAndScheduleQualifiedSequence(
 }
 
 /**
- * TRACK 2: Booked Call Show-Up & Pre-Frame (2 plain-text emails).
+ * Schedules the T-24h soft-commitment note and T-3h day-of reminder for a booked call.
+ * Reusable on both initial booking and reschedule events.
+ */
+export async function scheduleBookedCallReminders(input: BookedCallEmailInput): Promise<{
+  reminderEmailId?: string;
+  reminderEmailIds: string[];
+}> {
+  const { apiKey } = getResendConfig();
+  if (!apiKey || !input.toEmail || !input.startsAt) {
+    return { reminderEmailIds: [] };
+  }
+
+  const meetingMs = new Date(input.startsAt).getTime();
+  if (Number.isNaN(meetingMs)) {
+    return { reminderEmailIds: [] };
+  }
+
+  const now = Date.now();
+  const minLeadMs = 30 * 60 * 1000;
+  const maxWindowMs = 29 * 24 * 60 * 60 * 1000;
+  const firstName = firstNameOf(input.name);
+  const company = cleanCompany(input.company);
+  const formattedTime = formatMeetingTime(input.startsAt);
+  const formattedBottleneck = formatBottleneckPhrase(input.bottleneck);
+  const briefLink = input.briefUrl?.trim() || 'https://www.scottleese.com/audit/confirmed';
+
+  const reminderEmailIds: string[] = [];
+  let dayOfReminderId: string | undefined;
+
+  // Email 2.2 — T-24h Soft-Commitment Check-In (if meeting is >25.5h ahead and <=29d)
+  const t24Ms = meetingMs - 24 * 60 * 60 * 1000;
+  if (t24Ms > now + 90 * 60 * 1000 && t24Ms < now + maxWindowMs) {
+    await sleep(250);
+    const softConfirm = await resendPostEmail({
+      to: input.toEmail,
+      subject: `tomorrow (${company})`,
+      text: tagEmailLinks(
+        `Hey ${firstName},\n\nLooking forward to our 20 minutes tomorrow (${formattedTime}) to dig into ${company}${
+          formattedBottleneck ? ` around ${formattedBottleneck}` : ''
+        }.\n\nStill good for that time? If there's one metric or deal bottleneck you definitely want us to cover, hit reply or drop it on your pre-call brief here:\n${briefLink}\n\n- Scott`,
+        input.leadId
+      ),
+      scheduledAt: new Date(t24Ms).toISOString(),
+    });
+    if (softConfirm.ok && softConfirm.id) {
+      reminderEmailIds.push(softConfirm.id);
+    }
+  }
+
+  // Email 2.3 — Day-Of Reminder (T - 3 hours before meeting, if > 3.5 hours ahead and <= 29 days)
+  const t3Ms = meetingMs - 3 * 60 * 60 * 1000;
+  if (t3Ms > now + minLeadMs && t3Ms < now + maxWindowMs) {
+    await sleep(250);
+    const rem = await resendPostEmail({
+      to: input.toEmail,
+      subject: 'our call today',
+      text: tagEmailLinks(
+        `Hey ${firstName},\n\nLooking forward to catching up in a few hours about ${company}.\n\nWe'll jump straight into what's working, what's stuck, and what to tackle first.\n\nIf anything comes up on your end and we need to shift by 30 minutes, just reply here.\n\n- Scott`,
+        input.leadId
+      ),
+      scheduledAt: new Date(t3Ms).toISOString(),
+    });
+    if (rem.ok && rem.id) {
+      dayOfReminderId = rem.id;
+      reminderEmailIds.push(rem.id);
+    }
+  }
+
+  return {
+    reminderEmailId: dayOfReminderId || reminderEmailIds[0],
+    reminderEmailIds,
+  };
+}
+
+/**
+ * TRACK 2: Booked Call Show-Up & Pre-Frame (3 plain-text emails: instant + T-24h + T-3h).
  * Triggered by /api/webhooks/booking after cancelling pending Track 1 recovery emails.
  */
 export async function sendBookedCallSequence(input: BookedCallEmailInput): Promise<{
   confirmationSent: boolean;
   reminderEmailId?: string;
+  reminderEmailIds: string[];
 }> {
   const { apiKey } = getResendConfig();
   if (!apiKey || !input.toEmail) {
-    return { confirmationSent: false };
+    return { confirmationSent: false, reminderEmailIds: [] };
   }
 
   const firstName = firstNameOf(input.name);
   const company = cleanCompany(input.company);
   const formattedTime = formatMeetingTime(input.startsAt);
+  const briefLink = input.briefUrl?.trim() || 'https://www.scottleese.com/audit/confirmed';
 
-  // Email 2.1 — Instant Confirmation & Prep
+  // Email 2.1 — Instant Confirmation & Personalized Brief Link
   const conf = await resendPostEmail({
     to: input.toEmail,
     subject: `confirmed: ${company} / Scott Leese`,
-    text: `Hey ${firstName},\n\nGot our 20 minutes on the books for ${formattedTime}.\n\nTo make the most of our time, have three things in mind:\n\n1. Rough current ARR and team headcount (AEs / SDRs).\n2. Average deal size and sales cycle length.\n3. The main spot where deals stall between first call and closed-won.\n\nIf you want a quick look at how we work beforehand, here's a two-minute clip from the DataFlik team: https://www.scottleese.com/audit/confirmed\n\nSee you then.\n\n- Scott`,
+    text: tagEmailLinks(
+      `Hey ${firstName},\n\nGot our 20 minutes on the books for ${formattedTime}.\n\nTo make the most of our time, have three things in mind:\n\n1. Rough current ARR and team headcount (AEs / SDRs).\n2. Average deal size and sales cycle length.\n3. The main spot where deals stall between first call and closed-won.\n\nWe also put together a quick pre-call brief for ${company} (and a 1-line spot if you want to flag a metric beforehand):\n${briefLink}\n\nSee you then.\n\n- Scott`,
+      input.leadId
+    ),
   });
 
-  // Email 2.2 — Day-Of Reminder (T - 3 hours before meeting, if > 3.5 hours ahead and <= 29 days)
-  let reminderEmailId: string | undefined;
-  if (input.startsAt) {
-    const meetingMs = new Date(input.startsAt).getTime();
-    const now = Date.now();
-    const reminderMs = meetingMs - 3 * 60 * 60 * 1000;
-    const minLeadMs = 30 * 60 * 1000;
-    const maxWindowMs = 29 * 24 * 60 * 60 * 1000;
-    if (!Number.isNaN(meetingMs) && reminderMs > now + minLeadMs && reminderMs < now + maxWindowMs) {
-      await sleep(250);
-      const rem = await resendPostEmail({
-        to: input.toEmail,
-        subject: 'our call today',
-        text: `Hey ${firstName},\n\nLooking forward to catching up in a few hours about ${company}.\n\nWe'll jump straight into what's working, what's stuck, and what to tackle first.\n\nIf anything comes up on your end and we need to shift by 30 minutes, just reply here.\n\n- Scott`,
-        scheduledAt: new Date(reminderMs).toISOString(),
-      });
-      if (rem.ok && rem.id) {
-        reminderEmailId = rem.id;
-      }
-    }
-  }
+  const reminders = await scheduleBookedCallReminders(input);
 
   return {
     confirmationSent: conf.ok,
-    reminderEmailId,
+    reminderEmailId: reminders.reminderEmailId,
+    reminderEmailIds: reminders.reminderEmailIds,
   };
 }
 

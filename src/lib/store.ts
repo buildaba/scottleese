@@ -2,12 +2,33 @@ import fs from 'fs';
 import path from 'path';
 import type { SocialTrackerState } from '@/lib/socialFormat';
 
+export interface LeadDossier {
+  domain: string | null;
+  fetchedAt: string;
+  siteTitle: string | null;
+  siteDescription: string | null;
+  detectedStack: string[];
+  hasCareersSignal: boolean;
+  recommendedCaseStudy: {
+    slug: string;
+    company: string;
+    headline: string;
+    reason: string;
+  };
+  hypotheses: string[];
+  discoveryQuestions: string[];
+  linkedinCompanySearchUrl: string;
+  linkedinLeadersSearchUrl: string;
+}
+
 export interface AdvisoryLead {
   id: string;
   name: string;
   email: string;
   phone?: string;
   company: string;
+  websiteUrl?: string;
+  linkedinUrl?: string;
   role: string;
   arr: string;
   interests: string[];
@@ -23,14 +44,21 @@ export interface AdvisoryLead {
   sessionId?: string;
   clientIp?: string;
   userAgent?: string;
+  city?: string;
+  region?: string;
+  countryCode?: string;
   capiEventsSent?: string[];
   closedValue?: number;
   first30DayCash?: number;
   bookedSlot?: string;
   bookedReminderEmailId?: string;
+  bookedReminderEmailIds?: string[];
   scheduledEmailIds?: string[];
   cancelledEmailIds?: string[];
   recoveryTouchesSent?: string[];
+  dossier?: LeadDossier;
+  preCallNote?: string;
+  preCallNoteAt?: string;
   status:
     | 'new'
     | 'contacted'
@@ -196,6 +224,7 @@ export interface AuditLead {
   phone?: string;
   company: string;
   websiteUrl?: string;
+  linkedinUrl?: string;
   role: string;
   arr: string;
   teamSize: string;
@@ -219,6 +248,9 @@ export interface AuditLead {
   sessionId?: string;
   clientIp?: string;
   userAgent?: string;
+  city?: string;
+  region?: string;
+  countryCode?: string;
   utmSource: string;
   utmMedium?: string;
   utmCampaign: string;
@@ -239,6 +271,10 @@ export interface AuditLead {
   cancelledEmailIds?: string[];
   recoveryTouchesSent?: string[];
   bookedReminderEmailId?: string;
+  bookedReminderEmailIds?: string[];
+  dossier?: LeadDossier;
+  preCallNote?: string;
+  preCallNoteAt?: string;
   status:
     | 'new'
     | 'contacted'

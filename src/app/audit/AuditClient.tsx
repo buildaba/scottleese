@@ -3,7 +3,11 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { fireBrowserMetaEvent, getCookieValue } from '@/components/MetaPixel';
+import {
+  fireBrowserMetaEvent,
+  getCookieValue,
+  setBrowserMetaUserData,
+} from '@/components/MetaPixel';
 import { usePageEngagement } from '@/hooks/usePageEngagement';
 import { getOrCreateSessionId } from '@/lib/firstPartyAnalytics';
 
@@ -213,11 +217,13 @@ export default function AuditClient({
   const [primaryBottleneck, setPrimaryBottleneck] = useState(BOTTLENECK_OPTIONS[0]);
   const [company, setCompany] = useState('');
   const [companyWebsite, setCompanyWebsite] = useState('');
+  const [linkedinUrl, setLinkedinUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [showOptionalPrep, setShowOptionalPrep] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [briefToken, setBriefToken] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [formStarted, setFormStarted] = useState(false);
@@ -267,12 +273,13 @@ export default function AuditClient({
       const params = new URLSearchParams();
       if (name.trim()) params.set('name', name.trim());
       if (uid) params.set('uid', uid);
+      if (briefToken) params.set('lead', briefToken);
       router.push(`/audit/confirmed${params.toString() ? `?${params.toString()}` : ''}`);
     };
 
     window.addEventListener('message', handleEmbedMessage);
     return () => window.removeEventListener('message', handleEmbedMessage);
-  }, [submittedState, bookingEmbedUrl, name, router]);
+  }, [submittedState, bookingEmbedUrl, name, briefToken, router]);
 
   const buildPrefilledBookingUrl = (rawUrl: string, forIframe = false): string => {
     if (!rawUrl) return '';
@@ -395,6 +402,7 @@ export default function AuditClient({
           email,
           company,
           companyWebsite,
+          linkedinUrl,
           role,
           arr,
           primaryBottleneck,
@@ -415,14 +423,24 @@ export default function AuditClient({
       trackFunnelStep('submitted', { role, arr, bottleneck: primaryBottleneck });
 
       if (data.qualifiedForCalendar && data.audit?.id) {
+        if (typeof data.briefToken === 'string' && data.briefToken) {
+          setBriefToken(data.briefToken);
+        }
+        const nameParts = name.trim().split(/\s+/);
+        setBrowserMetaUserData({
+          em: email,
+          fn: nameParts[0] || '',
+          ln: nameParts.slice(1).join(' '),
+          external_id: data.audit.id,
+        });
         fireBrowserMetaEvent(
           'Lead',
-          { content_category: arr, value: 300, currency: 'USD' },
+          { content_category: arr, value: 250, currency: 'USD' },
           eventId
         );
         fireBrowserMetaEvent(
           'QualifiedLead',
-          { content_category: arr, value: data.audit.capiValue || 5000, currency: 'USD' },
+          { content_category: arr, value: data.audit.capiValue || 500, currency: 'USD' },
           `qual_${data.audit.id}`
         );
         fireBrowserMetaEvent('BookingStart', {
@@ -751,21 +769,35 @@ export default function AuditClient({
                     >
                       {showOptionalPrep
                         ? '− Hide optional prep details'
-                        : '+ Add company website or quick note (optional)'}
+                        : '+ Add company website, LinkedIn, or quick note (optional)'}
                     </button>
                     {showOptionalPrep && (
                       <div className="mt-3 space-y-3 pt-3 border-t border-[#141413]/[0.07]">
-                        <div>
-                          <label className="block text-xs font-medium text-[#6b665e] mb-1.5">
-                            Company Website (Optional)
-                          </label>
-                          <input
-                            type="text"
-                            value={companyWebsite}
-                            onChange={(e) => setCompanyWebsite(e.target.value)}
-                            placeholder="acme.com"
-                            className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-2.5 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
-                          />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-medium text-[#6b665e] mb-1.5">
+                              Company Website (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              value={companyWebsite}
+                              onChange={(e) => setCompanyWebsite(e.target.value)}
+                              placeholder="acme.com"
+                              className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-2.5 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-medium text-[#6b665e] mb-1.5">
+                              LinkedIn Profile (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              value={linkedinUrl}
+                              onChange={(e) => setLinkedinUrl(e.target.value)}
+                              placeholder="linkedin.com/in/yourname"
+                              className="w-full bg-[#faf9f5] border border-[#141413]/14 rounded-lg px-4 py-2.5 text-sm text-[#141413] focus:outline-none focus:border-[#141413]"
+                            />
+                          </div>
                         </div>
                         <div>
                           <label className="block text-xs font-medium text-[#6b665e] mb-1.5">

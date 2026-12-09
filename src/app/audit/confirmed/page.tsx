@@ -5,6 +5,24 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { fireBrowserMetaEvent } from '@/components/MetaPixel';
 
+interface PreCallBriefData {
+  firstName: string;
+  company: string | null;
+  arr: string | null;
+  primaryBottleneck: string | null;
+  bookedSlot: string | null;
+  preCallNote: string | null;
+  domain: string | null;
+  detectedStack: string[];
+  recommendedCaseStudy: {
+    slug: string;
+    company: string;
+    headline: string;
+    reason: string;
+  } | null;
+  hypotheses: string[];
+}
+
 const PREP_VIDEOS = [
   {
     name: 'Mark Fleming',
@@ -32,17 +50,24 @@ function ConfirmedInner() {
     searchParams.get('invitee_first_name') ||
     ''
   ).trim();
-  const firstName = attendeeName ? attendeeName.split(/\s+/)[0] : '';
   const providerBookingId = (
     searchParams.get('uid') ||
     searchParams.get('booking_id') ||
     searchParams.get('invitee_uuid') ||
     ''
   ).trim();
+  const leadToken = (searchParams.get('lead') || searchParams.get('vt') || '').trim();
 
   const [confirmedVideoUrl, setConfirmedVideoUrl] = useState('');
   const [playingVideoId, setPlayingVideoId] = useState<string | null>(null);
+  const [brief, setBrief] = useState<PreCallBriefData | null>(null);
+  const [noteInput, setNoteInput] = useState('');
+  const [noteStatus, setNoteStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [noteError, setNoteError] = useState('');
   const firedScheduleRef = useRef(false);
+
+  const firstName =
+    (attendeeName ? attendeeName.split(/\s+/)[0] : '') || brief?.firstName || '';
 
   useEffect(() => {
     fetch('/api/funnel-settings', { cache: 'no-store' })
@@ -52,6 +77,26 @@ function ConfirmedInner() {
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!leadToken) return;
+    let cancelled = false;
+    fetch(`/api/audit/brief?lead=${encodeURIComponent(leadToken)}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.ok && data.brief) {
+          setBrief(data.brief as PreCallBriefData);
+          if (data.brief.preCallNote) {
+            setNoteInput(data.brief.preCallNote);
+            setNoteStatus('saved');
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [leadToken]);
 
   useEffect(() => {
     if (firedScheduleRef.current) return;
@@ -90,6 +135,31 @@ function ConfirmedInner() {
     return () => window.clearInterval(timer);
   }, [providerBookingId]);
 
+  const handleSavePreCallNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = noteInput.trim();
+    if (!leadToken || trimmed.length < 3) {
+      setNoteError('Add a quick sentence or metric first.');
+      return;
+    }
+    setNoteStatus('saving');
+    setNoteError('');
+    try {
+      const res = await fetch('/api/audit/brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: leadToken, note: trimmed }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Could not save note.');
+      setBrief((prev) => (prev ? { ...prev, preCallNote: trimmed } : prev));
+      setNoteStatus('saved');
+    } catch (err) {
+      setNoteError(err instanceof Error ? err.message : 'Could not save note right now.');
+      setNoteStatus('error');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#faf9f5] text-[#141413] pt-28 pb-24">
       <div className="container mx-auto px-6 max-w-3xl">
@@ -106,6 +176,135 @@ function ConfirmedInner() {
             Your calendar invite is on the way. We&apos;ll spend the full 20 minutes diagnosing your sales process, CRM, and hiring roadmap. Here&apos;s how to get the most out of the call.
           </p>
         </header>
+
+        {/* Personalized Executive Pre-Call Brief (when signed ?lead= token is present) */}
+        {brief && (
+          <section className="mb-10 bg-white rounded-xl border border-[#141413]/[0.12] p-7 sm:p-9 shadow-[0_2px_8px_rgba(20,20,19,0.04)] space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#141413]/[0.08]">
+              <div>
+                <div className="text-xs text-[#6b665e] font-medium mb-1">
+                  Executive Pre-Call Brief
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-serif text-[#141413] leading-tight">
+                  Prepared for {brief.company || 'Your Team'}
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {brief.arr && (
+                  <span className="px-2.5 py-1 rounded-md bg-[#141413] text-[#faf9f5] text-xs font-medium">
+                    {brief.arr}
+                  </span>
+                )}
+                {brief.primaryBottleneck && (
+                  <span className="px-2.5 py-1 rounded-md bg-[#f0eee6] text-[#141413] text-xs">
+                    {brief.primaryBottleneck}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {brief.detectedStack.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-[#6b665e] mr-1">
+                  Public site signals{brief.domain ? ` (${brief.domain})` : ''}:
+                </span>
+                {brief.detectedStack.map((tool) => (
+                  <span
+                    key={tool}
+                    className="px-2 py-0.5 rounded bg-[#faf9f5] border border-[#141413]/12 text-[#3d3a34] font-medium"
+                  >
+                    {tool}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {brief.hypotheses.length > 0 && (
+              <div className="space-y-2.5">
+                <div className="text-xs font-medium text-[#6b665e] uppercase tracking-wider">
+                  Working hypotheses to pressure-test on our call
+                </div>
+                <ul className="space-y-2 text-sm text-[#3d3a34] leading-relaxed">
+                  {brief.hypotheses.map((item, idx) => (
+                    <li
+                      key={idx}
+                      className="rounded-lg bg-[#faf9f5] border border-[#141413]/[0.08] px-4 py-3"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {brief.recommendedCaseStudy && (
+              <div className="rounded-lg bg-[#f0eee6]/70 border border-[#141413]/[0.09] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-[11px] uppercase tracking-wider text-[#6b665e] font-medium">
+                    Closest Client Benchmark &middot; {brief.recommendedCaseStudy.company}
+                  </div>
+                  <div className="text-sm font-medium text-[#141413]">
+                    {brief.recommendedCaseStudy.headline}
+                  </div>
+                  <p className="text-xs text-[#3d3a34]">
+                    {brief.recommendedCaseStudy.reason}
+                  </p>
+                </div>
+                <Link
+                  href={`/case-studies/${brief.recommendedCaseStudy.slug}`}
+                  className="shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-white border border-[#141413]/15 hover:border-[#141413] text-xs font-medium text-[#141413] transition-colors"
+                >
+                  Read 2-Min Breakdown &rarr;
+                </Link>
+              </div>
+            )}
+
+            {/* 1-Line Micro-Commitment Pre-Call Input */}
+            <form
+              onSubmit={handleSavePreCallNote}
+              className="pt-4 border-t border-[#141413]/[0.08] space-y-2.5"
+            >
+              <label
+                htmlFor="pre-call-metric-input"
+                className="block text-xs font-medium text-[#141413]"
+              >
+                Send Scott 1 metric or bottleneck you want fixed before we talk (optional)
+              </label>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="pre-call-metric-input"
+                  type="text"
+                  maxLength={500}
+                  value={noteInput}
+                  onChange={(e) => {
+                    setNoteInput(e.target.value);
+                    if (noteStatus === 'saved') setNoteStatus('idle');
+                    if (noteError) setNoteError('');
+                  }}
+                  placeholder="e.g. Demo-to-close is stuck at 14% and Q3 forecast keeps slipping..."
+                  className="flex-1 bg-[#faf9f5] border border-[#141413]/16 rounded-lg px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#6b665e] focus:outline-none focus:border-[#141413]"
+                />
+                <button
+                  type="submit"
+                  disabled={noteStatus === 'saving'}
+                  className="shrink-0 px-4 py-2.5 rounded-lg bg-[#141413] hover:bg-[#2c2b28] disabled:opacity-50 text-[#faf9f5] text-xs font-medium transition-colors cursor-pointer"
+                >
+                  {noteStatus === 'saving'
+                    ? 'Sending...'
+                    : noteStatus === 'saved'
+                    ? 'Update Note'
+                    : 'Send to Scott'}
+                </button>
+              </div>
+              {noteStatus === 'saved' && (
+                <p className="text-xs text-emerald-800 font-medium">
+                  ✓ Added straight to Scott&apos;s pre-call brief for {brief.company || 'your call'}.
+                </p>
+              )}
+              {noteError && <p className="text-xs text-[#9f1239]">{noteError}</p>}
+            </form>
+          </section>
+        )}
 
         {/* Optional 60-Second Pre-Call Video from Scott */}
         {confirmedVideoUrl && (

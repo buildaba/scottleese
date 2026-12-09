@@ -17,6 +17,39 @@ export function getCookieValue(name: string): string | undefined {
   return match ? decodeURIComponent(match[1]) : undefined;
 }
 
+export function setBrowserMetaUserData(userData: {
+  em?: string;
+  ph?: string;
+  fn?: string;
+  ln?: string;
+  external_id?: string;
+}) {
+  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+  if (
+    !pixelId ||
+    typeof window === 'undefined' ||
+    typeof window.fbq !== 'function' ||
+    isSelfExcluded()
+  ) {
+    return;
+  }
+
+  const cleaned: Record<string, string> = {};
+  if (userData.em?.trim()) cleaned.em = userData.em.trim().toLowerCase();
+  if (userData.ph?.trim()) {
+    const digits = userData.ph.replace(/\D/g, '');
+    if (digits.length === 10) cleaned.ph = `1${digits}`;
+    else if (digits.length >= 11 && digits.length <= 15) cleaned.ph = digits;
+  }
+  if (userData.fn?.trim()) cleaned.fn = userData.fn.trim().toLowerCase();
+  if (userData.ln?.trim()) cleaned.ln = userData.ln.trim().toLowerCase();
+  if (userData.external_id?.trim()) cleaned.external_id = userData.external_id.trim();
+
+  if (Object.keys(cleaned).length > 0) {
+    window.fbq('init', pixelId, cleaned);
+  }
+}
+
 export function fireBrowserMetaEvent(
   eventName:
     | 'Lead'

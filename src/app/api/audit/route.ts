@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readStore, writeStore, generateId } from '@/lib/store';
 import { sendMetaCapiEvent } from '@/lib/metaCapi';
 import { sendInstantLeadAlert } from '@/lib/notify';
-import { attachSessionToLead } from '@/lib/analyticsDb';
+import { attachSessionToLead, getCachedIpOrg, setCachedIpOrg } from '@/lib/analyticsDb';
+import {
+  extractClientIp,
+  resolveIpIntelligence,
+  signVisitorToken,
+} from '@/lib/ipIntelligence';
+import { buildLeadDossier } from '@/lib/leadDossier';
 import {
   sendAndScheduleQualifiedSequence,
   sendAndScheduleNurtureSequence,
@@ -41,6 +47,14 @@ export async function POST(request: NextRequest) {
       ? /^https?:\/\//i.test(rawWebsite)
         ? rawWebsite
         : `https://${rawWebsite}`
+      : '';
+    const rawLinkedin = String(body.linkedinUrl || '').trim();
+    const linkedinUrl = rawLinkedin
+      ? /^https?:\/\//i.test(rawLinkedin)
+        ? rawLinkedin
+        : rawLinkedin.toLowerCase().includes('linkedin.com')
+        ? `https://${rawLinkedin}`
+        : `https://www.linkedin.com/in/${rawLinkedin.replace(/^@/, '')}`
       : '';
     const role = String(body.role || 'Founder / CEO').trim();
     const arr = String(body.arr || '$500K – $2M ARR').trim();
@@ -104,8 +118,7 @@ export async function POST(request: NextRequest) {
     const firstTouchCampaign = String(firstTouch.utm_campaign || '').trim() || undefined;
     const firstLandingPath = String(firstTouch.landingPath || sourceFunnel || '/audit');
 
-    const clientIp =
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || undefined;
+    const clientIp = extractClientIp(request.headers) || undefined;
     const userAgent = request.headers.get('user-agent') || undefined;
     // Never fabricate _fbp; only pass genuine Meta Pixel _fbp cookie when present
     const fbp = request.cookies.get('_fbp')?.value || body.fbp || undefined;
@@ -133,13 +146,11 @@ export async function POST(request: NextRequest) {
       ? 'Complete ($10K/mo)'
       : 'Advisory / RevOps ($3K–$5K/mo)';
 
-    const capiValue = recommendedTier.includes('$10K')
-      ? 10000
-      : recommendedTier.includes('$3K') && !recommendedTier.includes('$5K')
-      ? 3000
-      : isHighArrTier
-      ? 10000
-      : 5000;
+    // Calibrated expected funnel values (prevents Meta ROAS over-inflation vs real $9K/$15K/$60K Purchases)
+    const capiValue =
+      recommendedTier.includes('$10K') || isHighArrTier
+        ? 900
+        : 500;
 
     const leadId = generateId('audit');
     const sessionId = typeof body.sessionId === 'string' ? body.sessionId.trim().slice(0, 80) : undefined;
@@ -149,6 +160,27 @@ export async function POST(request: NextRequest) {
     if (sessionId) {
       attachSessionToLead(sessionId, leadId);
     }
+
+    // Resolve IP geo (0ms via Cloudflare headers / cache) + public site executive dossier in parallel
+    const [ipIntelRes, dossierRes] = await Promise.allSettled([
+      resolveIpIntelligence(clientIp || '', request.headers, {
+        read: getCachedIpOrg,
+        write: setCachedIpOrg,
+      }),
+      qualifiedForCalendar
+        ? buildLeadDossier({
+            company: company || 'Your Team',
+            websiteUrl,
+            email,
+            role,
+            arr,
+            primaryBottleneck,
+            notes,
+          })
+        : Promise.resolve(undefined),
+    ]);
+    const ipIntel = ipIntelRes.status === 'fulfilled' ? ipIntelRes.value : null;
+    const dossier = dossierRes.status === 'fulfilled' ? dossierRes.value : undefined;
 
     // Run CAPI events + Track 1 Resend 5-email scheduled sequence in parallel
     let speedToLeadEmailSent = false;
@@ -169,6 +201,9 @@ export async function POST(request: NextRequest) {
         actionSource: 'website' as const,
         clientIp,
         userAgent,
+        city: ipIntel?.city,
+        region: ipIntel?.region,
+        countryCode: ipIntel?.countryCode,
         fbp,
         fbc,
       };
@@ -183,7 +218,7 @@ export async function POST(request: NextRequest) {
           ...baseCapi,
           eventName: 'Lead',
           eventId,
-          value: 300,
+          value: 250,
         }),
         sendMetaCapiEvent({
           ...baseCapi,
@@ -211,6 +246,8 @@ export async function POST(request: NextRequest) {
           diagnosticFixes,
           notes,
           arr,
+          // Delay Email 1.1 by +12m on /audit so prospects actively booking on the inline Cal.com embed never receive an "if you closed the page" email
+          delayFirstTouchMs: sourceFunnel === '/audit' ? 12 * 60 * 1000 : undefined,
         }),
       ];
 
@@ -258,6 +295,9 @@ export async function POST(request: NextRequest) {
           actionSource: 'website',
           clientIp,
           userAgent,
+          city: ipIntel?.city,
+          region: ipIntel?.region,
+          countryCode: ipIntel?.countryCode,
           fbp,
           fbc,
         }),
@@ -297,6 +337,7 @@ export async function POST(request: NextRequest) {
       phone,
       company: company || 'Not provided',
       websiteUrl: websiteUrl || undefined,
+      linkedinUrl: linkedinUrl || undefined,
       role,
       arr,
       teamSize: '',
@@ -316,6 +357,9 @@ export async function POST(request: NextRequest) {
       sessionId,
       clientIp,
       userAgent,
+      city: ipIntel?.city || undefined,
+      region: ipIntel?.region || undefined,
+      countryCode: ipIntel?.countryCode || undefined,
       utmSource,
       utmMedium,
       utmCampaign,
@@ -328,6 +372,7 @@ export async function POST(request: NextRequest) {
       capiEventsSent,
       speedToLeadEmailSent,
       scheduledEmailIds: scheduledEmailIds.length ? scheduledEmailIds : undefined,
+      dossier,
       status: 'new' as const,
       createdAt: new Date().toISOString(),
     };
@@ -335,6 +380,8 @@ export async function POST(request: NextRequest) {
     store.auditLeads = [newAudit, ...(store.auditLeads || [])];
 
     writeStore(store);
+
+    const briefToken = qualifiedForCalendar ? signVisitorToken(leadId) : undefined;
 
     await sendInstantLeadAlert({
       event: qualifiedForCalendar ? 'qualified_founder_lead' : 'audit_lead',
@@ -347,14 +394,26 @@ export async function POST(request: NextRequest) {
         Role: role,
         ARR: arr,
         'Primary Bottleneck': primaryBottleneck || 'Not specified',
-        Website: websiteUrl || 'Not provided',
+        Website: websiteUrl || dossier?.domain || 'Not provided',
+        ...(linkedinUrl ? { LinkedIn: linkedinUrl } : {}),
+        ...(dossier?.siteTitle ? { 'Site Snapshot': dossier.siteTitle } : {}),
+        ...(dossier?.detectedStack?.length
+          ? { 'Public Stack': dossier.detectedStack.join(', ') }
+          : {}),
+        ...(dossier?.hasCareersSignal ? { 'Hiring Signal': 'Active careers / ATS link detected on site' } : {}),
+        ...(dossier?.hypotheses?.[0] ? { 'Call Hypothesis': dossier.hypotheses[0] } : {}),
+        ...(dossier?.linkedinLeadersSearchUrl
+          ? { 'LinkedIn Leaders': dossier.linkedinLeadersSearchUrl }
+          : {}),
         Note: notes || 'None',
         Email: email,
         Phone: phone || 'Not provided',
         Attribution: `${utmSource}${utmMedium ? ` (${utmMedium})` : ''} / ${utmCampaign}${utmContent ? ` / ${utmContent}` : ''}${referrerHost ? ` • ref: ${referrerHost}` : ''}`,
         ...(selfReportedSource ? { 'How Found': selfReportedSource } : {}),
         'Email Sequence': speedToLeadEmailSent
-          ? `Sent T+0 + ${scheduledEmailIds.length} scheduled`
+          ? sourceFunnel === '/audit'
+            ? `Armed (+12m if unbooked, ${scheduledEmailIds.length} scheduled total)`
+            : `Sent T+0 + ${scheduledEmailIds.length} scheduled`
           : 'Set RESEND_API_KEY to automate',
       },
     });
@@ -362,6 +421,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       audit: newAudit,
+      briefToken,
       qualifiedForCalendar,
       isJobSeeker,
       isEarlyStage,

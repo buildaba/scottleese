@@ -34,5 +34,6 @@ export async function POST(request: NextRequest) {
     ok: true,
     sentCount: result.sentCount,
     sent: result.sent,
+    capiRetry: result.capiRetry,
   });
 }

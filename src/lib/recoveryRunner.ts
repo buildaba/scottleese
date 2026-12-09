@@ -1,11 +1,13 @@
 import { readStore, writeStore } from '@/lib/store';
 import { sendLongTermRecoveryTouch } from '@/lib/email';
+import { retryPendingCapiEvents } from '@/lib/metaCapi';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export interface RecoveryRunResult {
   sentCount: number;
   sent: Array<{ email: string; touch: 'day45' | 'day60'; source: 'audit' | 'advisory' }>;
+  capiRetry: { processed: number; succeeded: number; failed: number };
 }
 
 // Disabled by default so Track 1 ends cleanly at Email 5 (Day 14: "I won't keep filling up your inbox").
@@ -13,18 +15,28 @@ const LONG_TERM_RECOVERY_ENABLED = false;
 
 let inFlightRun: Promise<RecoveryRunResult> | null = null;
 
+export async function runCapiRetrySweep(): Promise<{
+  processed: number;
+  succeeded: number;
+  failed: number;
+}> {
+  return retryPendingCapiEvents();
+}
+
 /**
- * Idempotent runner for optional Day 45 & Day 60 unbooked ICP lead recovery emails.
- * Currently paused (`LONG_TERM_RECOVERY_ENABLED = false`) so unbooked leads strictly receive
- * the 5-email / 14-day sequence and no surprise touches after the Day-14 close-out note.
+ * Idempotent runner for Meta CAPI failed-event retries + optional Day 45 & Day 60
+ * unbooked ICP lead recovery emails (paused via `LONG_TERM_RECOVERY_ENABLED = false`).
  */
 export async function runLongTermLeadRecovery(): Promise<RecoveryRunResult> {
-  if (!LONG_TERM_RECOVERY_ENABLED) {
-    return { sentCount: 0, sent: [] };
-  }
   if (inFlightRun) return inFlightRun;
 
   inFlightRun = (async () => {
+    const capiRetry = await retryPendingCapiEvents();
+
+    if (!LONG_TERM_RECOVERY_ENABLED) {
+      return { sentCount: 0, sent: [], capiRetry };
+    }
+
     const store = readStore();
     const now = Date.now();
     const bookedEmails = new Set(
@@ -118,6 +130,7 @@ export async function runLongTermLeadRecovery(): Promise<RecoveryRunResult> {
     return {
       sentCount: sentThisRun.length,
       sent: sentThisRun,
+      capiRetry,
     };
   })();
 
