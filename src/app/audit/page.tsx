@@ -23,6 +23,8 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
     ''
   ).trim();
 
+  const initialServerDate = new Date().toISOString().slice(0, 10);
+
   return (
     <AuditClient
       initialAngle={firstParam(sp.angle)}
@@ -31,6 +33,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
       initialUtmContent={firstParam(sp.utm_content)}
       initialVslUrl={initialVslUrl}
       initialBookingUrl={initialBookingUrl}
+      initialServerDate={initialServerDate}
     />
   );
 }

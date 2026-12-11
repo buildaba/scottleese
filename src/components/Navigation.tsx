@@ -54,7 +54,7 @@ export default function Navigation() {
             : 'bg-[#faf9f5]/90 backdrop-blur-xs border-b border-[#141413]/[0.06]'
         }`}
       >
-        <nav className="mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2 max-w-3xl">
+        <nav className="mx-auto px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between gap-2 max-w-4xl">
           <div className="inline-flex items-center gap-2.5 sm:gap-3 text-base sm:text-lg font-serif font-medium tracking-tight text-[#141413] min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
